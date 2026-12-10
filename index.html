@@ -991,23 +991,23 @@
                 <div class="pn-info-row"><span>Department:</span><strong id="idCardDept">-</strong></div>
                 <div class="pn-info-row"><span>Section:</span><strong id="idCardSection">-</strong></div>
                 <div class="pn-info-row"><span>Joining Date:</span><strong id="idCardJoining">-</strong></div>
-                <div class="pn-info-row"><span>Blood Group:</span><strong id="idCardBloodGroup" style="color:#dc2626; font-weight:800;">B+</strong></div>
-                <div class="pn-info-row"><span>National ID:</span><strong id="idCardNid" style="color:#dc2626; font-weight:800;">-</strong></div>
               </div>
 
-              <div id="pnFrontQrBox" title="Scan to open PN Login" style="margin-top:6px; width:54px; height:54px; padding:3px; background:#ffffff; border:1px solid #cbd5e1; border-radius:6px; display:flex; align-items:center; justify-content:center; align-self:center;"></div>
+              <div class="pn-front-qr-wrap">
+                <div class="pn-square-qr" id="pnFrontSquareQr" title="https://pn.esimsol.com/Auth/Login"></div>
+              </div>
             </div>
           </div>
 
           <div class="pn-front-footer">
-            <div class="pn-sig-line-wrap" style="position:relative; align-items:flex-end;">
-              <div class="pn-sig-col" style="position:relative; display:flex; flex-direction:column; align-items:center; justify-content:flex-end;">
-                <img id="pnHolderSigImg" alt="Holder Sign" style="display:none; max-height:22px; max-width:85px; object-fit:contain; margin-bottom:2px;">
-                <span>Holder sign</span>
+            <div class="pn-sig-line-wrap">
+              <div class="pn-sig-col">
+                <div class="pn-sig-img-slot"><img id="idFrontHolderSig" alt="" style="display:none;"></div>
+                <div>Holder sign</div>
               </div>
-              <div class="pn-sig-col" style="position:relative; display:flex; flex-direction:column; align-items:center; justify-content:flex-end;">
-                <img id="pnAuthSigImg" alt="Authorization Sign" style="display:none; max-height:22px; max-width:85px; object-fit:contain; margin-bottom:2px;">
-                <span>Authorization</span>
+              <div class="pn-sig-col">
+                <div class="pn-sig-img-slot"><img id="idFrontAuthSig" alt="" style="display:none;"></div>
+                <div>Authorization</div>
               </div>
             </div>
             <div class="pn-bottom-stripe"></div>
@@ -1032,14 +1032,29 @@
           <div class="pn-back-body">
             <div class="pn-addr-card">
               <div class="pn-addr-title">Present Address</div>
-              <div><strong>Division:</strong> <span id="idBackPresDiv">-</span> | <strong>District:</strong> <span id="idBackPresDist">-</span></div>
-              <div><strong>Upazila:</strong> <span id="idBackPresUpz">-</span> | <strong>Area:</strong> <span id="idBackPresArea">-</span></div>
+              <div><strong>Division:</strong> <span id="idBackPresDiv">-</span></div>
+              <div><strong>District:</strong> <span id="idBackPresDist">-</span></div>
+              <div><strong>Upazila:</strong> <span id="idBackPresUpz">-</span></div>
+              <div><strong>Area:</strong> <span id="idBackPresArea">-</span></div>
             </div>
 
             <div class="pn-addr-card">
               <div class="pn-addr-title">Permanent Address</div>
-              <div><strong>Division:</strong> <span id="idBackPermDiv">-</span> | <strong>District:</strong> <span id="idBackPermDist">-</span></div>
-              <div><strong>Upazila:</strong> <span id="idBackPermUpz">-</span> | <strong>Area:</strong> <span id="idBackPermArea">-</span></div>
+              <div><strong>Division:</strong> <span id="idBackPermDiv">-</span></div>
+              <div><strong>District:</strong> <span id="idBackPermDist">-</span></div>
+              <div><strong>Upazila:</strong> <span id="idBackPermUpz">-</span></div>
+              <div><strong>Area:</strong> <span id="idBackPermArea">-</span></div>
+            </div>
+
+            <div class="pn-addr-card">
+              <div class="pn-info-row">
+                <span>Blood Group:</span>
+                <strong id="idBackBloodGroup" class="pn-blood-red">B+</strong>
+              </div>
+              <div class="pn-info-row">
+                <span>National ID Card:</span>
+                <strong id="idBackNidNumber" class="pn-nid-red">-</strong>
+              </div>
             </div>
 
             <div class="pn-lost-notice" data-i18n="lostCardNote">
@@ -1093,17 +1108,23 @@
 
     <div class="form-grid-2">
       <div class="field-box"><label>Joining Date</label><input type="date" id="editIdJoiningDate"></div>
-      <div class="field-box"><label>Blood Group</label><input type="text" id="editIdBloodGroup" placeholder="B+"></div>
+      <div class="field-box"><label>Blood Group</label><input type="text" id="editIdBloodGroup" placeholder="e.g. B+"></div>
     </div>
 
     <div class="form-grid-2">
-      <div class="field-box"><label>National ID</label><input type="text" id="editIdNid" placeholder="NID Number"></div>
+      <div class="field-box"><label>National ID Number</label><input type="text" id="editIdNidNumber" placeholder="NID Number"></div>
       <div class="field-box"><label>Passport Photo (Max 500KB)</label><input type="file" id="editIdPhotoFile" accept="image/*" onchange="handleAdminEditPhoto(event)"></div>
     </div>
 
     <div class="form-grid-2">
-      <div class="field-box"><label>Holder Signature (Max 500KB)</label><input type="file" id="editHolderSigFile" accept="image/*" onchange="handleAdminSignatureUpload(event, 'holder')"></div>
-      <div class="field-box"><label>Authorization Signature (Max 500KB)</label><input type="file" id="editAuthSigFile" accept="image/*" onchange="handleAdminSignatureUpload(event, 'auth')"></div>
+      <div class="field-box">
+        <label>Holder Signature (Max 100KB)</label>
+        <input type="file" id="editHolderSigFile" accept="image/*" onchange="handleAdminSignatureUpload(event, 'holder')">
+      </div>
+      <div class="field-box">
+        <label>Authorization Signature (Max 100KB)</label>
+        <input type="file" id="editAuthSigFile" accept="image/*" onchange="handleAdminSignatureUpload(event, 'auth')">
+      </div>
     </div>
 
     <div style="background:#f8fafc; border:1px solid var(--slate-200); border-radius:10px; padding:10px; margin-bottom:10px;">
@@ -1640,10 +1661,6 @@ const PN_LOGO_URL = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAB4AAAAeACAYAA
 const PN_EXTRA_BACK_LOGO_URL = "";
 const PN_EMPLOYEE_PHOTO_URL = "https://via.placeholder.com/160x180/144d29/ffffff?text=PHOTO";
 const SUPER_ADMIN_EMAIL = "emontalukder380@gmail.com";
-const PN_LOGIN_QR_URL = "https://pn.esimsol.com/Auth/Login";
-
-let adminEditHolderSigBase64 = "";
-let adminEditAuthSigBase64 = "";
 
 const pnDefaultLogo = "data:image/svg+xml;utf8," + encodeURIComponent(`
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
@@ -1663,167 +1680,75 @@ function pnIsValidUrl(val) {
   );
 }
 
+// ওয়েবসাইটে আগে থেকে সেট হওয়া লোগো খুঁজে বের করে (না থাকলে PN_LOGO_URL বা pnDefaultLogo ব্যবহার করে)
+function getSiteExistingLogoSrc() {
+  if (pnIsValidUrl(PN_LOGO_URL)) {
+    return PN_LOGO_URL.trim();
+  }
+
+  const existingImg = document.querySelector(
+    ".header-logo-slot img, .auth-logo-slot img, .logo-box img, .rep-logo img"
+  );
+  if (existingImg && existingImg.src && pnIsValidUrl(existingImg.src)) {
+    return existingImg.src.trim();
+  }
+
+  return pnDefaultLogo;
+}
+
 function getActiveLogoSrc() {
-  return pnIsValidUrl(PN_LOGO_URL) ? PN_LOGO_URL.trim() : pnDefaultLogo;
+  return getSiteExistingLogoSrc();
 }
 
 function getLogoHtml(cssClass = "") {
-  if (pnIsValidUrl(PN_LOGO_URL)) {
-    return `<img src="${PN_LOGO_URL.trim()}" alt="PN LOGO" class="${cssClass}">`;
+  const src = getSiteExistingLogoSrc();
+  if (src && src !== pnDefaultLogo) {
+    return `<img src="${src}" alt="PN LOGO" class="${cssClass}">`;
   }
-  return `<div style="font-weight:800; color:#14452f; font-size:10.5px; border:1.5px dashed #14452f; padding:5px 7px; border-radius:7px; text-align:center; background:#ffffff;">PN LOGO</div>`;
+  return `<img src="${pnDefaultLogo}" alt="PN LOGO" class="${cssClass}">`;
+}
+
+function syncIdCardLogosWithSite() {
+  const siteLogo = getSiteExistingLogoSrc();
+  const frontLogo = document.getElementById("pnFrontLogo");
+  const backLogo = document.getElementById("pnBackLogo");
+  const extraLogoBox = document.getElementById("pnExtraLogoBox");
+
+  if (frontLogo) frontLogo.src = siteLogo;
+  if (backLogo) backLogo.src = siteLogo;
+
+  if (extraLogoBox) {
+    if (pnIsValidUrl(PN_EXTRA_BACK_LOGO_URL)) {
+      extraLogoBox.innerHTML = `<img src="${PN_EXTRA_BACK_LOGO_URL.trim()}" alt="Extra Logo">`;
+      extraLogoBox.style.border = "none";
+    } else if (siteLogo) {
+      extraLogoBox.innerHTML = `<img src="${siteLogo}" alt="Logo" style="max-width:100%; max-height:100%; object-fit:contain;">`;
+    }
+  }
 }
 
 function refreshAllLogos() {
   const html = getLogoHtml();
   document.querySelectorAll(".header-logo-slot, .auth-logo-slot").forEach(el => {
-    el.innerHTML = html;
+    if (!el.querySelector("img") || !el.querySelector("img").src) {
+      el.innerHTML = html;
+    }
   });
-}
-
-function renderSquareLoginQr() {
-  const qrBox = document.getElementById("pnFrontQrBox");
-  if (!qrBox) return;
-  qrBox.innerHTML = "";
-
-  if (typeof QRCode === "function") {
-    new QRCode(qrBox, {
-      text: PN_LOGIN_QR_URL,
-      width: 46,
-      height: 46,
-      correctLevel: QRCode.CorrectLevel.M
-    });
-  } else {
-    const encoded = encodeURIComponent(PN_LOGIN_QR_URL);
-    qrBox.innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=${encoded}" alt="Login QR" style="width:46px; height:46px; object-fit:contain; display:block;">`;
-  }
-}
-
-function applySignatureElement(imgId, base64Src) {
-  const imgEl = document.getElementById(imgId);
-  if (!imgEl) return;
-  if (base64Src && String(base64Src).trim()) {
-    imgEl.src = base64Src;
-    imgEl.style.display = "block";
-  } else {
-    imgEl.removeAttribute("src");
-    imgEl.style.display = "none";
-  }
-}
-
-function handleAdminSignatureUpload(event, type) {
-  const file = event.target && event.target.files && event.target.files[0];
-  if (!file) return;
-  if (file.size > 500 * 1024) {
-    alert("Signature size must be under 500KB.");
-    event.target.value = "";
-    return;
-  }
-  const reader = new FileReader();
-  reader.onload = function(e) {
-    if (type === "holder") {
-      adminEditHolderSigBase64 = e.target.result;
-    } else {
-      adminEditAuthSigBase64 = e.target.result;
-    }
-  };
-  reader.readAsDataURL(file);
-}
-
-function syncExtraIdCardFields(profile = {}) {
-  const bloodEl = document.getElementById("idCardBloodGroup");
-  const nidEl = document.getElementById("idCardNid");
-
-  if (bloodEl) {
-    const bgVal = profile.bloodGroup || "B+";
-    bloodEl.textContent = bgVal;
-    bloodEl.style.color = "#dc2626";
-    bloodEl.style.fontWeight = "800";
-  }
-
-  if (nidEl) {
-    const nidVal = profile.nid || profile.nationalId || "-";
-    nidEl.textContent = nidVal;
-    nidEl.style.color = "#dc2626";
-    nidEl.style.fontWeight = "800";
-  }
-
-  renderSquareLoginQr();
-  applySignatureElement("pnHolderSigImg", profile.holderSignature || "");
-  applySignatureElement("pnAuthSigImg", profile.authSignature || "");
-}
-
-async function downloadBothSidesIdCard() {
-  const perms = getEffectivePermissions(currentActiveUser);
-  if (!perms.canDownload) {
-    alert(currentLang === "bn" ? "আপনার অ্যাকাউন্টে ডাউনলোড পারমিশন চালু নেই।" : "Download permission is not enabled for your account.");
-    return;
-  }
-
-  const card = document.getElementById("pnIdCard3d");
-  const frontEl = card ? card.querySelector(".pn-card-front") : null;
-  const backEl = card ? card.querySelector(".pn-card-back") : null;
-  if (!card || !frontEl || !backEl) return;
-
-  const wasFlipped = card.classList.contains("is-flipped");
-  const prevTransition = card.style.transition;
-  const prevTransform = card.style.transform;
-
-  card.style.transition = "none";
-  if (wasFlipped) card.classList.remove("is-flipped");
-  card.style.transform = "none";
-
-  try {
-    if (typeof html2canvas === "function") {
-      const frontCanvas = await html2canvas(frontEl, { scale: 3, useCORS: true, backgroundColor: "#ffffff" });
-      card.style.transform = "rotateY(180deg)";
-      const backCanvas = await html2canvas(backEl, { scale: 3, useCORS: true, backgroundColor: "#ffffff" });
-
-      const combinedCanvas = document.createElement("canvas");
-      const gap = 24;
-      combinedCanvas.width = frontCanvas.width + backCanvas.width + gap;
-      combinedCanvas.height = Math.max(frontCanvas.height, backCanvas.height);
-
-      const ctx = combinedCanvas.getContext("2d");
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, combinedCanvas.width, combinedCanvas.height);
-      ctx.drawImage(frontCanvas, 0, 0);
-      ctx.drawImage(backCanvas, frontCanvas.width + gap, 0);
-
-      const link = document.createElement("a");
-      const empName = (document.getElementById("idCardName")?.textContent || "Employee_ID").trim().replace(/\s+/g, "_");
-      link.download = `${empName}_ID_Card_HD.png`;
-      link.href = combinedCanvas.toDataURL("image/png", 1.0);
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-    } else {
-      alert(currentLang === "bn" ? "হাই-রেজুলেশন PNG ডাউনলোডের জন্য html2canvas লাইব্রেরি যুক্ত করুন।" : "Please include html2canvas to export high-resolution PNG.");
-    }
-  } finally {
-    card.style.transform = prevTransform;
-    if (wasFlipped) card.classList.add("is-flipped");
-    card.style.transition = prevTransition || "";
-  }
+  syncIdCardLogosWithSite();
 }
 
 (function initPnIdCard() {
-  const activeLogo = getActiveLogoSrc();
-  const frontLogo = document.getElementById("pnFrontLogo");
-  const backLogo = document.getElementById("pnBackLogo");
   const empPhoto = document.getElementById("pnEmployeePhoto");
-  const extraLogoBox = document.getElementById("pnExtraLogoBox");
-
-  if (frontLogo) frontLogo.src = activeLogo;
-  if (backLogo) backLogo.src = activeLogo;
-  if (empPhoto) empPhoto.src = PN_EMPLOYEE_PHOTO_URL;
-
-  if (extraLogoBox && pnIsValidUrl(PN_EXTRA_BACK_LOGO_URL)) {
-    extraLogoBox.innerHTML = `<img src="${PN_EXTRA_BACK_LOGO_URL.trim()}" alt="Extra Logo">`;
-    extraLogoBox.style.border = "none";
+  if (empPhoto && !empPhoto.src) {
+    empPhoto.src = PN_EMPLOYEE_PHOTO_URL;
   }
+
+  syncIdCardLogosWithSite();
   refreshAllLogos();
-  renderSquareLoginQr();
+
+  window.addEventListener("load", () => {
+    syncIdCardLogosWithSite();
+  });
 })();
 
 function pnFlipIdCard() {
