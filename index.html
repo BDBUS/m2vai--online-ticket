@@ -132,16 +132,159 @@ textarea.field{min-height:64px;resize:vertical}
 .yt-logo{width:34px;height:24px;border-radius:7px;background:#ff0000;display:grid;place-items:center;flex:none}
 .yt-logo::before{content:'';width:0;height:0;border-style:solid;border-width:5px 0 5px 10px;border-color:transparent transparent transparent #fff;margin-left:2px}
 
-#pdfReportWrap{display:none;background:#fff;color:#0f1f1c;padding:24px;font-family:'Hind Siliguri',sans-serif;width:794px}
-.pdf-top{display:flex;align-items:center;gap:14px;border-bottom:2px solid #0d5c4d;padding-bottom:12px;margin-bottom:14px}
-.pdf-top img{width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid #0d5c4d}
-.pdf-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
-.pdf-box{border:1px solid #d1dfd9;border-radius:8px;padding:8px;text-align:center}
-.pdf-shop-block{border:1px solid #cbd5e1;border-radius:8px;margin-bottom:12px;overflow:hidden}
-.pdf-shop-head{background:#e8f3ef;padding:7px 10px;font-weight:700;font-size:13px;display:flex;justify-content:space-between}
-.pdf-table{width:100%;border-collapse:collapse;font-size:11.5px}
-.pdf-table th,.pdf-table td{border-top:1px solid #e2e8f0;padding:6px 8px;text-align:left}
-.pdf-footer{margin-top:16px;padding-top:10px;border-top:1px solid #cbd5e1;display:flex;align-items:center;justify-content:center;gap:8px;font-size:12px;font-weight:700}
+/* Refined A4 PDF Report (Strict Bounds + Clean Editorial Design) */
+#pdfReportWrap{
+  display:none;
+  width:794px;
+  max-width:794px;
+  background:#ffffff;
+  color:#0f1f1c;
+  padding:28px 30px;
+  box-sizing:border-box;
+  font-family:'Hind Siliguri','Plus Jakarta Sans',sans-serif;
+  overflow:hidden;
+  overflow-wrap:anywhere;
+  word-break:break-word;
+}
+.pdf-banner{
+  background:linear-gradient(135deg,#094237 0%,#0d5c4d 60%,#14836e 100%);
+  color:#ffffff;
+  border-radius:16px;
+  padding:18px 20px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  margin-bottom:16px;
+  page-break-inside:avoid;
+}
+.pdf-banner-left{display:flex;align-items:center;gap:14px;min-width:0;flex:1}
+.pdf-banner img{
+  width:66px;height:66px;border-radius:50%;object-fit:cover;
+  border:3px solid rgba(255,255,255,.85);background:#e6f5f1;flex:none;
+}
+.pdf-banner h2{margin:0;font-size:21px;font-weight:800;line-height:1.2}
+.pdf-user{font-size:13.5px;font-weight:700;margin-top:3px;opacity:.96}
+.pdf-addr{font-size:11.5px;opacity:.88;margin-top:2px;line-height:1.35}
+.pdf-meta-box{
+  background:rgba(255,255,255,.15);
+  border:1px solid rgba(255,255,255,.28);
+  border-radius:12px;
+  padding:9px 12px;
+  text-align:right;
+  flex:none;
+  max-width:210px;
+}
+.pdf-meta-box small{display:block;font-size:10.5px;opacity:.88}
+.pdf-meta-box strong{display:block;font-size:12.5px;font-weight:800;margin-top:2px}
+
+.pdf-grid{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:10px;
+  margin-bottom:14px;
+  page-break-inside:avoid;
+}
+.pdf-box{
+  background:#f7fbfa;
+  border:1px solid #d5e4df;
+  border-top:3.5px solid #0d5c4d;
+  border-radius:12px;
+  padding:10px 10px;
+  text-align:center;
+  min-width:0;
+}
+.pdf-box.inc{border-top-color:#059669}
+.pdf-box.exp{border-top-color:#e11d48}
+.pdf-box.due{border-top-color:#d97706}
+.pdf-box.rem{border-top-color:#0d5c4d}
+.pdf-box small{display:block;font-size:11px;color:#556b65;font-weight:700}
+.pdf-box b{display:block;font-size:15px;font-weight:800;margin-top:3px;color:#0f1f1c}
+
+.pdf-subbar{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:10px;
+  margin-bottom:18px;
+  page-break-inside:avoid;
+}
+.pdf-subcard{
+  border:1px solid #e2ece8;
+  border-radius:10px;
+  padding:8px 12px;
+  background:#ffffff;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  font-size:12px;
+}
+.pdf-subcard span{color:#556b65;font-weight:600}
+.pdf-subcard b{font-weight:800}
+
+.pdf-section-title{
+  font-size:14.5px;font-weight:800;color:#0d5c4d;
+  margin:0 0 10px;padding-bottom:5px;border-bottom:1.5px solid #dce8e4;
+  page-break-after:avoid;
+}
+.pdf-shop-block{
+  border:1px solid #d5e3de;
+  border-radius:12px;
+  margin-bottom:12px;
+  overflow:hidden;
+  background:#ffffff;
+  page-break-inside:avoid;
+}
+.pdf-shop-head{
+  background:#edf6f3;
+  padding:8px 12px;
+  font-weight:800;
+  font-size:12.5px;
+  color:#0f1f1c;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+}
+.pdf-shop-totals{font-size:11.5px;font-weight:700;color:#364c46;white-space:nowrap}
+.pdf-table{
+  width:100%;
+  table-layout:fixed;
+  border-collapse:collapse;
+  font-size:11.5px;
+}
+.pdf-table th{
+  background:#f8fbfa;
+  color:#475569;
+  font-weight:700;
+  padding:6px 10px;
+  text-align:left;
+  border-top:1px solid #e2ece8;
+  border-bottom:1px solid #e2ece8;
+}
+.pdf-table td{
+  padding:6.5px 10px;
+  border-top:1px solid #edf2f0;
+  vertical-align:top;
+  overflow-wrap:anywhere;
+}
+.pdf-pill{
+  display:inline-block;padding:2px 7px;border-radius:999px;font-size:10px;font-weight:700;
+}
+.pdf-pill.cash{background:#dcfce7;color:#166534}
+.pdf-pill.due{background:#fef3c7;color:#92400e}
+
+.pdf-footer{
+  margin-top:18px;
+  padding-top:12px;
+  border-top:1.5px solid #dce8e4;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  font-size:11px;
+  color:#556b65;
+  page-break-inside:avoid;
+}
+.pdf-brand{display:inline-flex;align-items:center;gap:8px;font-weight:800;color:#0f1f1c}
 </style>
 </head>
 <body>
@@ -390,20 +533,30 @@ textarea.field{min-height:64px;resize:vertical}
 
 <!-- Hidden A4 PDF Report -->
 <div id="pdfReportWrap">
-  <div class="pdf-top">
-    <img id="pdfAvatar" alt="Profile">
-    <div>
-      <h2 style="margin:0;color:#0d5c4d" id="pdfTitle">মাসিক হিসাব রিপোর্ট</h2>
-      <div id="pdfUserLine" style="font-size:13px;font-weight:700;margin-top:3px"></div>
-      <div id="pdfAddrLine" style="font-size:12px;color:#475569"></div>
-      <div id="pdfMonthLine" style="font-size:12px;color:#0d5c4d;font-weight:700;margin-top:2px"></div>
+  <div class="pdf-banner">
+    <div class="pdf-banner-left">
+      <img id="pdfAvatar" alt="Profile">
+      <div style="min-width:0">
+        <h2 id="pdfTitle">মাসিক হিসাব রিপোর্ট</h2>
+        <div id="pdfUserLine" class="pdf-user"></div>
+        <div id="pdfAddrLine" class="pdf-addr"></div>
+      </div>
+    </div>
+    <div class="pdf-meta-box">
+      <small id="pdfPeriodLbl">হিসাবের মাস</small>
+      <strong id="pdfMonthLine"></strong>
     </div>
   </div>
   <div class="pdf-grid" id="pdfSummaryGrid"></div>
+  <div class="pdf-subbar" id="pdfSubGrid"></div>
+  <div class="pdf-section-title" id="pdfSectionTitle">দোকান অনুযায়ী খরচের বিবরণ</div>
   <div id="pdfShopsContainer"></div>
   <div class="pdf-footer">
-    <span class="yt-logo" aria-hidden="true"></span>
-    <span>Created by M2Vai</span>
+    <div class="pdf-brand">
+      <span class="yt-logo" aria-hidden="true"></span>
+      <span>Created by M2Vai</span>
+    </div>
+    <div id="pdfGeneratedAt"></div>
   </div>
 </div>
 
@@ -527,7 +680,7 @@ const GEO_BN = {
   "Chhagalnaiya":"ছাগলনাইয়া","Daganbhuiyan":"দাগনভূঞা","Feni Sadar":"ফেনী সদর","Fulgazi":"ফুলগাজী","Parshuram":"পরশুরাম","Sonagazi":"সোনাগাজী",
   "Kamalnagar":"কমলনগর","Lakshmipur Sadar":"লক্ষ্মীপুর সদর","Raipur":"রায়পুর","Ramganj":"রামগঞ্জ","Ramgati":"রামগতি",
   "Bagaichhari":"বাঘাইছড়ি","Barkal":"বরকল","Belaichhari":"বিলাইছড়ি","Juraichhari":"জুরাছড়ি","Kaptai":"কাপ্তাই","Kawkhali":"কাউখালী","Langadu":"লংগদু","Naniarchar":"নানিয়ারচর","Rajasthali":"রাজস্থলী","Rangamati Sadar":"রাঙ্গামাটি সদর",
-  "Dighinala":"দীঘিনালা","Guimara":"গুইমারা","Khagrachhari Sadar":"খাগড়াছড়ি সদর","Lakshmichhari":"লক্ষ্মীছড়ি","Mahalchhari":"মহালছড়ি","Manikchhari":"মানিকছড়ি","Matiranga":"মাটিরাঙ্গা","Panchhari":"পানছড়ি","Ramgarh":"রামগড়",
+  "Dighinala":"দীঘিনালা","Guimara":"গুইমারা","Khagrachhari Sadar":"খাগড়াছড়ি সদর","Lakshmichhari":"লক্ষmichhari","Mahalchhari":"মহালছড়ি","Manikchhari":"মানিকছড়ি","Matiranga":"মাটিরাঙ্গা","Panchhari":"পানছড়ি","Ramgarh":"রামগড়",
   "Alikadam":"আলীকদম","Bandarban Sadar":"বান্দরবান সদর","Lama":"লামা","Naikhongchhari":"নাইক্ষ্যংছড়ি","Rowangchhari":"রোয়াংছড়ি","Ruma":"রুমা","Thanchi":"থানচি",
   "Bagha":"বাঘা","Bagmara":"বাগমারা","Charghat":"চারঘাট","Durgapur":"দুর্গাপুর","Godagari":"গোদাগাড়ী","Mohanpur":"মোহনপুর","Paba":"পবা","Puthia":"পুঠিয়া","Tanore":"তানোর",
   "Adamdighi":"আদমদীঘি","Bogura Sadar":"বগুড়া সদর","Dhunat":"ধুনট","Dupchanchia":"দুপচাঁচিয়া","Gabtali":"গাবতলী","Kahaloo":"কাহালু","Nandigram":"নন্দীগ্রাম","Sariakandi":"সারিয়াকান্দি","Shajahanpur":"শাজাহানপুর","Sherpur":"শেরপুর","Shibganj":"শিবগঞ্জ","Sonatola":"সোনাতলা",
@@ -588,8 +741,8 @@ const CATS={
 };
 
 const TXT={
-  bn:{greeting:'আপনার মাসিক হিসাব',month:'হিসাবের মাস',allMonths:'সব মাস',expense:'নগদ খরচ',income:'মোট আয়',due:'মোট বাকি',remaining:'অবশিষ্ট ব্যালেন্স',quick:'দ্রুত এন্ট্রি',quickSub:'এক ক্লিকে হিসাব যোগ করুন',todayTitle:'আজকের হিসাব (Today)',chartTitle:'দৈনিক চার্ট (১–৩০/৩১ তারিখ)',recent:'সাম্প্রতিক লেনদেন',see:'সব দেখুন',overview:'মাসের সারাংশ',history:'সব লেনদেন',report:'মাসিক রিপোর্ট',shopReport:'দোকান অনুযায়ী হিসাব',pdfBtn:'PDF ডাউনলোড',profile:'প্রোফাইল ও সেটিংস',home:'হোম',records:'হিসাব',calc:'ক্যালকুলেটর',reports:'রিপোর্ট',profileNav:'সেটিংস',market:'বাজার খরচ',daily:'দৈনন্দিন খরচ',gift:'গিফট/শপিং',lent:'ধার প্রদান',incomeBtn:'আয় যোগ',other:'অন্যান্য',all:'সব লেনদেন',search:'খুঁজুন...',noData:'এখনো কোনো হিসাব যোগ করা হয়নি।',spent:'নগদ খরচ',dueExp:'বাকি খরচ',earned:'আয়',lentTotal:'ধার প্রদান',repaid:'ধার ফেরত',total:'মোট',count:'টি লেনদেন',name:'নাম',div:'বিভাগ',dist:'জেলা',upz:'উপজেলা',addr:'ঠিকানা',selectDiv:'বিভাগ সিলেক্ট করুন',selectDist:'জেলা সিলেক্ট করুন',selectUpz:'উপজেলা সিলেক্ট করুন',currency:'মুদ্রা',save:'তথ্য সংরক্ষণ',settings:'ভাষা ও ব্যাকআপ',language:'ভাষা / Language',export:'Backup ডাউনলোড',import:'Restore',upload:'ছবি আপলোড',entry:'নতুন এন্ট্রি',type:'হিসাবের ধরন',payMode:'পরিশোধের ধরন',cashLbl:'নগদ (বিয়োগ হবে)',dueLbl:'বাকি (বিয়োগ হবে না)',category:'ক্যাটাগরি',amount:'টাকার পরিমাণ',description:'বিবরণ',shop:'দোকানের নাম (সিলেক্ট করুন বা নতুন লিখুন)',person:'ব্যক্তির নাম (ধার হলে)',date:'তারিখ',note:'নোট (ঐচ্ছিক)',cancel:'বাতিল',saveEntry:'সংরক্ষণ',edit:'এডিট',delete:'মুছুন',payBtn:'বাকি পরিশোধ',retBtn:'ফেরত নিন',confirmDelete:'এই হিসাবটি মুছে ফেলবেন?',saved:'হিসাব সংরক্ষণ হয়েছে',needAmount:'সঠিক টাকার পরিমাণ লিখুন',backupNote:'সব হিসাব আপনার ফোনের লোকাল স্টোরেজে সংরক্ষিত থাকে।',overviewEmpty:'এই মাসে কোনো নগদ খরচ নেই।',calcTitle:'হিসাব ক্যালকুলেটর',useCalc:'এই টাকা নতুন এন্ট্রিতে বসান',settleTitle:'তারিখ নির্বাচন করুন',settleDateLabel:'পরিশোধ / ফেরতের তারিখ',settleConfirm:'নিশ্চিত করুন',generalShop:'সাধারণ / দোকান ছাড়া'},
-  en:{greeting:'Your monthly overview',month:'Accounting month',allMonths:'All months',expense:'Cash expense',income:'Total income',due:'Total due',remaining:'Balance',quick:'Quick entry',quickSub:'Add a record in one tap',todayTitle:'Today Live Summary',chartTitle:'Daily Chart (Day 1–30/31)',recent:'Recent transactions',see:'See all',overview:'Monthly summary',history:'All transactions',report:'Monthly report',shopReport:'Shop-wise summary',pdfBtn:'Download PDF',profile:'Profile & Settings',home:'Home',records:'Records',calc:'Calculator',reports:'Report',profileNav:'Settings',market:'Groceries',daily:'Daily',gift:'Gifts/Shop',lent:'Money lent',incomeBtn:'Add income',other:'Others',all:'All transactions',search:'Search...',noData:'No records yet.',spent:'Cash expense',dueExp:'Due expense',earned:'Income',lentTotal:'Money lent',repaid:'Loan repaid',total:'Total',count:'transactions',name:'Name',div:'Division',dist:'District',upz:'Upazila',addr:'Address',selectDiv:'Select Division',selectDist:'Select District',selectUpz:'Select Upazila',currency:'Currency',save:'Save profile',settings:'Language & Backup',language:'Language / ভাষা',export:'Download backup',import:'Restore',upload:'Upload photo',entry:'New entry',type:'Transaction type',payMode:'Payment mode',cashLbl:'Cash (Deduct)',dueLbl:'Due (No deduct)',category:'Category',amount:'Amount',description:'Description',shop:'Shop name (select or type new)',person:'Person name (for loan)',date:'Date',note:'Note (optional)',cancel:'Cancel',saveEntry:'Save',edit:'Edit',delete:'Delete',payBtn:'Pay Due',retBtn:'Mark Returned',confirmDelete:'Delete this record?',saved:'Record saved',needAmount:'Enter a valid amount',backupNote:'All records are saved in local storage.',overviewEmpty:'No cash expenses this month.',calcTitle:'Calculator',useCalc:'Use result in new entry',settleTitle:'Select Date',settleDateLabel:'Settlement / Return Date',settleConfirm:'Confirm',generalShop:'General / No Shop'}
+  bn:{greeting:'আপনার মাসিক হিসাব',month:'হিসাবের মাস',allMonths:'সব মাস',expense:'নগদ খরচ',income:'মোট আয়',due:'মোট বাকি',remaining:'অবশিষ্ট ব্যালেন্স',quick:'দ্রুত এন্ট্রি',quickSub:'এক ক্লিকে হিসাব যোগ করুন',todayTitle:'আজকের হিসাব (Today)',chartTitle:'দৈনিক চার্ট (১–৩০/৩১ তারিখ)',recent:'সাম্প্রতিক লেনদেন',see:'সব দেখুন',overview:'মাসের সারাংশ',history:'সব লেনদেন',report:'মাসিক রিপোর্ট',shopReport:'দোকান অনুযায়ী হিসাব',pdfBtn:'PDF ডাউনলোড',profile:'প্রোফাইল ও সেটিংস',home:'হোম',records:'হিসাব',calc:'ক্যালকুলেটর',reports:'রিপোর্ট',profileNav:'সেটিংস',market:'বাজার খরচ',daily:'দৈনন্দিন খরচ',gift:'গিফট/শপিং',lent:'ধার প্রদান',incomeBtn:'আয় যোগ',other:'অন্যান্য',all:'সব লেনদেন',search:'খুঁজুন...',noData:'এখনো কোনো হিসাব যোগ করা হয়নি।',spent:'নগদ খরচ',dueExp:'বাকি খরচ',earned:'আয়',lentTotal:'ধার প্রদান',repaid:'ধার ফেরত',total:'মোট',count:'টি লেনদেন',name:'নাম',div:'বিভাগ',dist:'জেলা',upz:'উপজেলা',addr:'ঠিকানা',selectDiv:'বিভাগ সিলেক্ট করুন',selectDist:'জেলা সিলেক্ট করুন',selectUpz:'উপজেলা সিলেক্ট করুন',currency:'মুদ্রা',save:'তথ্য সংরক্ষণ',settings:'ভাষা ও ব্যাকআপ',language:'ভাষা / Language',export:'Backup ডাউনলোড',import:'Restore',upload:'ছবি আপলোড',entry:'নতুন এন্ট্রি',type:'হিসাবের ধরন',payMode:'পরিশোধের ধরন',cashLbl:'নগদ (বিয়োগ হবে)',dueLbl:'বাকি (বিয়োগ হবে না)',category:'ক্যাটাগরি',amount:'টাকার পরিমাণ',description:'বিবরণ',shop:'দোকানের নাম (সিলেক্ট করুন বা নতুন লিখুন)',person:'ব্যক্তির নাম (ধার হলে)',date:'তারিখ',note:'নোট (ঐচ্ছিক)',cancel:'বাতিল',saveEntry:'সংরক্ষণ',edit:'এডিট',delete:'মুছুন',payBtn:'বাকি পরিশোধ',retBtn:'ফেরত নিন',confirmDelete:'এই হিসাবটি মুছে ফেলবেন?',saved:'হিসাব সংরক্ষণ হয়েছে',needAmount:'সঠিক টাকার পরিমাণ লিখুন',backupNote:'সব হিসাব আপনার ফোনের লোকাল স্টোরেজে সংরক্ষিত থাকে।',overviewEmpty:'এই মাসে কোনো নগদ খরচ নেই।',calcTitle:'হিসাব ক্যালকুলেটর',useCalc:'এই টাকা নতুন এন্ট্রিতে বসান',settleTitle:'তারিখ নির্বাচন করুন',settleDateLabel:'পরিশোধ / ফেরতের তারিখ',settleConfirm:'নিশ্চিত করুন',generalShop:'সাধারণ / দোকান ছাড়া',pdfSectionTitle:'দোকান অনুযায়ী খরচের বিবরণ',generatedOn:'তৈরির সময়'},
+  en:{greeting:'Your monthly overview',month:'Accounting month',allMonths:'All months',expense:'Cash expense',income:'Total income',due:'Total due',remaining:'Balance',quick:'Quick entry',quickSub:'Add a record in one tap',todayTitle:'Today Live Summary',chartTitle:'Daily Chart (Day 1–30/31)',recent:'Recent transactions',see:'See all',overview:'Monthly summary',history:'All transactions',report:'Monthly report',shopReport:'Shop-wise summary',pdfBtn:'Download PDF',profile:'Profile & Settings',home:'Home',records:'Records',calc:'Calculator',reports:'Report',profileNav:'Settings',market:'Groceries',daily:'Daily',gift:'Gifts/Shop',lent:'Money lent',incomeBtn:'Add income',other:'Others',all:'All transactions',search:'Search...',noData:'No records yet.',spent:'Cash expense',dueExp:'Due expense',earned:'Income',lentTotal:'Money lent',repaid:'Loan repaid',total:'Total',count:'transactions',name:'Name',div:'Division',dist:'District',upz:'Upazila',addr:'Address',selectDiv:'Select Division',selectDist:'Select District',selectUpz:'Select Upazila',currency:'Currency',save:'Save profile',settings:'Language & Backup',language:'Language / ভাষা',export:'Download backup',import:'Restore',upload:'Upload photo',entry:'New entry',type:'Transaction type',payMode:'Payment mode',cashLbl:'Cash (Deduct)',dueLbl:'Due (No deduct)',category:'Category',amount:'Amount',description:'Description',shop:'Shop name (select or type new)',person:'Person name (for loan)',date:'Date',note:'Note (optional)',cancel:'Cancel',saveEntry:'Save',edit:'Edit',delete:'Delete',payBtn:'Pay Due',retBtn:'Mark Returned',confirmDelete:'Delete this record?',saved:'Record saved',needAmount:'Enter a valid amount',backupNote:'All records are saved in local storage.',overviewEmpty:'No cash expenses this month.',calcTitle:'Calculator',useCalc:'Use result in new entry',settleTitle:'Select Date',settleDateLabel:'Settlement / Return Date',settleConfirm:'Confirm',generalShop:'General / No Shop',pdfSectionTitle:'Shop-wise Expense Breakdown',generatedOn:'Generated'}
 };
 
 const t=k=>(TXT[lang]||TXT.bn)[k]||k;
@@ -991,16 +1144,24 @@ function downloadMonthlyPDF(){
 
   $('pdfAvatar').src=p.photo||avatarSvg();
   $('pdfTitle').textContent=lang==='bn'?'মাসিক হিসাব রিপোর্ট':'Monthly Expense Report';
+  $('pdfPeriodLbl').textContent=t('month');
+  $('pdfSectionTitle').textContent=t('pdfSectionTitle');
   $('pdfUserLine').textContent=p.name||(lang==='bn'?'ব্যবহারকারী':'User');
   const addrParts=[p.address,geoLabel(p.upazila),geoLabel(p.district),geoLabel(p.division)].filter(Boolean);
-  $('pdfAddrLine').textContent=addrParts.join(', ');
-  $('pdfMonthLine').textContent=`${t('month')}: ${$('monthSelect').selectedOptions[0]?.textContent||''}`;
+  $('pdfAddrLine').textContent=addrParts.join(', ')||(lang==='bn'?'ঠিকানা যুক্ত করা হয়নি':'No address set');
+  $('pdfMonthLine').textContent=$('monthSelect').selectedOptions[0]?.textContent||'';
+  $('pdfGeneratedAt').textContent=`${t('generatedOn')}: ${localDateStr()}`;
 
   $('pdfSummaryGrid').innerHTML=`
-    <div class="pdf-box"><small>${t('income')}</small><br><b>${fmt(inc)}</b></div>
-    <div class="pdf-box"><small>${t('expense')}</small><br><b>${fmt(cashExp)}</b></div>
-    <div class="pdf-box"><small>${t('due')}</small><br><b>${fmt(dueExp)}</b></div>
-    <div class="pdf-box"><small>${t('remaining')}</small><br><b>${fmt(rem)}</b></div>`;
+    <div class="pdf-box inc"><small>${t('income')}</small><b>${fmt(inc)}</b></div>
+    <div class="pdf-box exp"><small>${t('expense')}</small><b>${fmt(cashExp)}</b></div>
+    <div class="pdf-box due"><small>${t('due')}</small><b>${fmt(dueExp)}</b></div>
+    <div class="pdf-box rem"><small>${t('remaining')}</small><b>${fmt(rem)}</b></div>`;
+
+  $('pdfSubGrid').innerHTML=`
+    <div class="pdf-subcard"><span>${t('lentTotal')}</span><b>${fmt(lent)}</b></div>
+    <div class="pdf-subcard"><span>${t('repaid')}</span><b>${fmt(rep)}</b></div>
+    <div class="pdf-subcard"><span>${t('total')}</span><b>${a.length} ${t('count')}</b></div>`;
 
   const groups={};
   a.filter(x=>x.type==='expense').forEach(x=>{
@@ -1014,19 +1175,34 @@ function downloadMonthlyPDF(){
   $('pdfShopsContainer').innerHTML=keys.length?keys.map(k=>{
     const g=groups[k];
     return `<div class="pdf-shop-block">
-      <div class="pdf-shop-head"><span>${esc(k)}</span><span>${lang==='bn'?'নগদ':'Cash'}: ${fmt(g.cash)} | ${lang==='bn'?'বাকি':'Due'}: ${fmt(g.due)}</span></div>
-      <table class="pdf-table"><thead><tr><th>${t('date')}</th><th>${t('description')}</th><th>${t('payMode')}</th><th style="text-align:right">${t('amount')}</th></tr></thead><tbody>
-      ${g.items.map(it=>`<tr><td>${esc(it.date||'')}</td><td>${esc(it.description||catName(it.category))}</td><td>${it.payMode==='due'?(lang==='bn'?'বাকি':'Due'):(lang==='bn'?'নগদ':'Cash')}</td><td style="text-align:right">${fmt(it.amount)}</td></tr>`).join('')}
-      </tbody></table></div>`;
-  }).join(''):`<p style="text-align:center;color:#64748b">${t('noData')}</p>`;
+      <div class="pdf-shop-head">
+        <span>🏪 ${esc(k)}</span>
+        <span class="pdf-shop-totals">${lang==='bn'?'নগদ':'Cash'}: ${fmt(g.cash)} · ${lang==='bn'?'বাকি':'Due'}: ${fmt(g.due)}</span>
+      </div>
+      <table class="pdf-table">
+        <thead><tr>
+          <th style="width:17%">${t('date')}</th>
+          <th style="width:45%">${t('description')}</th>
+          <th style="width:16%">${t('payMode')}</th>
+          <th style="width:22%;text-align:right">${t('amount')}</th>
+        </tr></thead>
+        <tbody>${g.items.map(it=>`<tr>
+          <td>${esc(it.date||'')}</td>
+          <td>${esc(it.description||catName(it.category))}</td>
+          <td><span class="pdf-pill ${it.payMode==='due'?'due':'cash'}">${it.payMode==='due'?(lang==='bn'?'বাকি':'Due'):(lang==='bn'?'নগদ':'Cash')}</span></td>
+          <td style="text-align:right;font-weight:700">${fmt(it.amount)}</td>
+        </tr>`).join('')}</tbody>
+      </table>
+    </div>`;
+  }).join(''):`<p style="text-align:center;color:#64748b;padding:18px;border:1px dashed #cbd5e1;border-radius:12px">${t('noData')}</p>`;
 
   const wrap=$('pdfReportWrap');
   wrap.style.display='block';
   html2pdf().set({
-    margin:6,
+    margin:[8,8,8,8],
     filename:`Daily-Hisab-${monthKey()||'report'}.pdf`,
     image:{type:'png',quality:1},
-    html2canvas:{scale:4,useCORS:true,backgroundColor:'#ffffff',letterRendering:true},
+    html2canvas:{scale:3,useCORS:true,backgroundColor:'#ffffff',windowWidth:794,scrollX:0,scrollY:0},
     jsPDF:{unit:'mm',format:'a4',orientation:'portrait',compress:true}
   }).from(wrap).save().then(()=>{wrap.style.display='none'});
 }
