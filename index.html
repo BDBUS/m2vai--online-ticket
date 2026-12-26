@@ -132,14 +132,23 @@ textarea.field{min-height:64px;resize:vertical}
 .yt-logo{width:34px;height:24px;border-radius:7px;background:#ff0000;display:grid;place-items:center;flex:none}
 .yt-logo::before{content:'';width:0;height:0;border-style:solid;border-width:5px 0 5px 10px;border-color:transparent transparent transparent #fff;margin-left:2px}
 
-/* Refined A4 PDF Report (Strict Bounds + Clean Editorial Design) */
-#pdfReportWrap{
-  display:none;
+/* Refined A4 PDF Report (Fixed stage for accurate mobile html2pdf capture) */
+#pdfStage{
+  position:fixed;
+  left:-99999px;
+  top:0;
   width:794px;
+  background:#ffffff;
+  z-index:-1;
+  pointer-events:none;
+}
+#pdfReportWrap{
+  width:794px;
+  min-width:794px;
   max-width:794px;
   background:#ffffff;
   color:#0f1f1c;
-  padding:28px 30px;
+  padding:22px 24px;
   box-sizing:border-box;
   font-family:'Hind Siliguri','Plus Jakarta Sans',sans-serif;
   overflow:hidden;
@@ -149,48 +158,48 @@ textarea.field{min-height:64px;resize:vertical}
 .pdf-banner{
   background:linear-gradient(135deg,#094237 0%,#0d5c4d 60%,#14836e 100%);
   color:#ffffff;
-  border-radius:16px;
-  padding:18px 20px;
+  border-radius:14px;
+  padding:16px 18px;
   display:flex;
   align-items:center;
   justify-content:space-between;
-  gap:16px;
-  margin-bottom:16px;
+  gap:14px;
+  margin-bottom:14px;
   page-break-inside:avoid;
 }
-.pdf-banner-left{display:flex;align-items:center;gap:14px;min-width:0;flex:1}
+.pdf-banner-left{display:flex;align-items:center;gap:12px;min-width:0;flex:1}
 .pdf-banner img{
-  width:66px;height:66px;border-radius:50%;object-fit:cover;
+  width:62px;height:62px;border-radius:50%;object-fit:cover;
   border:3px solid rgba(255,255,255,.85);background:#e6f5f1;flex:none;
 }
-.pdf-banner h2{margin:0;font-size:21px;font-weight:800;line-height:1.2}
-.pdf-user{font-size:13.5px;font-weight:700;margin-top:3px;opacity:.96}
-.pdf-addr{font-size:11.5px;opacity:.88;margin-top:2px;line-height:1.35}
+.pdf-banner h2{margin:0;font-size:20px;font-weight:800;line-height:1.2}
+.pdf-user{font-size:13px;font-weight:700;margin-top:2px;opacity:.96}
+.pdf-addr{font-size:11px;opacity:.88;margin-top:2px;line-height:1.35}
 .pdf-meta-box{
   background:rgba(255,255,255,.15);
   border:1px solid rgba(255,255,255,.28);
-  border-radius:12px;
-  padding:9px 12px;
+  border-radius:11px;
+  padding:8px 12px;
   text-align:right;
   flex:none;
-  max-width:210px;
+  max-width:190px;
 }
-.pdf-meta-box small{display:block;font-size:10.5px;opacity:.88}
-.pdf-meta-box strong{display:block;font-size:12.5px;font-weight:800;margin-top:2px}
+.pdf-meta-box small{display:block;font-size:10px;opacity:.88}
+.pdf-meta-box strong{display:block;font-size:12px;font-weight:800;margin-top:2px}
 
 .pdf-grid{
   display:grid;
   grid-template-columns:repeat(4,minmax(0,1fr));
-  gap:10px;
-  margin-bottom:14px;
+  gap:8px;
+  margin-bottom:12px;
   page-break-inside:avoid;
 }
 .pdf-box{
   background:#f7fbfa;
   border:1px solid #d5e4df;
   border-top:3.5px solid #0d5c4d;
-  border-radius:12px;
-  padding:10px 10px;
+  border-radius:11px;
+  padding:9px 8px;
   text-align:center;
   min-width:0;
 }
@@ -198,84 +207,87 @@ textarea.field{min-height:64px;resize:vertical}
 .pdf-box.exp{border-top-color:#e11d48}
 .pdf-box.due{border-top-color:#d97706}
 .pdf-box.rem{border-top-color:#0d5c4d}
-.pdf-box small{display:block;font-size:11px;color:#556b65;font-weight:700}
-.pdf-box b{display:block;font-size:15px;font-weight:800;margin-top:3px;color:#0f1f1c}
+.pdf-box small{display:block;font-size:10.5px;color:#556b65;font-weight:700}
+.pdf-box b{display:block;font-size:14.5px;font-weight:800;margin-top:3px;color:#0f1f1c;white-space:nowrap}
 
 .pdf-subbar{
   display:grid;
   grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:10px;
-  margin-bottom:18px;
+  gap:8px;
+  margin-bottom:16px;
   page-break-inside:avoid;
 }
 .pdf-subcard{
   border:1px solid #e2ece8;
   border-radius:10px;
-  padding:8px 12px;
+  padding:8px 10px;
   background:#ffffff;
   display:flex;
   justify-content:space-between;
   align-items:center;
-  font-size:12px;
+  gap:6px;
+  font-size:11.5px;
+  min-width:0;
 }
-.pdf-subcard span{color:#556b65;font-weight:600}
-.pdf-subcard b{font-weight:800}
+.pdf-subcard span{color:#556b65;font-weight:600;white-space:nowrap}
+.pdf-subcard b{font-weight:800;white-space:nowrap}
 
 .pdf-section-title{
-  font-size:14.5px;font-weight:800;color:#0d5c4d;
-  margin:0 0 10px;padding-bottom:5px;border-bottom:1.5px solid #dce8e4;
+  font-size:14px;font-weight:800;color:#0d5c4d;
+  margin:0 0 9px;padding-bottom:5px;border-bottom:1.5px solid #dce8e4;
   page-break-after:avoid;
 }
 .pdf-shop-block{
   border:1px solid #d5e3de;
-  border-radius:12px;
-  margin-bottom:12px;
+  border-radius:11px;
+  margin-bottom:11px;
   overflow:hidden;
   background:#ffffff;
   page-break-inside:avoid;
 }
 .pdf-shop-head{
   background:#edf6f3;
-  padding:8px 12px;
+  padding:8px 11px;
   font-weight:800;
-  font-size:12.5px;
+  font-size:12px;
   color:#0f1f1c;
   display:flex;
   justify-content:space-between;
   align-items:center;
   gap:10px;
 }
-.pdf-shop-totals{font-size:11.5px;font-weight:700;color:#364c46;white-space:nowrap}
+.pdf-shop-name{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.pdf-shop-totals{font-size:11px;font-weight:700;color:#364c46;flex:none;text-align:right}
 .pdf-table{
   width:100%;
   table-layout:fixed;
   border-collapse:collapse;
-  font-size:11.5px;
+  font-size:11px;
 }
 .pdf-table th{
   background:#f8fbfa;
   color:#475569;
   font-weight:700;
-  padding:6px 10px;
+  padding:6px 8px;
   text-align:left;
   border-top:1px solid #e2ece8;
   border-bottom:1px solid #e2ece8;
 }
 .pdf-table td{
-  padding:6.5px 10px;
+  padding:6px 8px;
   border-top:1px solid #edf2f0;
   vertical-align:top;
   overflow-wrap:anywhere;
 }
 .pdf-pill{
-  display:inline-block;padding:2px 7px;border-radius:999px;font-size:10px;font-weight:700;
+  display:inline-block;padding:2px 6px;border-radius:999px;font-size:9.5px;font-weight:700;white-space:nowrap;
 }
 .pdf-pill.cash{background:#dcfce7;color:#166534}
 .pdf-pill.due{background:#fef3c7;color:#92400e}
 
 .pdf-footer{
-  margin-top:18px;
-  padding-top:12px;
+  margin-top:16px;
+  padding-top:10px;
   border-top:1.5px solid #dce8e4;
   display:flex;
   align-items:center;
@@ -531,32 +543,34 @@ textarea.field{min-height:64px;resize:vertical}
   </div>
 </div>
 
-<!-- Hidden A4 PDF Report -->
-<div id="pdfReportWrap">
-  <div class="pdf-banner">
-    <div class="pdf-banner-left">
-      <img id="pdfAvatar" alt="Profile">
-      <div style="min-width:0">
-        <h2 id="pdfTitle">মাসিক হিসাব রিপোর্ট</h2>
-        <div id="pdfUserLine" class="pdf-user"></div>
-        <div id="pdfAddrLine" class="pdf-addr"></div>
+<!-- Offscreen A4 PDF Stage -->
+<div id="pdfStage" aria-hidden="true">
+  <div id="pdfReportWrap">
+    <div class="pdf-banner">
+      <div class="pdf-banner-left">
+        <img id="pdfAvatar" alt="Profile">
+        <div style="min-width:0">
+          <h2 id="pdfTitle">মাসিক হিসাব রিপোর্ট</h2>
+          <div id="pdfUserLine" class="pdf-user"></div>
+          <div id="pdfAddrLine" class="pdf-addr"></div>
+        </div>
+      </div>
+      <div class="pdf-meta-box">
+        <small id="pdfPeriodLbl">হিসাবের মাস</small>
+        <strong id="pdfMonthLine"></strong>
       </div>
     </div>
-    <div class="pdf-meta-box">
-      <small id="pdfPeriodLbl">হিসাবের মাস</small>
-      <strong id="pdfMonthLine"></strong>
+    <div class="pdf-grid" id="pdfSummaryGrid"></div>
+    <div class="pdf-subbar" id="pdfSubGrid"></div>
+    <div class="pdf-section-title" id="pdfSectionTitle">দোকান অনুযায়ী খরচের বিবরণ</div>
+    <div id="pdfShopsContainer"></div>
+    <div class="pdf-footer">
+      <div class="pdf-brand">
+        <span class="yt-logo" aria-hidden="true"></span>
+        <span>Created by M2Vai</span>
+      </div>
+      <div id="pdfGeneratedAt"></div>
     </div>
-  </div>
-  <div class="pdf-grid" id="pdfSummaryGrid"></div>
-  <div class="pdf-subbar" id="pdfSubGrid"></div>
-  <div class="pdf-section-title" id="pdfSectionTitle">দোকান অনুযায়ী খরচের বিবরণ</div>
-  <div id="pdfShopsContainer"></div>
-  <div class="pdf-footer">
-    <div class="pdf-brand">
-      <span class="yt-logo" aria-hidden="true"></span>
-      <span>Created by M2Vai</span>
-    </div>
-    <div id="pdfGeneratedAt"></div>
   </div>
 </div>
 
@@ -1133,7 +1147,7 @@ function uploadPhoto(e){const f=e.target.files[0];if(!f)return;const r=new FileR
 function exportData(){const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='daily-hisab-backup-'+localDateStr()+'.json';a.click()}
 function importData(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.records))throw Error();data={lang:d.lang||'bn',profile:Object.assign({name:'',division:'',district:'',upazila:'',address:'',photo:'',currency:'৳'},d.profile||{}),shops:Array.isArray(d.shops)?d.shops:[],records:d.records};lang=data.lang;persist();applyLanguage();populateMonths();loadProfile();renderAll();toast('Restore সম্পন্ন হয়েছে।')}catch(err){alert('Backup ফাইলটি সঠিক নয়।')}};r.readAsText(f);e.target.value=''}
 
-function downloadMonthlyPDF(){
+async function downloadMonthlyPDF(){
   const a=monthRecords(),p=data.profile;
   const inc=a.filter(x=>x.type==='income').reduce((s,x)=>s+Number(x.amount||0),0);
   const cashExp=a.filter(x=>x.type==='expense'&&x.payMode!=='due').reduce((s,x)=>s+Number(x.amount||0),0);
@@ -1176,15 +1190,15 @@ function downloadMonthlyPDF(){
     const g=groups[k];
     return `<div class="pdf-shop-block">
       <div class="pdf-shop-head">
-        <span>🏪 ${esc(k)}</span>
+        <span class="pdf-shop-name">🏪 ${esc(k)}</span>
         <span class="pdf-shop-totals">${lang==='bn'?'নগদ':'Cash'}: ${fmt(g.cash)} · ${lang==='bn'?'বাকি':'Due'}: ${fmt(g.due)}</span>
       </div>
       <table class="pdf-table">
         <thead><tr>
           <th style="width:17%">${t('date')}</th>
-          <th style="width:45%">${t('description')}</th>
-          <th style="width:16%">${t('payMode')}</th>
-          <th style="width:22%;text-align:right">${t('amount')}</th>
+          <th style="width:43%">${t('description')}</th>
+          <th style="width:15%">${t('payMode')}</th>
+          <th style="width:25%;text-align:right">${t('amount')}</th>
         </tr></thead>
         <tbody>${g.items.map(it=>`<tr>
           <td>${esc(it.date||'')}</td>
@@ -1197,14 +1211,49 @@ function downloadMonthlyPDF(){
   }).join(''):`<p style="text-align:center;color:#64748b;padding:18px;border:1px dashed #cbd5e1;border-radius:12px">${t('noData')}</p>`;
 
   const wrap=$('pdfReportWrap');
-  wrap.style.display='block';
-  html2pdf().set({
-    margin:[8,8,8,8],
-    filename:`Daily-Hisab-${monthKey()||'report'}.pdf`,
-    image:{type:'png',quality:1},
-    html2canvas:{scale:3,useCORS:true,backgroundColor:'#ffffff',windowWidth:794,scrollX:0,scrollY:0},
-    jsPDF:{unit:'mm',format:'a4',orientation:'portrait',compress:true}
-  }).from(wrap).save().then(()=>{wrap.style.display='none'});
+  const stage=$('pdfStage');
+  stage.style.left='0';
+  stage.style.opacity='0.01';
+  stage.style.zIndex='-1';
+
+  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+
+  const canvas=await html2canvas(wrap,{
+    scale:2.5,
+    useCORS:true,
+    backgroundColor:'#ffffff',
+    width:794,
+    windowWidth:794,
+    scrollX:0,
+    scrollY:0
+  });
+
+  stage.style.left='-99999px';
+  stage.style.opacity='1';
+
+  const { jsPDF } = window.jspdf || html2pdf().set({}).opt.jsPDF.constructor;
+  const pdf=new jsPDF({unit:'mm',format:'a4',orientation:'portrait',compress:true});
+  const pageW=210, pageH=297, margin=6;
+  const usableW=pageW - margin*2;
+  const usableH=pageH - margin*2;
+  const imgW=usableW;
+  const imgH=(canvas.height * imgW) / canvas.width;
+
+  let heightLeft=imgH;
+  let position=margin;
+  const imgData=canvas.toDataURL('image/png',1.0);
+
+  pdf.addImage(imgData,'PNG',margin,position,imgW,imgH,'','FAST');
+  heightLeft-=usableH;
+
+  while(heightLeft>0){
+    position = margin - (imgH - heightLeft);
+    pdf.addPage();
+    pdf.addImage(imgData,'PNG',margin,position,imgW,imgH,'','FAST');
+    heightLeft-=usableH;
+  }
+
+  pdf.save(`Daily-Hisab-${monthKey()||'report'}.pdf`);
 }
 
 function toggleLanguage(){setLanguage(lang==='bn'?'en':'bn')}
