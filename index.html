@@ -65,7 +65,7 @@ button{cursor:pointer}
 .badge{display:inline-block;font-size:10px;padding:2px 7px;border-radius:20px;font-weight:700;margin-top:3px}
 .b-cash{background:#dcfce7;color:#166534}.b-due{background:#fef3c7;color:#92400e}.b-loan{background:#dbeafe;color:#1e40af}.b-repay{background:#e0e7ff;color:#3730a3}
 .tag{font-size:10.5px;padding:4px 8px;border-radius:8px;border:0;background:#f0f5f3;color:#364c46;font-weight:600}
-.tag.pay{background:var(--amber);color:#fff}.tag.del{background:#fee2e2;color:var(--red)}.tag.ret{background:var(--green);color:#fff}
+.tag.pay{background:var(--amber);color:#fff}.tag.ret{background:var(--green);color:#fff}.tag.del{background:#fee2e2;color:var(--red)}
 
 .bottom{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(500px,100%);height:68px;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);border-top:1px solid var(--line);display:flex;justify-content:space-around;z-index:5}
 .navbtn{border:0;background:none;color:var(--muted);font-size:10.5px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:56px}
@@ -108,22 +108,32 @@ textarea.field{min-height:64px;resize:vertical}
 .toast{position:fixed;top:16px;left:50%;transform:translateX(-50%) translateY(-80px);background:#0f1f1c;color:#fff;padding:10px 18px;border-radius:999px;font-size:13px;font-weight:700;z-index:50;transition:.25s;box-shadow:0 8px 20px rgba(0,0,0,.2)}
 .toast.show{transform:translateX(-50%) translateY(0)}
 
-/* Creator Credit Footer (No raw URL shown) */
-.creator-footer{margin:18px 0 6px;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:16px;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:var(--shadow-sm)}
-.creator-link{display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:var(--text);font-weight:800;font-size:13.5px}
-.yt-logo{width:28px;height:20px;border-radius:6px;background:#ff0000;color:#fff;display:inline-grid;place-items:center;font-size:11px;line-height:1;box-shadow:0 2px 6px rgba(255,0,0,.25)}
+/* M2Vai Footer Badge */
+.m2vai-footer{
+  margin-top:18px;padding:14px;background:#fff;border:1px solid var(--line);border-radius:18px;
+  display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:var(--shadow-sm);
+}
+.m2vai-link{
+  display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);font-weight:800;font-size:14px;
+}
+.yt-logo{
+  width:34px;height:24px;border-radius:7px;background:#ff0000;display:grid;place-items:center;flex:none;
+}
+.yt-logo::before{
+  content:'';width:0;height:0;border-style:solid;border-width:5px 0 5px 10px;border-color:transparent transparent transparent #fff;margin-left:2px;
+}
 
-/* Hidden PDF Template */
-#pdfTemplate{display:none;background:#fff;color:#0f1f1c;padding:18px;font-family:'Hind Siliguri',sans-serif}
+/* PDF Report Container */
+#pdfReportWrap{display:none;background:#fff;color:#0f1f1c;padding:22px;font-family:'Hind Siliguri',sans-serif}
 .pdf-top{display:flex;align-items:center;gap:14px;border-bottom:2px solid #0d5c4d;padding-bottom:12px;margin-bottom:14px}
-.pdf-avatar{width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid #0d5c4d}
+.pdf-top img{width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid #0d5c4d}
 .pdf-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
-.pdf-box{border:1px solid #cbd5e1;border-radius:8px;padding:8px;text-align:center}
-.pdf-box small{display:block;font-size:10px;color:#64748b}.pdf-box strong{font-size:14px}
-.pdf-shop-block{border:1px solid #cbd5e1;border-radius:8px;padding:10px;margin-bottom:10px;page-break-inside:avoid}
-.pdf-table{width:100%;border-collapse:collapse;font-size:11px;margin-top:6px}
-.pdf-table th,.pdf-table td{border:1px solid #cbd5e1;padding:5px 6px;text-align:left}
-.pdf-table th{background:#f1f5f9}
+.pdf-box{border:1px solid #d1dfd9;border-radius:8px;padding:8px;text-align:center}
+.pdf-shop-block{border:1px solid #cbd5e1;border-radius:8px;margin-bottom:12px;overflow:hidden}
+.pdf-shop-head{background:#e8f3ef;padding:7px 10px;font-weight:700;font-size:13px;display:flex;justify-content:space-between}
+.pdf-table{width:100%;border-collapse:collapse;font-size:11.5px}
+.pdf-table th,.pdf-table td{border-top:1px solid #e2e8f0;padding:6px 8px;text-align:left}
+.pdf-footer{margin-top:16px;padding-top:10px;border-top:1px solid #cbd5e1;display:flex;align-items:center;justify-content:center;gap:8px;font-size:12px;font-weight:700}
 </style>
 </head>
 <body>
@@ -244,10 +254,10 @@ textarea.field{min-height:64px;resize:vertical}
           </div>
         </div>
         <div class="formrow"><label id="nameLabel">নাম</label><input id="profileName" class="field"></div>
-        <div class="formrow"><label id="divLabel">বিভাগ</label><select id="divSelect" class="field" onchange="onDivisionChange()"></select></div>
-        <div class="formrow"><label id="distLabel">জেলা</label><select id="distSelect" class="field" onchange="onDistrictChange()"></select></div>
-        <div class="formrow"><label id="upzLabel">উপজেলা</label><select id="upzSelect" class="field"></select></div>
-        <div class="formrow"><label id="addrLabel">ঠিকানা (গ্রাম/রোড/বাড়ি)</label><input id="profileAddress" class="field" placeholder="যেমন: কোনাবাড়ী, আমবাগ"></div>
+        <div class="formrow"><label id="divLabel">বিভাগ</label><select id="profileDivision" class="field" onchange="onDivisionChange()"></select></div>
+        <div class="formrow"><label id="distLabel">জেলা</label><select id="profileDistrict" class="field" onchange="onDistrictChange()"></select></div>
+        <div class="formrow"><label id="upzLabel">উপজেলা</label><select id="profileUpazila" class="field"></select></div>
+        <div class="formrow"><label id="addrLabel">ঠিকানা</label><input id="profileAddress" class="field" placeholder="গ্রাম / রোড / বাসা"></div>
         <div class="formrow">
           <label id="currencyLabel">মুদ্রা</label>
           <select id="currency" class="field">
@@ -277,13 +287,12 @@ textarea.field{min-height:64px;resize:vertical}
       </div>
     </section>
 
-    <footer class="creator-footer">
-      <a class="creator-link" href="https://youtube.com/@m2vai" target="_blank" rel="noopener noreferrer" aria-label="M2Vai YouTube Channel">
-        <span>Created by</span>
-        <span class="yt-logo">▶</span>
-        <span>M2Vai</span>
+    <div class="m2vai-footer">
+      <a class="m2vai-link" href="https://youtube.com/@m2vai" target="_blank" rel="noopener noreferrer">
+        <span class="yt-logo" aria-hidden="true"></span>
+        <span>Created by M2Vai</span>
       </a>
-    </footer>
+    </div>
   </main>
 
   <button class="fab" onclick="openEntry()">+</button>
@@ -322,10 +331,14 @@ textarea.field{min-height:64px;resize:vertical}
       <div class="formrow"><label id="categoryLabel">ক্যাটাগরি</label><select id="entryCategory" class="field"></select></div>
       <div class="formrow"><label id="amountLabel">টাকার পরিমাণ</label><input id="entryAmount" class="field" type="number" min="0.01" step="any" placeholder="0.00" required></div>
       <div class="formrow"><label id="descriptionLabel">বিবরণ</label><input id="entryDesc" class="field" placeholder="যেমন: বেতন / চাল, ডাল, মাছ"></div>
-      <div class="formrow">
-        <label id="personLabel">দোকান / ব্যক্তির নাম (খুঁজে সিলেক্ট করুন বা নতুন লিখুন)</label>
-        <input id="entryPerson" class="field" list="savedShopsList" placeholder="দোকান বা ব্যক্তির নাম">
-        <datalist id="savedShopsList"></datalist>
+      <div class="formrow" id="shopWrap">
+        <label id="shopLabel">দোকানের নাম (খুঁজে সিলেক্ট করুন বা নতুন লিখুন)</label>
+        <input id="entryShop" class="field" list="shopSuggestions" placeholder="দোকানের নাম">
+        <datalist id="shopSuggestions"></datalist>
+      </div>
+      <div class="formrow" id="personWrap">
+        <label id="personLabel">ব্যক্তির নাম (ধার হলে)</label>
+        <input id="entryPerson" class="field" placeholder="নাম">
       </div>
       <div class="formrow"><label id="dateLabel">তারিখ</label><input id="entryDate" class="field" type="date" required></div>
       <div class="formrow"><label id="noteLabel">নোট (ঐচ্ছিক)</label><textarea id="entryNote" class="field"></textarea></div>
@@ -337,52 +350,99 @@ textarea.field{min-height:64px;resize:vertical}
   </div>
 </div>
 
-<!-- Date Picker Modal for Due Pay / Loan Return -->
+<!-- Settle Date Modal (Due Pay / Loan Return) -->
 <div class="modalback" id="settleModal" onclick="if(event.target===this)closeSettle()">
   <div class="modal">
     <div class="modalhead"><h3 id="settleTitle">তারিখ নির্বাচন করুন</h3><button class="close" onclick="closeSettle()">×</button></div>
+    <input id="settleId" type="hidden">
+    <input id="settleMode" type="hidden">
     <div class="formrow"><label id="settleDateLabel">পরিশোধ / ফেরতের তারিখ</label><input id="settleDate" class="field" type="date" required></div>
     <div class="btnrow">
-      <button type="button" class="btn secondary" onclick="closeSettle()">বাতিল</button>
-      <button type="button" class="btn" onclick="confirmSettle()" id="settleConfirmBtn">নিশ্চিত করুন</button>
+      <button type="button" class="btn secondary" onclick="closeSettle()" id="settleCancel">বাতিল</button>
+      <button type="button" class="btn" onclick="confirmSettle()" id="settleConfirm">নিশ্চিত করুন</button>
     </div>
   </div>
 </div>
 
-<!-- Hidden PDF Template -->
-<div id="pdfTemplate">
+<!-- Hidden A4 PDF Report -->
+<div id="pdfReportWrap">
   <div class="pdf-top">
-    <img id="pdfAvatar" class="pdf-avatar" alt="User">
+    <img id="pdfAvatar" alt="Profile">
     <div>
       <h2 style="margin:0;color:#0d5c4d" id="pdfTitle">মাসিক হিসাব রিপোর্ট</h2>
-      <div id="pdfUserLine" style="font-size:13px;font-weight:700;margin-top:2px"></div>
+      <div id="pdfUserLine" style="font-size:13px;font-weight:700;margin-top:3px"></div>
       <div id="pdfAddrLine" style="font-size:12px;color:#475569"></div>
-      <div id="pdfMonthLine" style="font-size:12px;font-weight:600;margin-top:2px"></div>
+      <div id="pdfMonthLine" style="font-size:12px;color:#0d5c4d;font-weight:700;margin-top:2px"></div>
     </div>
   </div>
-  <div class="pdf-grid">
-    <div class="pdf-box"><small>মোট আয়</small><strong id="pdfInc" style="color:#059669">৳০</strong></div>
-    <div class="pdf-box"><small>নগদ খরচ</small><strong id="pdfExp" style="color:#e11d48">৳০</strong></div>
-    <div class="pdf-box"><small>মোট বাকি</small><strong id="pdfDue" style="color:#d97706">৳০</strong></div>
-    <div class="pdf-box"><small>অবশিষ্ট ব্যালেন্স</small><strong id="pdfRem" style="color:#0d5c4d">৳০</strong></div>
+  <div class="pdf-grid" id="pdfSummaryGrid"></div>
+  <div id="pdfShopsContainer"></div>
+  <div class="pdf-footer">
+    <span class="yt-logo" aria-hidden="true"></span>
+    <span>Created by M2Vai</span>
   </div>
-  <h3 style="margin:10px 0 8px;font-size:14px;color:#0d5c4d">দোকান অনুযায়ী আলাদা হিসাব (নগদ ও খরচ)</h3>
-  <div id="pdfShopSections"></div>
 </div>
 
 <script>
 const $=id=>document.getElementById(id);
 const KEY='dailyhisab_pro_v4';
 
-const BD_GEO={
-  'ঢাকা':{'গাজীপুর':['কালিয়াকৈর','কাপাসিয়া','গাজীপুর সদর','শ্রীপুর','কালীগঞ্জ'],'ঢাকা':['ধামরাই','দোহার','নবাবগঞ্জ','কেরানীগঞ্জ','সাভার'],'নারায়ণগঞ্জ':['আড়াইহাজার','রূপগঞ্জ','সোনারগাঁও','বন্দর','নারায়ণগঞ্জ সদর'],'মানিকগঞ্জ':['ঘিওর','দৌলতপুর','সাটুরিয়া','মানিকগঞ্জ সদর','শিবালয়'],'মুন্সীগঞ্জ':['গজারিয়া','টঙ্গীবাড়ী','লৌহজং','সিরাজদীখান','মুন্সীগঞ্জ সদর'],'নরসিংদী':['বেলাবো','মনোহরদী','নরসিংদী সদর','পলাশ','রায়পুরা'],'টাঙ্গাইল':['গোপালপুর','ঘাটাইল','টাঙ্গাইল সদর','মধুপুর','মির্জাপুর','সখীপুর'],'কিশোরগঞ্জ':['কটিয়াদী','কিশোরগঞ্জ সদর','ভৈরব','হোসেনপুর'],'ফরিদপুর':['আলফাডাঙ্গা','ভাঙ্গা','মধুখালী','ফরিদপুর সদর'],'গোপালগঞ্জ':['কাশিয়ানী','গোপালগঞ্জ সদর','টুঙ্গীপাড়া'],'মাদারীপুর':['কালকিনি','মাদারীপুর সদর','শিবচর'],'রাজবাড়ী':['গোয়ালন্দ','পাংশা','রাজবাড়ী সদর'],'শরীয়তপুর':['জাজিরা','নড়িয়া','শরীয়তপুর সদর']},
-  'চট্টগ্রাম':{'চট্টগ্রাম':['আনোয়ারা','বাঁশখালী','বোয়ালখালী','চন্দনাইশ','ফটিকছড়ি','হাটহাজারী','লোহাগাড়া','মীরসরাই','পটিয়া','রাঙ্গুনিয়া','রাউজান','সন্দ্বীপ','সাতকানিয়া','সীতাকুণ্ড'],'কক্সবাজার':['চকরিয়া','কক্সবাজার সদর','কুতুবদিয়া','মহেশখালী','রামু','টেকনাফ','উখিয়া'],'কুমিল্লা':['বরুড়া','ব্রাহ্মণপাড়া','বুড়িচং','চান্দিনা','চৌদ্দগ্রাম','দাউদকান্দি','দেবিদ্বার','হোমনা','লাকসাম','কুমিল্লা সদর'],'ব্রাহ্মণবাড়িয়া':['আশুগঞ্জ','বাঞ্ছারামপুর','কসবা','নবীনগর','সরাইল','ব্রাহ্মণবাড়িয়া সদর'],'চাঁদপুর':['কচুয়া','মতলব উত্তর','মতলব দক্ষিণ','হাজীগঞ্জ','চাঁদপুর সদর'],'ফেনী':['ছাগলনাইয়া','দাগনভূঞা','ফেনী সদর','পরশুরাম','সোনাগাজী'],'নোয়াখালী':['বেগমগঞ্জ','চাটখিল','কোম্পানীগঞ্জ','সেনবাগ','নোয়াখালী সদর'],'লক্ষ্মীপুর':['রায়পুর','রামগঞ্জ','রামগতি','লক্ষ্মীপুর সদর'],'খাগড়াছড়ি':['দীঘিনালা','খাগড়াছড়ি সদর','মাটিরাঙ্গা','রামগড়'],'রাঙ্গামাটি':['কাপ্তাই','রাঙ্গামাটি সদর','লংগদু'],'বান্দরবান':['আলীকদম','বান্দরবান সদর','লামা','রোয়াংছড়ি']},
-  'রাজশাহী':{'রাজশাহী':['বাগমারা','চারঘাট','দুর্গাপুর','গোদাগাড়ী','পবা','পুঠিয়া','তানোর'],'বগুড়া':['আদমদীঘি','বগুড়া সদর','ধুনট','গাবতলী','শেরপুর','শিবগঞ্জ'],'নওগাঁ':['বদলগাছী','ধামইরহাট','মহাদেবপুর','নওগাঁ সদর','সাপাহার'],'নাটোর':['বাগাতিপাড়া','বড়াইগ্রাম','লালপুর','নাটোর সদর'],'চাঁপাইনবাবগঞ্জ':['ভোলাহাট','গোমস্তাপুর','নাচোল','শিবগঞ্জ'],'পাবনা':['আটঘরিয়া','বেড়া','ভাঙ্গুড়া','চাটমোহর','ঈশ্বরদী','পাবনা সদর'],'সিরাজগঞ্জ':['বেলকুচি','কামারখন্দ','কাজীপুর','রায়গঞ্জ','শাহজাদপুর','সিরাজগঞ্জ সদর'],'জয়পুরহাট':['আক্কেলপুর','জয়পুরহাট সদর','কালাই','ক্ষেতলাল','পাঁচবিবি']},
-  'খুলনা':{'খুলনা':['বটিয়াঘাটা','দাকোপ','দিঘলিয়া','ডুমুরিয়া','কয়রা','পাইকগাছা','রূপসা','তেরখাদা'],'যশোর':['অভয়নগর','বাঘারপাড়া','চৌগাছা','ঝিকরগাছা','কেশবপুর','মনিরামপুর','যশোর সদর','শার্শা'],'সাতক্ষীরা':['আশাশুনি','দেবহাটা','কলারোয়া','কালীগঞ্জ','সাতক্ষীরা সদর','শ্যামনগর'],'বাগেরহাট':['বাগেরহাট সদর','ফকিরহাট','কচুয়া','মোল্লাহাট','মোংলা','রামপাল'],'ঝিনাইদহ':['হরিণাকুণ্ডু','ঝিনাইদহ সদর','কালীগঞ্জ','কোটচাঁদপুর','মহেশপুর','শৈলকুপা'],'মাগুরা':['মাগুরা সদর','মহম্মদপুর','শালিখা','শ্রীপুর'],'নড়াইল':['কালিয়া','লোহাগাড়া','নড়াইল সদর'],'কুষ্টিয়া':['ভেড়ামারা','দৌলতপুর','কুমারখালী','কুষ্টিয়া সদর'],'মেহেরপুর':['গাংনী','মেহেরপুর সদর','মুজিবনগর'],'চুয়াডাঙ্গা':['আলমডাঙ্গা','চুয়াডাঙ্গা সদর','দামুড়হুদা','জীবননগর']},
-  'সিলেট':{'সিলেট':['বালাগঞ্জ','বিয়ানীবাজার','বিশ্বনাথ','কোম্পানীগঞ্জ','ফেঞ্চুগঞ্জ','গোলাপগঞ্জ','গোয়াইনঘাট','জৈন্তাপুর','কানাইঘাট','সিলেট সদর'],'মৌলভীবাজার':['বড়লেখা','কমলগঞ্জ','কুলাউড়া','মৌলভীবাজার সদর','রাজনগর','শ্রীমঙ্গল'],'হবিগঞ্জ':['আজমিরীগঞ্জ','বাহুবল','চুনারুঘাট','হবিগঞ্জ সদর','মাধবপুর','নবীগঞ্জ'],'সুনামগঞ্জ':['ছাতক','দিরাই','জগন্নাথপুর','সুনামগঞ্জ সদর','তাহিরপুর']},
-  'রংপুর':{'রংপুর':['বদরগঞ্জ','গঙ্গাচড়া','কাউনিয়া','মিঠাপুকুর','পীরগাছা','পীরগঞ্জ','রংপুর সদর','তারাগঞ্জ'],'দিনাজপুর':['বিরামপুর','বিরল','বোচাগঞ্জ','ফুলবাড়ী','হাকিমপুর','কাহারোল','নবাবগঞ্জ','পার্বতীপুর','দিনাজপুর সদর'],'কুড়িগ্রাম':['ভুরুঙ্গামারী','চিলমারী','কুড়িগ্রাম সদর','নাগেশ্বরী','রাজারহাট','উলিপুর'],'গাইবান্ধা':['ফুলছড়ি','গাইবান্ধা সদর','গোবিন্দগঞ্জ','পলাশবাড়ী','সাদুল্লাপুর','সুন্দরগঞ্জ'],'নীলফামারী':['ডিমলা','ডোমার','জলঢাকা','কিশোরগঞ্জ','নীলফামারী সদর','সৈয়দপুর'],'লালমনিরহাট':['আদিতমারী','হাতীবান্ধা','কালীগঞ্জ','লালমনিরহাট সদর','পাটগ্রাম'],'ঠাকুরগাঁও':['বালিয়াডাঙ্গী','হরিপুর','পীরগঞ্জ','রানীশংকৈল','ঠাকুরগাঁও সদর'],'পঞ্চগড়':['আটোয়ারী','বোদা','দেবীগঞ্জ','পঞ্চগড় সদর','তেঁতুলিয়া']},
-  'বরিশাল':{'বরিশাল':['আগৈলঝাড়া','বাবুগঞ্জ','বাকেরগঞ্জ','বানারীপাড়া','গৌরনদী','হিজলা','মেহেন্দীগঞ্জ','মুলাদী','বরিশাল সদর'],'ভোলা':['বোরহানউদ্দিন','চরফ্যাশন','দৌলতখান','লালমোহন','তজুমদ্দিন','ভোলা সদর'],'পটুয়াখালী':['বাউফল','দশমিনা','দুমকি','গলাচিপা','কলাপাড়া','পটুয়াখালী সদর'],'পিরোজপুর':['ভান্ডারিয়া','কাউখালী','মঠবাড়িয়া','নাজিরপুর','পিরোজপুর সদর'],'বরগুনা':['আমতলী','বামনা','বেতাগী','পাথরঘাটা','বরগুনা সদর'],'ঝালকাঠি':['কাঁঠালিয়া','নলছিটি','রাজাপুর','ঝালকাঠি সদর']},
-  'ময়মনসিংহ':{'ময়মনসিংহ':['ভালুকা','ধোবাউড়া','ফুলবাড়ীয়া','গফরগাঁও','গৌরীপুর','হালুয়াঘাট','ঈশ্বরগঞ্জ','ময়মনসিংহ সদর','মুক্তাগাছা','নান্দাইল','ত্রিশাল'],'জামালপুর':['বকশীগঞ্জ','দেওয়ানগঞ্জ','ইসলামপুর','জামালপুর সদর','মাদারগঞ্জ','মেলানন্দহ','সরিষাবাড়ী'],'নেত্রকোণা':['আটপাড়া','বারহাট্টা','দুর্গাপুর','কালmakanda','কেন্দুয়া','নেত্রকোণা সদর','পূর্বধলা'],'শেরপুর':['ঝিনাইগাতী','নকলা','নালিতাবাড়ী','শেরপুর সদর','শ্রীবরদী']}
+const BD_GEO = {
+  'ঢাকা': {
+    'ঢাকা': ['সাভার', 'ধামরাই', 'কেরানীগঞ্জ', 'নবাবগঞ্জ', 'দোহার'],
+    'গাজীপুর': ['গাজীপুর সদর', 'কালিয়াকৈর', 'কাপাসিয়া', 'শ্রীপুর', 'কালীগঞ্জ'],
+    'নারায়ণগঞ্জ': ['নারায়ণগঞ্জ সদর', 'বন্দর', 'রূপগঞ্জ', 'সোনারগাঁও', 'আড়াইহাজার'],
+    'টাঙ্গাইল': ['টাঙ্গাইল সদর', 'মির্জাপুর', 'ঘাটাইল', 'কালিহাতী', 'মধুপুর'],
+    'মানিকগঞ্জ': ['মানিকগঞ্জ সদর', 'সিংগাইর', 'শিবালয়', 'সাটুরিয়া'],
+    'মুন্সিগঞ্জ': ['মুন্সিগঞ্জ সদর', 'শ্রীনগর', 'লৌহজং', 'সিরাজদিখান'],
+    'নরসিংদী': ['নরসিংদী সদর', 'পলাশ', 'রায়পুরা', 'বেলাবো'],
+    'ফরিদপুর': ['ফরিদপুর সদর', 'ভাঙ্গা', 'মধুখালী', 'সালথা'],
+    'কিশোরগঞ্জ': ['কিশোরগঞ্জ সদর', 'ভৈরব', 'বাজিতপুর', 'হোসেনপুর']
+  },
+  'চট্টগ্রাম': {
+    'চট্টগ্রাম': ['সীতাকুণ্ড', 'মীরসরাই', 'হাটহাজারী', 'রাউজান', 'পটিয়া', 'সাতকানিয়া'],
+    'কক্সবাজার': ['কক্সবাজার সদর', 'রামু', 'উখিয়া', 'টেকনাফ', 'চকরিয়া'],
+    'কুমিল্লা': ['কুমিল্লা সদর', 'চৌদ্দগ্রাম', 'দাউদকান্দি', 'লাকসাম', 'বুড়িচং'],
+    'ফেনী': ['ফেনী সদর', 'ছাগলনাইয়া', 'দাগনভূঞা', 'সোনাগাজী'],
+    'নোয়াখালী': ['নোয়াখালী সদর', 'begumganj', 'চাটখিল', 'সেনবাগ'].map(x=>x==='begumganj'?'বেগমগঞ্জ':x),
+    'ব্রাহ্মণবাড়িয়া': ['ব্রাহ্মণবাড়িয়া সদর', 'আশুগঞ্জ', 'নবীনগর', 'সরাইল']
+  },
+  'রাজশাহী': {
+    'রাজশাহী': ['পবা', 'গোদাগাড়ী', 'তানোর', 'বাগমারা', 'পুঠিয়া'],
+    'বগুড়া': ['বগুড়া সদর', 'শেরপুর', 'শাজাহানপুর', 'কাহালু', 'আদমদীঘি'],
+    'পাবনা': ['পাবনা সদর', 'ঈশ্বরদী', 'সাঁথিয়া', 'বেড়া'],
+    'সিরাজগঞ্জ': ['সিরাজগঞ্জ সদর', 'উল্লাপাড়া', 'শাহজাদপুর', 'কাজিপুর'],
+    'নাটোর': ['নাটোর সদর', 'সিংড়া', 'বড়াইগ্রাম', 'লালপুর']
+  },
+  'খুলনা': {
+    'খুলনা': ['রূপসা', 'ডুমুরিয়া', 'ফুলতলা', 'কয়রা', 'পাইকগাছা'],
+    'যশোর': ['যশোর সদর', 'বেনাপোল/শার্শা', 'ঝিকরগাছা', 'অভয়নগর'],
+    'সাতক্ষীরা': ['সাতক্ষীরা সদর', 'কালীগঞ্জ', 'শ্যামনগর', 'তালা'],
+    'কুষ্টিয়া': ['কুষ্টিয়া সদর', 'ভেড়ামারা', 'কুমারখালী', 'মিরপুর']
+  },
+  'সিলেট': {
+    'সিলেট': ['সিলেট সদর', 'গোলাপগঞ্জ', 'বিয়ানীবাজার', 'জৈন্তাপুর', 'ফেঞ্চুগঞ্জ'],
+    'মৌলভীবাজার': ['মৌলভীবাজার সদর', 'শ্রীমঙ্গল', 'কমলগঞ্জ', 'কুলাউড়া'],
+    'হবিগঞ্জ': ['হবিগঞ্জ সদর', 'নবীগঞ্জ', 'চুনারুঘাট', 'মাধবপুর'],
+    'সুনামগঞ্জ': ['সুনামগঞ্জ সদর', 'ছাতক', 'জগন্নাথপুর', 'দিরাই']
+  },
+  'রংপুর': {
+    'রংপুর': ['রংপুর সদর', 'মিঠাপুকুর', 'পীরগঞ্জ', 'বদরগঞ্জ', 'কাউনিয়া'],
+    'দিনাজপুর': ['দিনাজপুর সদর', 'বিরামপুর', 'ফুলবাড়ী', 'পার্বতীপুর'],
+    'গাইবান্ধা': ['গাইবান্ধা সদর', 'গোবিন্দগঞ্জ', 'পলাশবাড়ী', 'সুন্দরগঞ্জ'],
+    'কুড়িগ্রাম': ['কুড়িগ্রাম সদর', 'নাগেশ্বরী', 'ভূরুঙ্গামারী', 'উলিপুর']
+  },
+  'ময়মনসিংহ': {
+    'ময়মনসিংহ': ['ময়মনসিংহ সদর', 'ত্রিশাল', 'ভালুকা', 'গফরগাঁও', 'মুক্তাগাছা'],
+    'জামালপুর': ['জামালপুর সদর', 'সরিষাবাড়ী', 'ইসলামপুর', 'মেলান্দহ'],
+    'নেত্রকোণা': ['নেত্রকোণা সদর', 'কেন্দ্রুয়া', 'দুর্গাপুর', 'কলমাকান্দা'],
+    'শেরপুর': ['শেরপুর সদর', 'নালিতাবাড়ী', 'শ্রীবরদী', 'ঝিনাইগাতী']
+  },
+  'বরিশাল': {
+    'বরিশাল': ['বরিশাল সদর', 'বাকেরগঞ্জ', 'বাবুগঞ্জ', 'উজিরপুর', 'গৌরনদী'],
+    'ভোলা': ['ভোলা সদর', 'লালমোহন', 'চরফ্যাশন', 'বোরহানউদ্দিন'],
+    'পটুয়াখালী': ['পটুয়াখালী সদর', 'কলাপাড়া', 'দুমকি', 'মির্জাগঞ্জ']
+  }
 };
 
 let data={
@@ -391,7 +451,7 @@ let data={
   shops:[],
   records:[]
 };
-let lang='bn',calcExpr='',pendingSettle=null;
+let lang='bn',calcExpr='';
 
 const CATS={
   expense:[['market','🛒','বাজার খরচ','Grocery'],['daily','☕','দৈনন্দিন খরচ','Daily Expense'],['gift','🎁','গিফট ও কেনাকাটা','Gifts & Shopping'],['rent','🏠','বাড়ি ভাড়া','House Rent'],['bill','💡','বিদ্যুৎ/গ্যাস/পানি বিল','Utility Bills'],['medical','💊','চিকিৎসা','Medical'],['transport','🚌','যাতায়াত','Transport'],['mobile','📱','মোবাইল ও ইন্টারনেট','Mobile & Internet'],['education','📚','শিক্ষা','Education'],['other','📦','অন্যান্য','Others']],
@@ -401,8 +461,8 @@ const CATS={
 };
 
 const TXT={
-  bn:{greeting:'আপনার মাসিক হিসাব',month:'হিসাবের মাস',allMonths:'সব মাস',expense:'নগদ খরচ',income:'মোট আয়',due:'মোট বাকি',remaining:'অবশিষ্ট ব্যালেন্স',quick:'দ্রুত এন্ট্রি',quickSub:'এক ক্লিকে হিসাব যোগ করুন',recent:'সাম্প্রতিক লেনদেন',see:'সব দেখুন',overview:'মাসের সারাংশ',history:'সব লেনদেন',report:'মাসিক রিপোর্ট',shopReport:'দোকান অনুযায়ী হিসাব',pdfBtn:'PDF ডাউনলোড',profile:'প্রোফাইল ও সেটিংস',home:'হোম',records:'হিসাব',calc:'ক্যালকুলেটর',reports:'রিপোর্ট',profileNav:'সেটিংস',market:'বাজার খরচ',daily:'দৈনন্দিন খরচ',gift:'গিফট/শপিং',lent:'ধার প্রদান',incomeBtn:'আয় যোগ',other:'অন্যান্য',all:'সব লেনদেন',search:'খুঁজুন...',noData:'এখনো কোনো হিসাব যোগ করা হয়নি।',spent:'নগদ খরচ',dueExp:'বাকি খরচ',earned:'আয়',lentTotal:'ধার প্রদান',repaid:'ধার ফেরত',total:'মোট',count:'টি লেনদেন',name:'নাম',div:'বিভাগ',dist:'জেলা',upz:'উপজেলা',addr:'ঠিকানা (গ্রাম/রোড/বাড়ি)',currency:'মুদ্রা',save:'তথ্য সংরক্ষণ',settings:'ভাষা ও ব্যাকআপ',language:'ভাষা / Language',export:'Backup ডাউনলোড',import:'Restore',upload:'ছবি আপলোড',entry:'নতুন এন্ট্রি',type:'হিসাবের ধরন',payMode:'পরিশোধের ধরন',cashLbl:'নগদ (বিয়োগ হবে)',dueLbl:'বাকি (বিয়োগ হবে না)',category:'ক্যাটাগরি',amount:'টাকার পরিমাণ',description:'বিবরণ',person:'দোকান / ব্যক্তির নাম (খুঁজে সিলেক্ট করুন বা নতুন লিখুন)',date:'তারিখ',note:'নোট (ঐচ্ছিক)',cancel:'বাতিল',saveEntry:'সংরক্ষণ',edit:'এডিট',delete:'মুছুন',payBtn:'পরিশোধ',retBtn:'ফেরত',confirmDelete:'এই হিসাবটি মুছে ফেলবেন?',saved:'হিসাব সংরক্ষণ হয়েছে',needAmount:'সঠিক টাকার পরিমাণ লিখুন',backupNote:'সব হিসাব আপনার ফোনের লোকাল স্টোরেজে সংরক্ষিত থাকে।',overviewEmpty:'এই মাসে কোনো নগদ খরচ নেই।',calcTitle:'হিসাব ক্যালকুলেটর',useCalc:'এই টাকা নতুন এন্ট্রিতে বসান'},
-  en:{greeting:'Your monthly overview',month:'Accounting month',allMonths:'All months',expense:'Cash expense',income:'Total income',due:'Total due',remaining:'Balance',quick:'Quick entry',quickSub:'Add a record in one tap',recent:'Recent transactions',see:'See all',overview:'Monthly summary',history:'All transactions',report:'Monthly report',shopReport:'Shop-wise summary',pdfBtn:'Download PDF',profile:'Profile & Settings',home:'Home',records:'Records',calc:'Calculator',reports:'Report',profileNav:'Settings',market:'Groceries',daily:'Daily',gift:'Gifts/Shop',lent:'Money lent',incomeBtn:'Add income',other:'Others',all:'All transactions',search:'Search...',noData:'No records yet.',spent:'Cash expense',dueExp:'Due expense',earned:'Income',lentTotal:'Money lent',repaid:'Loan repaid',total:'Total',count:'transactions',name:'Name',div:'Division',dist:'District',upz:'Upazila',addr:'Address (Village/Road/House)',currency:'Currency',save:'Save profile',settings:'Language & Backup',language:'Language / ভাষা',export:'Download backup',import:'Restore',upload:'Upload photo',entry:'New entry',type:'Transaction type',payMode:'Payment mode',cashLbl:'Cash (Deduct)',dueLbl:'Due (No deduct)',category:'Category',amount:'Amount',description:'Description',person:'Shop / Person (select saved or type new)',date:'Date',note:'Note (optional)',cancel:'Cancel',saveEntry:'Save',edit:'Edit',delete:'Delete',payBtn:'Pay Due',retBtn:'Returned',confirmDelete:'Delete this record?',saved:'Record saved',needAmount:'Enter a valid amount',backupNote:'All records are saved in local storage.',overviewEmpty:'No cash expenses this month.',calcTitle:'Calculator',useCalc:'Use result in new entry'}
+  bn:{greeting:'আপনার মাসিক হিসাব',month:'হিসাবের মাস',allMonths:'সব মাস',expense:'নগদ খরচ',income:'মোট আয়',due:'মোট বাকি',remaining:'অবশিষ্ট ব্যালেন্স',quick:'দ্রুত এন্ট্রি',quickSub:'এক ক্লিকে হিসাব যোগ করুন',recent:'সাম্প্রতিক লেনদেন',see:'সব দেখুন',overview:'মাসের সারাংশ',history:'সব লেনদেন',report:'মাসিক রিপোর্ট',shopReport:'দোকান অনুযায়ী হিসাব',pdfBtn:'PDF ডাউনলোড',profile:'প্রোফাইল ও সেটিংস',home:'হোম',records:'হিসাব',calc:'ক্যালকুলেটর',reports:'রিপোর্ট',profileNav:'সেটিংস',market:'বাজার খরচ',daily:'দৈনন্দিন খরচ',gift:'গিফট/শপিং',lent:'ধার প্রদান',incomeBtn:'আয় যোগ',other:'অন্যান্য',all:'সব লেনদেন',search:'খুঁজুন...',noData:'এখনো কোনো হিসাব যোগ করা হয়নি।',spent:'নগদ খরচ',dueExp:'বাকি খরচ',earned:'আয়',lentTotal:'ধার প্রদান',repaid:'ধার ফেরত',total:'মোট',count:'টি লেনদেন',name:'নাম',div:'বিভাগ',dist:'জেলা',upz:'উপজেলা',addr:'ঠিকানা',selectDiv:'বিভাগ সিলেক্ট করুন',selectDist:'জেলা সিলেক্ট করুন',selectUpz:'উপজেলা সিলেক্ট করুন',currency:'মুদ্রা',save:'তথ্য সংরক্ষণ',settings:'ভাষা ও ব্যাকআপ',language:'ভাষা / Language',export:'Backup ডাউনলোড',import:'Restore',upload:'ছবি আপলোড',entry:'নতুন এন্ট্রি',type:'হিসাবের ধরন',payMode:'পরিশোধের ধরন',cashLbl:'নগদ (বিয়োগ হবে)',dueLbl:'বাকি (বিয়োগ হবে না)',category:'ক্যাটাগরি',amount:'টাকার পরিমাণ',description:'বিবরণ',shop:'দোকানের নাম (খুঁজে সিলেক্ট করুন বা নতুন লিখুন)',person:'ব্যক্তির নাম (ধার হলে)',date:'তারিখ',note:'নোট (ঐচ্ছিক)',cancel:'বাতিল',saveEntry:'সংরক্ষণ',edit:'এডিট',delete:'মুছুন',payBtn:'বাকি পরিশোধ',retBtn:'ফেরত নিন',confirmDelete:'এই হিসাবটি মুছে ফেলবেন?',saved:'হিসাব সংরক্ষণ হয়েছে',needAmount:'সঠিক টাকার পরিমাণ লিখুন',backupNote:'সব হিসাব আপনার ফোনের লোকাল স্টোরেজে সংরক্ষিত থাকে।',overviewEmpty:'এই মাসে কোনো নগদ খরচ নেই।',calcTitle:'হিসাব ক্যালকুলেটর',useCalc:'এই টাকা নতুন এন্ট্রিতে বসান',settleTitle:'তারিখ নির্বাচন করুন',settleDateLabel:'পরিশোধ / ফেরতের তারিখ',settleConfirm:'নিশ্চিত করুন',generalShop:'সাধারণ / দোকান ছাড়া'},
+  en:{greeting:'Your monthly overview',month:'Accounting month',allMonths:'All months',expense:'Cash expense',income:'Total income',due:'Total due',remaining:'Balance',quick:'Quick entry',quickSub:'Add a record in one tap',recent:'Recent transactions',see:'See all',overview:'Monthly summary',history:'All transactions',report:'Monthly report',shopReport:'Shop-wise summary',pdfBtn:'Download PDF',profile:'Profile & Settings',home:'Home',records:'Records',calc:'Calculator',reports:'Report',profileNav:'Settings',market:'Groceries',daily:'Daily',gift:'Gifts/Shop',lent:'Money lent',incomeBtn:'Add income',other:'Others',all:'All transactions',search:'Search...',noData:'No records yet.',spent:'Cash expense',dueExp:'Due expense',earned:'Income',lentTotal:'Money lent',repaid:'Loan repaid',total:'Total',count:'transactions',name:'Name',div:'Division',dist:'District',upz:'Upazila',addr:'Address',selectDiv:'Select Division',selectDist:'Select District',selectUpz:'Select Upazila',currency:'Currency',save:'Save profile',settings:'Language & Backup',language:'Language / ভাষা',export:'Download backup',import:'Restore',upload:'Upload photo',entry:'New entry',type:'Transaction type',payMode:'Payment mode',cashLbl:'Cash (Deduct)',dueLbl:'Due (No deduct)',category:'Category',amount:'Amount',description:'Description',shop:'Shop name (select or type new)',person:'Person name (for loan)',date:'Date',note:'Note (optional)',cancel:'Cancel',saveEntry:'Save',edit:'Edit',delete:'Delete',payBtn:'Pay Due',retBtn:'Mark Returned',confirmDelete:'Delete this record?',saved:'Record saved',needAmount:'Enter a valid amount',backupNote:'All records are saved in local storage.',overviewEmpty:'No cash expenses this month.',calcTitle:'Calculator',useCalc:'Use result in new entry',settleTitle:'Select Date',settleDateLabel:'Settlement / Return Date',settleConfirm:'Confirm',generalShop:'General / No Shop'}
 };
 
 const t=k=>(TXT[lang]||TXT.bn)[k]||k;
@@ -428,14 +488,6 @@ function fmt(n){return (data.profile?.currency||'৳')+Number(n||0).toLocaleStri
 function monthKey(){return $('monthSelect').value||'ALL'}
 function monthRecords(){const m=monthKey();return m==='ALL'?data.records:data.records.filter(x=>String(x.date||'').slice(0,7)===m)}
 
-function syncSavedShops(){
-  const set=new Set(data.shops||[]);
-  data.records.forEach(r=>{if(r.person && r.person.trim())set.add(r.person.trim())});
-  data.shops=[...set];
-  const dl=$('savedShopsList');
-  if(dl)dl.innerHTML=data.shops.map(s=>`<option value="${esc(s)}"></option>`).join('');
-}
-
 function populateMonths(){
   const s=$('monthSelect'),now=new Date(),old=s.value;
   s.innerHTML=`<option value="ALL">${t('allMonths')}</option>`;
@@ -443,10 +495,12 @@ function populateMonths(){
     const d=new Date(now.getFullYear(),now.getMonth()-i,1);
     const v=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
     const o=document.createElement('option');
-    o.value=v;o.textContent=d.toLocaleDateString(lang==='bn'?'bn-BD':'en-US',{month:'long',year:'numeric'});
+    o.value=v;
+    o.textContent=d.toLocaleDateString(lang==='bn'?'bn-BD':'en-US',{month:'long',year:'numeric'});
     s.appendChild(o);
   }
-  s.value=(old&&[...s.options].some(o=>o.value===old))?old:'ALL';
+  if(old && [...s.options].some(o=>o.value===old)) s.value=old;
+  else s.value='ALL';
 }
 
 function showPage(p){
@@ -460,7 +514,6 @@ function showPage(p){
 }
 
 function renderAll(){
-  syncSavedShops();
   const a=monthRecords();
   const income=a.filter(x=>x.type==='income' || x.type==='repay').reduce((s,x)=>s+Number(x.amount||0),0);
   const cashExpense=a.filter(x=>(x.type==='expense' && x.payMode!=='due') || x.type==='lent').reduce((s,x)=>s+Number(x.amount||0),0);
@@ -473,9 +526,17 @@ function renderAll(){
   $('remainingTop').textContent=fmt(bal);
   $('greeting').textContent=data.profile?.name||t('greeting');
 
+  renderShopSuggestions();
   renderQuick();renderRecent();renderOverview();
   if($('historyPage').classList.contains('active'))renderHistory();
   if($('reportPage').classList.contains('active'))renderReport();
+}
+
+function renderShopSuggestions(){
+  const set=new Set(data.shops||[]);
+  data.records.forEach(r=>{if(r.shop)set.add(r.shop)});
+  data.shops=[...set];
+  $('shopSuggestions').innerHTML=data.shops.map(s=>`<option value="${esc(s)}"></option>`).join('');
 }
 
 function renderQuick(){
@@ -488,18 +549,18 @@ function iconFor(x){const all=Object.values(CATS).flat(),c=all.find(c=>c[0]===x.
 function txHtml(x,actions=false){
   const title=x.description||catName(x.category);
   const isDue=(x.type==='expense' && x.payMode==='due');
-  const isOpenLoan=(x.type==='lent' && x.status!=='returned');
+  const isPendingLoan=(x.type==='lent' && x.status!=='returned');
   const sign=(x.type==='income'||x.type==='repay')?'+':(isDue?'':'−');
   const cls=(x.type==='income'||x.type==='repay')?'positive':(isDue?'amber':'negative');
   const badge=x.type==='income'?'':(isDue?`<span class="badge b-due">${lang==='bn'?'বাকি':'Due'}</span>`:(x.type==='lent'?`<span class="badge b-loan">${x.status==='returned'?(lang==='bn'?'ফেরত':'Returned'):(lang==='bn'?'ধার':'Lent')}</span>`:(x.type==='repay'?`<span class="badge b-repay">${lang==='bn'?'ফেরত':'Repaid'}</span>`:`<span class="badge b-cash">${lang==='bn'?'নগদ':'Cash'}</span>`)));
-  const settledTxt=x.settledDate?` · ${lang==='bn'?'পরিশোধ':'Paid'}: ${x.settledDate}`:'';
+  const extraDate = x.settledDate ? ` · ${lang==='bn'?'পরিশোধ':'Settled'}: ${x.settledDate}` : '';
   return `<div class="tx">
     <div class="txicon">${iconFor(x)}</div>
-    <div class="txmain"><b>${esc(title)}</b><small>${esc(catName(x.category))} · ${esc(x.date||'')}${x.person?' · '+esc(x.person):''}${settledTxt}</small>${badge}</div>
+    <div class="txmain"><b>${esc(title)}</b><small>${esc(catName(x.category))} · ${esc(x.date||'')}${x.shop?' · '+esc(x.shop):''}${x.person?' · '+esc(x.person):''}${extraDate}</small>${badge}</div>
     <div class="txamount ${cls}">${sign}${fmt(x.amount)}
       ${actions?`<div style="margin-top:5px;display:flex;gap:4px;justify-content:flex-end;flex-wrap:wrap">
-        ${isDue?`<button class="tag pay" onclick="openSettle('due','${x.id}')">${t('payBtn')}</button>`:''}
-        ${isOpenLoan?`<button class="tag ret" onclick="openSettle('loan','${x.id}')">${t('retBtn')}</button>`:''}
+        ${isDue?`<button class="tag pay" onclick="openSettle('${x.id}','due')">${t('payBtn')}</button>`:''}
+        ${isPendingLoan?`<button class="tag ret" onclick="openSettle('${x.id}','loan')">${t('retBtn')}</button>`:''}
         <button class="tag" onclick="editEntry('${x.id}')">${t('edit')}</button>
         <button class="tag del" onclick="deleteEntry('${x.id}')">${t('delete')}</button>
       </div>`:''}
@@ -522,25 +583,11 @@ function renderHistory(){
   const q=$('searchTx').value.toLowerCase(),f=$('filterType').value;
   const a=monthRecords().slice().sort((x,y)=>(y.created||0)-(x.created||0)).filter(x=>{
     const matchType=(f==='all')||(f==='due'&&x.type==='expense'&&x.payMode==='due')||(f==='expense'&&x.type==='expense'&&x.payMode!=='due')||(x.type===f);
-    return matchType && `${x.description||''} ${x.person||''} ${catName(x.category)}`.toLowerCase().includes(q);
+    return matchType && `${x.description||''} ${x.shop||''} ${x.person||''} ${catName(x.category)}`.toLowerCase().includes(q);
   });
   $('txCount').textContent=a.length+' '+t('count');
   $('historyList').innerHTML=a.length?a.map(x=>txHtml(x,true)).join(''):`<div class="empty">${t('noData')}</div>`;
 }
-
-function getShopGroups(recordsArr){
-  const map={};
-  recordsArr.forEach(x=>{
-    if(x.type==='income')return;
-    const key=(x.person && x.person.trim())?x.person.trim():(lang==='bn'?'সাধারণ / দোকানহীন':'General / Unlisted');
-    if(!map[key])map[key]={name:key,cash:0,due:0,items:[]};
-    if(x.type==='expense' && x.payMode==='due')map[key].due+=Number(x.amount||0);
-    else if(x.type==='expense' || x.type==='lent')map[key].cash+=Number(x.amount||0);
-    map[key].items.push(x);
-  });
-  return Object.values(map).sort((a,b)=>a.name.localeCompare(b.name,'bn'));
-}
-
 function renderReport(){
   const a=monthRecords();
   const inc=a.filter(x=>x.type==='income').reduce((s,x)=>s+Number(x.amount||0),0);
@@ -558,89 +605,33 @@ function renderReport(){
     <div class="statline"><b>${t('remaining')}</b><b class="${rem>=0?'positive':'negative'}">${fmt(rem)}</b></div>
     <div class="statline"><span>${t('total')}</span><b>${a.length} ${t('count')}</b></div>`;
 
-  const groups=getShopGroups(a);
-  $('shopReportBox').innerHTML=groups.length?groups.map((g,idx)=>`
-    <div class="panel" style="margin-bottom:10px">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-        <b>${idx+1}. ${esc(g.name)}</b>
-        <span class="pill">${lang==='bn'?'নগদ':'Cash'}: ${fmt(g.cash)} · ${lang==='bn'?'বাকি':'Due'}: ${fmt(g.due)}</span>
+  const groups={};
+  a.filter(x=>x.type==='expense').forEach(x=>{
+    const key=x.shop||t('generalShop');
+    if(!groups[key])groups[key]={cash:0,due:0,items:[]};
+    if(x.payMode==='due')groups[key].due+=Number(x.amount||0);
+    else groups[key].cash+=Number(x.amount||0);
+    groups[key].items.push(x);
+  });
+  const keys=Object.keys(groups).sort((a,b)=>a.localeCompare(b,lang==='bn'?'bn':'en'));
+  $('shopReportBox').innerHTML=keys.length?keys.map(k=>{
+    const g=groups[k];
+    return `<div class="panel" style="margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <b>🏪 ${esc(k)}</b>
+        <span class="muted">${lang==='bn'?'নগদ':'Cash'}: <b class="negative">${fmt(g.cash)}</b> · ${lang==='bn'?'বাকি':'Due'}: <b class="amber">${fmt(g.due)}</b></span>
       </div>
-      ${g.items.map(it=>`<div class="statline"><span>${esc(it.date||'')} — ${esc(it.description||catName(it.category))}</span><b>${fmt(it.amount)}</b></div>`).join('')}
-    </div>`).join(''):`<div class="panel empty">${t('noData')}</div>`;
+      ${g.items.map(it=>`<div class="statline"><span>${esc(it.description||catName(it.category))} (${esc(it.date||'')})</span><b>${fmt(it.amount)} <span class="badge ${it.payMode==='due'?'b-due':'b-cash'}">${it.payMode==='due'?(lang==='bn'?'বাকি':'Due'):(lang==='bn'?'নগদ':'Cash')}</span></b></div>`).join('')}
+    </div>`;
+  }).join(''):`<div class="panel empty">${t('noData')}</div>`;
 }
 
-function downloadMonthlyPDF(){
-  const a=monthRecords();
-  const inc=a.filter(x=>x.type==='income').reduce((s,x)=>s+Number(x.amount||0),0);
-  const cashExp=a.filter(x=>x.type==='expense' && x.payMode!=='due').reduce((s,x)=>s+Number(x.amount||0),0);
-  const dueExp=a.filter(x=>x.type==='expense' && x.payMode==='due').reduce((s,x)=>s+Number(x.amount||0),0);
-  const rep=a.filter(x=>x.type==='repay').reduce((s,x)=>s+Number(x.amount||0),0);
-  const lent=a.filter(x=>x.type==='lent').reduce((s,x)=>s+Number(x.amount||0),0);
-  const rem=(inc+rep)-(cashExp+lent);
-
-  const p=data.profile||{};
-  $('pdfAvatar').src=p.photo||avatarSvg();
-  $('pdfUserLine').textContent=p.name||'ব্যবহারকারী';
-  const loc=[p.address,p.upazila,p.district,p.division].filter(Boolean).join(', ');
-  $('pdfAddrLine').textContent=loc||'';
-  $('pdfMonthLine').textContent=`মাস: ${monthKey()==='ALL'?'সব মাস':monthKey()}`;
-  $('pdfInc').textContent=fmt(inc);
-  $('pdfExp').textContent=fmt(cashExp);
-  $('pdfDue').textContent=fmt(dueExp);
-  $('pdfRem').textContent=fmt(rem);
-
-  const groups=getShopGroups(a);
-  $('pdfShopSections').innerHTML=groups.length?groups.map((g,i)=>`
-    <div class="pdf-shop-block">
-      <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:4px">
-        <span>${i+1}. ${esc(g.name)}</span>
-        <span>নগদ: ${fmt(g.cash)} | বাকি/খরচ: ${fmt(g.due)}</span>
-      </div>
-      <table class="pdf-table">
-        <thead><tr><th>তারিখ</th><th>ধরন</th><th>বিবরণ</th><th style="text-align:right">টাকা</th></tr></thead>
-        <tbody>${g.items.map(it=>`<tr><td>${esc(it.date||'')}</td><td>${it.payMode==='due'?'বাকি':'নগদ'}</td><td>${esc(it.description||catName(it.category))}</td><td style="text-align:right">${fmt(it.amount)}</td></tr>`).join('')}</tbody>
-      </table>
-    </div>`).join(''):'<p style="font-size:12px">কোনো হিসাব নেই।</p>';
-
-  const el=$('pdfTemplate');
-  el.style.display='block';
-  html2pdf().set({
-    margin:8,
-    filename:`daily-hisab-${monthKey()}.pdf`,
-    image:{type:'jpeg',quality:.96},
-    html2canvas:{scale:2,useCORS:true},
-    jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}
-  }).from(el).save().then(()=>{el.style.display='none';toast('PDF ডাউনলোড হয়েছে');});
+function togglePayMode(){
+  const type=$('entryType').value;
+  $('payModeWrap').style.display=type==='expense'?'block':'none';
+  $('shopWrap').style.display=(type==='expense'||type==='income')?'block':'none';
+  $('personWrap').style.display=type==='lent'?'block':'none';
 }
-
-function openSettle(kind,id){
-  pendingSettle={kind,id};
-  $('settleTitle').textContent=kind==='due'?(lang==='bn'?'বাকি পরিশোধের তারিখ':'Due Payment Date'):(lang==='bn'?'ধার ফেরতের তারিখ':'Loan Return Date');
-  $('settleDate').value=localDateStr();
-  $('settleModal').classList.add('show');
-}
-function closeSettle(){pendingSettle=null;$('settleModal').classList.remove('show')}
-function confirmSettle(){
-  if(!pendingSettle)return;
-  const dt=$('settleDate').value||localDateStr();
-  const x=data.records.find(r=>r.id===pendingSettle.id);
-  if(!x){closeSettle();return}
-  if(pendingSettle.kind==='due'){
-    x.payMode='cash';
-    x.settledDate=dt;
-  }else{
-    x.status='returned';
-    data.records.push({
-      id:'r'+Date.now()+Math.random().toString(16).slice(2,6),
-      type:'repay',payMode:'cash',category:'repay',
-      amount:x.amount,description:(x.description||'ধার ফেরত')+' ('+(x.person||'')+')',
-      person:x.person||'',date:dt,note:'',created:Date.now()
-    });
-  }
-  persist();closeSettle();renderAll();toast(t('saved'));
-}
-
-function togglePayMode(){$('payModeWrap').style.display=$('entryType').value==='expense'?'block':'none'}
 function quickEntry(c){
   openEntry();
   if(c==='income'){$('entryType').value='income';updateCategories()}
@@ -649,10 +640,9 @@ function quickEntry(c){
   togglePayMode();
 }
 function openEntry(){
-  syncSavedShops();
   $('entryId').value='';$('entryTitle').textContent=t('entry');
   $('entryType').value='expense';$('pmCash').checked=true;
-  $('entryAmount').value='';$('entryDesc').value='';$('entryPerson').value='';$('entryNote').value='';
+  $('entryAmount').value='';$('entryDesc').value='';$('entryShop').value='';$('entryPerson').value='';$('entryNote').value='';
   $('entryDate').value=localDateStr();
   updateCategories();togglePayMode();$('entryModal').classList.add('show');
 }
@@ -667,28 +657,55 @@ function saveEntry(){
   if(!(amount>0)){alert(t('needAmount'));return}
   const id=$('entryId').value,type=$('entryType').value;
   const payMode=type==='expense'?document.querySelector('input[name="payMode"]:checked').value:'cash';
-  const person=$('entryPerson').value.trim();
+  const shop=$('entryShop').value.trim();
+  if(shop && !data.shops.includes(shop))data.shops.push(shop);
   const dateVal=$('entryDate').value||localDateStr();
   const oldIdx=data.records.findIndex(x=>x.id===id);
   const rec={
     id:id||('r'+Date.now()+Math.random().toString(16).slice(2,6)),
-    type,payMode,status:oldIdx>=0?data.records[oldIdx].status:'open',
-    category:$('entryCategory').value,amount,
-    description:$('entryDesc').value.trim(),person,date:dateVal,
-    note:$('entryNote').value.trim(),
+    type,payMode,
+    status:oldIdx>=0?data.records[oldIdx].status:'active',
     settledDate:oldIdx>=0?data.records[oldIdx].settledDate:'',
+    category:$('entryCategory').value,
+    amount,
+    description:$('entryDesc').value.trim(),
+    shop,
+    person:$('entryPerson').value.trim(),
+    date:dateVal,
+    note:$('entryNote').value.trim(),
     created:oldIdx>=0?data.records[oldIdx].created:Date.now()
   };
-  if(person && !data.shops.includes(person))data.shops.push(person);
   if(oldIdx>=0)data.records[oldIdx]=rec;else data.records.push(rec);
   persist();closeEntry();renderAll();toast(t('saved'));
+}
+function openSettle(id,mode){
+  $('settleId').value=id;$('settleMode').value=mode;$('settleDate').value=localDateStr();
+  $('settleModal').classList.add('show');
+}
+function closeSettle(){$('settleModal').classList.remove('show')}
+function confirmSettle(){
+  const id=$('settleId').value,mode=$('settleMode').value,dt=$('settleDate').value||localDateStr();
+  const x=data.records.find(r=>r.id===id);if(!x)return;
+  if(mode==='due'){
+    x.payMode='cash';x.settledDate=dt;
+  }else if(mode==='loan'){
+    x.status='returned';x.settledDate=dt;
+    data.records.push({
+      id:'r'+Date.now()+Math.random().toString(16).slice(2,6),
+      type:'repay',payMode:'cash',category:'repay',
+      amount:x.amount,
+      description:(x.description||(lang==='bn'?'ধার ফেরত':'Loan Repaid')),
+      person:x.person||'',shop:'',date:dt,note:'',created:Date.now()
+    });
+  }
+  persist();closeSettle();renderAll();toast(t('saved'));
 }
 function editEntry(id){
   const x=data.records.find(r=>r.id===id);if(!x)return;
   openEntry();$('entryId').value=id;$('entryTitle').textContent=t('edit');$('entryType').value=x.type;
   if(x.payMode==='due')$('pmDue').checked=true;else $('pmCash').checked=true;
   togglePayMode();updateCategories(x.category);
-  $('entryAmount').value=x.amount;$('entryDesc').value=x.description||'';$('entryPerson').value=x.person||'';$('entryDate').value=x.date||localDateStr();$('entryNote').value=x.note||'';
+  $('entryAmount').value=x.amount;$('entryDesc').value=x.description||'';$('entryShop').value=x.shop||'';$('entryPerson').value=x.person||'';$('entryDate').value=x.date||localDateStr();$('entryNote').value=x.note||'';
 }
 function deleteEntry(id){if(!confirm(t('confirmDelete')))return;data.records=data.records.filter(x=>x.id!==id);persist();renderAll()}
 
@@ -713,32 +730,32 @@ function safeCalc(expr){
 function calcEval(){const res=safeCalc(calcExpr);if(Number.isFinite(res)){calcExpr=String(Math.round(res*100)/100);$('calcDisplay').textContent=calcExpr}else{$('calcDisplay').textContent='Error';calcExpr=''}}
 function useCalcResult(){const val=parseFloat($('calcDisplay').textContent);if(Number.isNaN(val)||val<=0)return;openEntry();$('entryAmount').value=val}
 
-/* Geo Dropdowns & Profile */
-function populateDivisions(selectedDiv,selectedDist,selectedUpz){
-  const ds=$('divSelect');
-  ds.innerHTML='<option value="">-- বিভাগ --</option>'+Object.keys(BD_GEO).map(d=>`<option value="${esc(d)}">${esc(d)}</option>`).join('');
-  ds.value=selectedDiv||'';
-  onDivisionChange(selectedDist,selectedUpz);
+/* Geo Dropdowns */
+function populateDivisions(selectedDiv){
+  const s=$('profileDivision');
+  s.innerHTML=`<option value="">${t('selectDiv')}</option>`+Object.keys(BD_GEO).map(d=>`<option value="${esc(d)}">${esc(d)}</option>`).join('');
+  s.value=selectedDiv||'';
 }
 function onDivisionChange(selectedDist,selectedUpz){
-  const d=$('divSelect').value,dists=BD_GEO[d]||{};
-  const s=$('distSelect');
-  s.innerHTML='<option value="">-- জেলা --</option>'+Object.keys(dists).map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');
-  s.value=(selectedDist && dists[selectedDist])?selectedDist:'';
+  const div=$('profileDivision').value,ds=$('profileDistrict'),us=$('profileUpazila');
+  const dists=div&&BD_GEO[div]?Object.keys(BD_GEO[div]):[];
+  ds.innerHTML=`<option value="">${t('selectDist')}</option>`+dists.map(d=>`<option value="${esc(d)}">${esc(d)}</option>`).join('');
+  ds.value=(selectedDist&&dists.includes(selectedDist))?selectedDist:'';
   onDistrictChange(selectedUpz);
 }
 function onDistrictChange(selectedUpz){
-  const d=$('divSelect').value,dist=$('distSelect').value;
-  const upzs=(BD_GEO[d]&&BD_GEO[d][dist])||[];
-  const s=$('upzSelect');
-  s.innerHTML='<option value="">-- উপজেলা --</option>'+upzs.map(u=>`<option value="${esc(u)}">${esc(u)}</option>`).join('');
-  s.value=(selectedUpz && upzs.includes(selectedUpz))?selectedUpz:'';
+  const div=$('profileDivision').value,dist=$('profileDistrict').value,us=$('profileUpazila');
+  const upzs=(div&&dist&&BD_GEO[div]&&BD_GEO[div][dist])?BD_GEO[div][dist]:[];
+  us.innerHTML=`<option value="">${t('selectUpz')}</option>`+upzs.map(u=>`<option value="${esc(u)}">${esc(u)}</option>`).join('');
+  us.value=(selectedUpz&&upzs.includes(selectedUpz))?selectedUpz:'';
 }
 
+/* Profile & Backup */
 function loadProfile(){
   const p=data.profile;
   $('profileName').value=p.name||'';
-  populateDivisions(p.division,p.district,p.upazila);
+  populateDivisions(p.division||'');
+  onDivisionChange(p.district||'',p.upazila||'');
   $('profileAddress').value=p.address||'';
   $('currency').value=p.currency||'৳';
   $('language').value=lang;
@@ -748,9 +765,9 @@ function loadProfile(){
 function avatarSvg(){return 'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect width="100" height="100" rx="50" fill="#e6f5f1"/><text x="50" y="63" font-size="48" text-anchor="middle" fill="#0d5c4d">👤</text></svg>')}
 function saveProfile(){
   data.profile.name=$('profileName').value.trim();
-  data.profile.division=$('divSelect').value;
-  data.profile.district=$('distSelect').value;
-  data.profile.upazila=$('upzSelect').value;
+  data.profile.division=$('profileDivision').value;
+  data.profile.district=$('profileDistrict').value;
+  data.profile.upazila=$('profileUpazila').value;
   data.profile.address=$('profileAddress').value.trim();
   data.profile.currency=$('currency').value;
   persist();renderAll();loadProfile();toast(t('save'));
@@ -759,10 +776,68 @@ function uploadPhoto(e){const f=e.target.files[0];if(!f)return;const r=new FileR
 function exportData(){const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='daily-hisab-backup-'+localDateStr()+'.json';a.click()}
 function importData(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.records))throw Error();data={lang:d.lang||'bn',profile:Object.assign({name:'',division:'',district:'',upazila:'',address:'',photo:'',currency:'৳'},d.profile||{}),shops:Array.isArray(d.shops)?d.shops:[],records:d.records};lang=data.lang;persist();applyLanguage();populateMonths();loadProfile();renderAll();toast('Restore সম্পন্ন হয়েছে।')}catch(err){alert('Backup ফাইলটি সঠিক নয়।')}};r.readAsText(f);e.target.value=''}
 
+/* A4 PDF Export */
+function downloadMonthlyPDF(){
+  const a=monthRecords();
+  const p=data.profile;
+  const inc=a.filter(x=>x.type==='income').reduce((s,x)=>s+Number(x.amount||0),0);
+  const cashExp=a.filter(x=>x.type==='expense'&&x.payMode!=='due').reduce((s,x)=>s+Number(x.amount||0),0);
+  const dueExp=a.filter(x=>x.type==='expense'&&x.payMode==='due').reduce((s,x)=>s+Number(x.amount||0),0);
+  const lent=a.filter(x=>x.type==='lent').reduce((s,x)=>s+Number(x.amount||0),0);
+  const rep=a.filter(x=>x.type==='repay').reduce((s,x)=>s+Number(x.amount||0),0);
+  const rem=(inc+rep)-(cashExp+lent);
+
+  $('pdfAvatar').src=p.photo||avatarSvg();
+  $('pdfTitle').textContent=lang==='bn'?'মাসিক হিসাব রিপোর্ট':'Monthly Expense Report';
+  $('pdfUserLine').textContent=p.name||(lang==='bn'?'ব্যবহারকারী':'User');
+  const addrParts=[p.address,p.upazila,p.district,p.division].filter(Boolean);
+  $('pdfAddrLine').textContent=addrParts.join(', ');
+  $('pdfMonthLine').textContent=`${t('month')}: ${$('monthSelect').selectedOptions[0]?.textContent||''}`;
+
+  $('pdfSummaryGrid').innerHTML=`
+    <div class="pdf-box"><small>${t('income')}</small><br><b>${fmt(inc)}</b></div>
+    <div class="pdf-box"><small>${t('expense')}</small><br><b>${fmt(cashExp)}</b></div>
+    <div class="pdf-box"><small>${t('due')}</small><br><b>${fmt(dueExp)}</b></div>
+    <div class="pdf-box"><small>${t('remaining')}</small><br><b>${fmt(rem)}</b></div>`;
+
+  const groups={};
+  a.filter(x=>x.type==='expense').forEach(x=>{
+    const key=x.shop||t('generalShop');
+    if(!groups[key])groups[key]={cash:0,due:0,items:[]};
+    if(x.payMode==='due')groups[key].due+=Number(x.amount||0);
+    else groups[key].cash+=Number(x.amount||0);
+    groups[key].items.push(x);
+  });
+  const keys=Object.keys(groups).sort((a,b)=>a.localeCompare(b,lang==='bn'?'bn':'en'));
+  $('pdfShopsContainer').innerHTML=keys.length?keys.map(k=>{
+    const g=groups[k];
+    return `<div class="pdf-shop-block">
+      <div class="pdf-shop-head"><span>${esc(k)}</span><span>${lang==='bn'?'নগদ':'Cash'}: ${fmt(g.cash)} | ${lang==='bn'?'বাকি':'Due'}: ${fmt(g.due)}</span></div>
+      <table class="pdf-table"><thead><tr><th>${t('date')}</th><th>${t('description')}</th><th>${t('payMode')}</th><th style="text-align:right">${t('amount')}</th></tr></thead><tbody>
+      ${g.items.map(it=>`<tr><td>${esc(it.date||'')}</td><td>${esc(it.description||catName(it.category))}</td><td>${it.payMode==='due'?(lang==='bn'?'বাকি':'Due'):(lang==='bn'?'নগদ':'Cash')}</td><td style="text-align:right">${fmt(it.amount)}</td></tr>`).join('')}
+      </tbody></table></div>`;
+  }).join(''):`<p style="text-align:center;color:#64748b">${t('noData')}</p>`;
+
+  const wrap=$('pdfReportWrap');
+  wrap.style.display='block';
+  html2pdf().set({
+    margin:8,
+    filename:`Daily-Hisab-${monthKey()||'report'}.pdf`,
+    image:{type:'jpeg',quality:0.98},
+    html2canvas:{scale:2,useCORS:true},
+    jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}
+  }).from(wrap).save().then(()=>{wrap.style.display='none'});
+}
+
+/* Language */
 function toggleLanguage(){setLanguage(lang==='bn'?'en':'bn')}
-function setLanguage(v){lang=v;data.lang=v;persist();$('language').value=v;$('topLangBtn').textContent=v==='bn'?'EN':'বাংলা';populateMonths();applyLanguage();renderAll();loadProfile()}
+function setLanguage(v){
+  lang=v;data.lang=v;persist();
+  $('language').value=v;$('topLangBtn').textContent=v==='bn'?'EN':'বাংলা';
+  populateMonths();applyLanguage();loadProfile();renderAll();
+}
 function applyLanguage(){
-  const map={monthLabel:'month',totalExpenseLabel:'expense',incomeLabel:'income',dueLabel:'due',remainingLabel:'remaining',quickTitle:'quick',quickSub:'quickSub',recentTitle:'recent',seeAll:'see',monthOverviewTitle:'overview',historyTitle:'history',reportTitle:'report',shopReportTitle:'shopReport',pdfBtn:'pdfBtn',profileTitle:'profile',navHome:'home',navHistory:'records',navCalc:'calc',navReport:'reports',navProfile:'profileNav',uploadPhoto:'upload',nameLabel:'name',divLabel:'div',distLabel:'dist',upzLabel:'upz',addrLabel:'addr',currencyLabel:'currency',saveProfileBtn:'save',settingsTitle:'settings',languageLabel:'language',exportBtn:'export',importBtn:'import',entryTitle:'entry',typeLabel:'type',payModeLabel:'payMode',lblCash:'cashLbl',lblDue:'dueLbl',categoryLabel:'category',amountLabel:'amount',descriptionLabel:'description',personLabel:'person',dateLabel:'date',noteLabel:'note',cancelBtn:'cancel',saveEntryBtn:'saveEntry',backupNote:'backupNote',calcTitle:'calcTitle',useCalcBtn:'useCalc'};
+  const map={monthLabel:'month',totalExpenseLabel:'expense',incomeLabel:'income',dueLabel:'due',remainingLabel:'remaining',quickTitle:'quick',quickSub:'quickSub',recentTitle:'recent',seeAll:'see',monthOverviewTitle:'overview',historyTitle:'history',reportTitle:'report',shopReportTitle:'shopReport',pdfBtn:'pdfBtn',profileTitle:'profile',navHome:'home',navHistory:'records',navCalc:'calc',navReport:'reports',navProfile:'profileNav',uploadPhoto:'upload',nameLabel:'name',divLabel:'div',distLabel:'dist',upzLabel:'upz',addrLabel:'addr',currencyLabel:'currency',saveProfileBtn:'save',settingsTitle:'settings',languageLabel:'language',exportBtn:'export',importBtn:'import',entryTitle:'entry',typeLabel:'type',payModeLabel:'payMode',lblCash:'cashLbl',lblDue:'dueLbl',categoryLabel:'category',amountLabel:'amount',descriptionLabel:'description',shopLabel:'shop',personLabel:'person',dateLabel:'date',noteLabel:'note',cancelBtn:'cancel',saveEntryBtn:'saveEntry',backupNote:'backupNote',calcTitle:'calcTitle',useCalcBtn:'useCalc',settleTitle:'settleTitle',settleDateLabel:'settleDateLabel',settleConfirm:'settleConfirm'};
   Object.entries(map).forEach(([id,k])=>{if($(id))$(id).textContent=t(k)});
   $('searchTx').placeholder=t('search');$('topLangBtn').textContent=lang==='bn'?'EN':'বাংলা';
   $('filterType').options[0].text=t('all');$('filterType').options[1].text=t('spent');$('filterType').options[2].text=t('dueExp');$('filterType').options[3].text=t('earned');$('filterType').options[4].text=t('lentTotal');$('filterType').options[5].text=t('repaid');
