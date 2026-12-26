@@ -55,11 +55,13 @@ button{cursor:pointer}
 .quick .ico{width:42px;height:42px;border-radius:14px;background:#eef6f4;display:grid;place-items:center;font-size:21px;margin:0 auto 6px}
 .quick span:last-child{font-size:12px;font-weight:700}
 
+/* Today Live Grid */
 .today-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .today-item{background:#f7fbfa;border:1px solid var(--line);border-radius:13px;padding:10px 6px;text-align:center}
 .today-item small{display:block;font-size:10.5px;color:var(--muted);font-weight:600}
 .today-item b{display:block;font-size:13.5px;font-weight:800;margin-top:3px}
 
+/* Daily Chart */
 .chart-scroll{overflow-x:auto;padding-bottom:4px}
 .chart-inner{min-width:680px;height:250px;position:relative}
 
@@ -117,6 +119,7 @@ textarea.field{min-height:64px;resize:vertical}
 .toast{position:fixed;top:16px;left:50%;transform:translateX(-50%) translateY(-80px);background:#0f1f1c;color:#fff;padding:10px 18px;border-radius:999px;font-size:13px;font-weight:700;z-index:50;transition:.25s;box-shadow:0 8px 20px rgba(0,0,0,.2)}
 .toast.show{transform:translateX(-50%) translateY(0)}
 
+/* Shop Dropdown */
 .shop-combo{position:relative}
 .shop-dd{position:absolute;top:100%;left:0;right:0;background:#fff;border:1.5px solid var(--primary);border-radius:12px;margin-top:4px;max-height:170px;overflow:auto;z-index:25;box-shadow:0 10px 24px rgba(0,0,0,.12);display:none}
 .shop-dd.show{display:block}
@@ -129,27 +132,25 @@ textarea.field{min-height:64px;resize:vertical}
 .yt-logo{width:34px;height:24px;border-radius:7px;background:#ff0000;display:grid;place-items:center;flex:none}
 .yt-logo::before{content:'';width:0;height:0;border-style:solid;border-width:5px 0 5px 10px;border-color:transparent transparent transparent #fff;margin-left:2px}
 
-/* FIXED A4 PDF Report (No right-edge clipping) */
+/* Refined A4 PDF Report (Exact fit inside A4 printable width) */
 #pdfReportWrap{
-  position:fixed;
-  left:-9999px;
-  top:0;
-  display:block;
+  display:none;
   width:720px;
+  max-width:720px;
   background:#ffffff;
   color:#0f1f1c;
   padding:16px 18px;
   box-sizing:border-box;
   font-family:'Hind Siliguri','Plus Jakarta Sans',sans-serif;
-  overflow:visible;
-  overflow-wrap:break-word;
+  overflow:hidden;
+  overflow-wrap:anywhere;
   word-break:break-word;
 }
 .pdf-banner{
   background:linear-gradient(135deg,#094237 0%,#0d5c4d 60%,#14836e 100%);
   color:#ffffff;
   border-radius:14px;
-  padding:14px 16px;
+  padding:15px 16px;
   display:flex;
   align-items:center;
   justify-content:space-between;
@@ -158,35 +159,133 @@ textarea.field{min-height:64px;resize:vertical}
   page-break-inside:avoid;
 }
 .pdf-banner-left{display:flex;align-items:center;gap:12px;min-width:0;flex:1}
-.pdf-banner img{width:58px;height:58px;border-radius:50%;object-fit:cover;border:2.5px solid #fff;background:#e6f5f1;flex:none}
+.pdf-banner img{
+  width:58px;height:58px;border-radius:50%;object-fit:cover;
+  border:2.5px solid rgba(255,255,255,.85);background:#e6f5f1;flex:none;
+}
 .pdf-banner h2{margin:0;font-size:19px;font-weight:800;line-height:1.2}
-.pdf-user{font-size:12.5px;font-weight:700;margin-top:2px}
+.pdf-user{font-size:13px;font-weight:700;margin-top:2px;opacity:.96}
 .pdf-addr{font-size:11px;opacity:.9;margin-top:2px;line-height:1.3}
-.pdf-meta-box{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:7px 10px;text-align:right;flex:none;max-width:170px}
-.pdf-meta-box small{display:block;font-size:10px;opacity:.9}
+.pdf-meta-box{
+  background:rgba(255,255,255,.16);
+  border:1px solid rgba(255,255,255,.28);
+  border-radius:10px;
+  padding:7px 10px;
+  text-align:right;
+  flex:none;
+  max-width:170px;
+}
+.pdf-meta-box small{display:block;font-size:10px;opacity:.88}
 .pdf-meta-box strong{display:block;font-size:12px;font-weight:800;margin-top:2px}
 
-.pdf-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px;page-break-inside:avoid}
-.pdf-box{background:#f7fbfa;border:1px solid #d5e4df;border-top:3px solid #0d5c4d;border-radius:10px;padding:8px 6px;text-align:center;min-width:0}
-.pdf-box.inc{border-top-color:#059669}.pdf-box.exp{border-top-color:#e11d48}.pdf-box.due{border-top-color:#d97706}.pdf-box.rem{border-top-color:#0d5c4d}
+.pdf-grid{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:8px;
+  margin-bottom:10px;
+  page-break-inside:avoid;
+}
+.pdf-box{
+  background:#f7fbfa;
+  border:1px solid #d5e4df;
+  border-top:3px solid #0d5c4d;
+  border-radius:10px;
+  padding:8px 6px;
+  text-align:center;
+  min-width:0;
+}
+.pdf-box.inc{border-top-color:#059669}
+.pdf-box.exp{border-top-color:#e11d48}
+.pdf-box.due{border-top-color:#d97706}
+.pdf-box.rem{border-top-color:#0d5c4d}
 .pdf-box small{display:block;font-size:10.5px;color:#556b65;font-weight:700}
-.pdf-box b{display:block;font-size:13.5px;font-weight:800;margin-top:2px}
+.pdf-box b{display:block;font-size:14px;font-weight:800;margin-top:2px;color:#0f1f1c}
 
-.pdf-subbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px;page-break-inside:avoid}
-.pdf-subcard{border:1px solid #e2ece8;border-radius:9px;padding:7px 10px;background:#fff;display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:11.5px;min-width:0}
-.pdf-subcard span{color:#556b65;font-weight:600}.pdf-subcard b{font-weight:800;white-space:nowrap}
+.pdf-subbar{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:8px;
+  margin-bottom:14px;
+  page-break-inside:avoid;
+}
+.pdf-subcard{
+  border:1px solid #e2ece8;
+  border-radius:9px;
+  padding:7px 10px;
+  background:#ffffff;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:6px;
+  font-size:11.5px;
+}
+.pdf-subcard span{color:#556b65;font-weight:600}
+.pdf-subcard b{font-weight:800;white-space:nowrap}
 
-.pdf-section-title{font-size:14px;font-weight:800;color:#0d5c4d;margin:0 0 8px;padding-bottom:4px;border-bottom:1.5px solid #dce8e4;page-break-after:avoid}
-.pdf-shop-block{border:1px solid #d5e3de;border-radius:10px;margin-bottom:10px;overflow:hidden;background:#fff;page-break-inside:avoid}
-.pdf-shop-head{background:#edf6f3;padding:7px 10px;font-weight:800;font-size:12px;color:#0f1f1c;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px}
-.pdf-shop-totals{font-size:11px;font-weight:700;color:#364c46;white-space:normal}
-.pdf-table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:11px}
-.pdf-table th{background:#f8fbfa;color:#475569;font-weight:700;padding:5px 8px;text-align:left;border-top:1px solid #e2ece8;border-bottom:1px solid #e2ece8}
-.pdf-table td{padding:5.5px 8px;border-top:1px solid #edf2f0;vertical-align:top;overflow-wrap:break-word}
-.pdf-pill{display:inline-block;padding:1.5px 6px;border-radius:999px;font-size:9.5px;font-weight:700}
-.pdf-pill.cash{background:#dcfce7;color:#166534}.pdf-pill.due{background:#fef3c7;color:#92400e}
+.pdf-section-title{
+  font-size:13.5px;font-weight:800;color:#0d5c4d;
+  margin:0 0 8px;padding-bottom:4px;border-bottom:1.5px solid #dce8e4;
+  page-break-after:avoid;
+}
+.pdf-shop-block{
+  border:1px solid #d5e3de;
+  border-radius:10px;
+  margin-bottom:10px;
+  overflow:hidden;
+  background:#ffffff;
+  page-break-inside:avoid;
+}
+.pdf-shop-head{
+  background:#edf6f3;
+  padding:7px 10px;
+  font-weight:800;
+  font-size:12px;
+  color:#0f1f1c;
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:8px;
+}
+.pdf-shop-name{min-width:0;flex:1}
+.pdf-shop-totals{font-size:11px;font-weight:700;color:#364c46;text-align:right;flex-shrink:0;max-width:250px}
+.pdf-table{
+  width:100%;
+  table-layout:fixed;
+  border-collapse:collapse;
+  font-size:11px;
+}
+.pdf-table th{
+  background:#f8fbfa;
+  color:#475569;
+  font-weight:700;
+  padding:5.5px 7px;
+  text-align:left;
+  border-top:1px solid #e2ece8;
+  border-bottom:1px solid #e2ece8;
+}
+.pdf-table td{
+  padding:5.5px 7px;
+  border-top:1px solid #edf2f0;
+  vertical-align:top;
+  overflow-wrap:anywhere;
+}
+.pdf-pill{
+  display:inline-block;padding:1.5px 6px;border-radius:999px;font-size:9.5px;font-weight:700;white-space:nowrap;
+}
+.pdf-pill.cash{background:#dcfce7;color:#166534}
+.pdf-pill.due{background:#fef3c7;color:#92400e}
 
-.pdf-footer{margin-top:14px;padding-top:10px;border-top:1.5px solid #dce8e4;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-size:10.5px;color:#556b65;page-break-inside:avoid}
+.pdf-footer{
+  margin-top:14px;
+  padding-top:10px;
+  border-top:1.5px solid #dce8e4;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  font-size:10.5px;
+  color:#556b65;
+  page-break-inside:avoid;
+}
 .pdf-brand{display:inline-flex;align-items:center;gap:7px;font-weight:800;color:#0f1f1c}
 </style>
 </head>
@@ -469,14 +568,86 @@ const KEY='dailyhisab_pro_v5';
 let dailyChart=null;
 
 const BD_GEO_EN = {
-  "Dhaka": {"Dhaka": ["Dhamrai", "Dohar", "Keraniganj", "Nawabganj", "Savar"],"Gazipur": ["Gazipur Sadar", "Kaliakair", "Kaliganj", "Kapasia", "Sreepur"],"Narayanganj": ["Araihazar", "Bandar", "Narayanganj Sadar", "Rupganj", "Sonargaon"],"Narsingdi": ["Belabo", "Monohardi", "Narsingdi Sadar", "Palash", "Raipura", "Shibpur"],"Munshiganj": ["Gazaria", "Lohajang", "Munshiganj Sadar", "Sirajdikhan", "Sreenagar", "Tongibari"],"Manikganj": ["Daulatpur", "Ghior", "Harirampur", "Manikganj Sadar", "Saturia", "Shivalaya", "Singair"],"Tangail": ["Basail", "Bhuapur", "Delduar", "Dhanbari", "Ghatail", "Gopalpur", "Kalihati", "Madhupur", "Mirzapur", "Nagarpur", "Sakhipur", "Tangail Sadar"],"Kishoreganj": ["Austagram", "Bajitpur", "Bhairab", "Hossainpur", "Itna", "Karimganj", "Katiadi", "Kishoreganj Sadar", "Kuliarchar", "Mithamain", "Nikli", "Pakundia", "Tarail"],"Faridpur": ["Alfadanga", "Bhanga", "Boalmari", "Charbhadrasan", "Faridpur Sadar", "Madhukhali", "Nagarkanda", "Sadarpur", "Saltha"],"Gopalganj": ["Gopalganj Sadar", "Kashiani", "Kotalipara", "Muksudpur", "Tungipara"],"Madaripur": ["Dasar", "Kalkini", "Madaripur Sadar", "Rajoir", "Shibchar"],"Rajbari": ["Baliakandi", "Goalandaghat", "Kalukhali", "Pangsha", "Rajbari Sadar"],"Shariatpur": ["Bhedarganj", "Damudya", "Gosairhat", "Naria", "Shariatpur Sadar", "Zajira"]},
-  "Chattogram": {"Chattogram": ["Anwara", "Banshkhali", "Boalkhali", "Chandanaish", "Fatikchhari", "Hathazari", "Karnaphuli", "Lohagara", "Mirsharai", "Patiya", "Rangunia", "Raozan", "Sandwip", "Satkania", "Sitakunda"],"Cox's Bazar": ["Chakaria", "Cox's Bazar Sadar", "Eidgaon", "Kutubdia", "Maheshkhali", "Pekua", "Ramu", "Teknaf", "Ukhiya"],"Cumilla": ["Barura", "Brahmanpara", "Burichang", "Chandina", "Chauddagram", "Cumilla Adarsha Sadar", "Cumilla Sadar Dakshin", "Daudkandi", "Debidwar", "Homna", "Laksam", "Lalmai", "Meghna", "Monohargonj", "Muradnagar", "Nangalkot", "Titas"],"Brahmanbaria": ["Akhaura", "Ashuganj", "Bancharampur", "Bijoynagar", "Brahmanbaria Sadar", "Kasba", "Nabinagar", "Nasirnagar", "Sarail"],"Chandpur": ["Chandpur Sadar", "Faridganj", "Haimchar", "Haziganj", "Kachua", "Matlab Dakshin", "Matlab Uttar", "Shahrasti"],"Noakhali": ["Begumganj", "Chatkhil", "Companiganj", "Hatiya", "Kabirhat", "Noakhali Sadar", "Senbagh", "Sonaimuri", "Subarnachar"],"Feni": ["Chhagalnaiya", "Daganbhuiyan", "Feni Sadar", "Fulgazi", "Parshuram", "Sonagazi"],"Lakshmipur": ["Kamalnagar", "Lakshmipur Sadar", "Raipur", "Ramganj", "Ramgati"],"Rangamati": ["Bagaichhari", "Barkal", "Belaichhari", "Juraichhari", "Kaptai", "Kawkhali", "Langadu", "Naniarchar", "Rajasthali", "Rangamati Sadar"],"Khagrachhari": ["Dighinala", "Guimara", "Khagrachhari Sadar", "Lakshmichhari", "Mahalchhari", "Manikchhari", "Matiranga", "Panchhari", "Ramgarh"],"Bandarban": ["Alikadam", "Bandarban Sadar", "Lama", "Naikhongchhari", "Rowangchhari", "Ruma", "Thanchi"]},
-  "Rajshahi": {"Rajshahi": ["Bagha", "Bagmara", "Charghat", "Durgapur", "Godagari", "Mohanpur", "Paba", "Puthia", "Tanore"],"Bogura": ["Adamdighi", "Bogura Sadar", "Dhunat", "Dupchanchia", "Gabtali", "Kahaloo", "Nandigram", "Sariakandi", "Shajahanpur", "Sherpur", "Shibganj", "Sonatola"],"Pabna": ["Atgharia", "Bera", "Bhangura", "Chatmohar", "Faridpur", "Ishwardi", "Pabna Sadar", "Santhia", "Sujanagar"],"Sirajganj": ["Belkuchi", "Chauhali", "Kamarkhanda", "Kazipur", "Raiganj", "Shahjadpur", "Sirajganj Sadar", "Tarash", "Ullahpara"],"Naogaon": ["Atrai", "Badalgachhi", "Dhamoirhat", "Manda", "Mohadevpur", "Naogaon Sadar", "Niamatpur", "Patnitala", "Porsha", "Raninagar", "Sapahar"],"Natore": ["Bagatipara", "Baraigram", "Gurudaspur", "Lalpur", "Naldanga", "Natore Sadar", "Singra"],"Chapainawabganj": ["Bholahat", "Chapainawabganj Sadar", "Gomastapur", "Nachole", "Shibganj"],"Joypurhat": ["Akkelpur", "Joypurhat Sadar", "Kalai", "Khetlal", "Panchbibi"]},
-  "Khulna": {"Khulna": ["Batiaghata", "Dacope", "Dighalia", "Dumuria", "Koyra", "Paikgachha", "Phultala", "Rupsha", "Terokhada"],"Jashore": ["Abhaynagar", "Bagherpara", "Chaugachha", "Jashore Sadar", "Jhikargachha", "Keshabpur", "Manirampur", "Sharsha"],"Satkhira": ["Assasuni", "Debhata", "Kalaroa", "Kaliganj", "Satkhira Sadar", "Shyamnagar", "Tala"],"Bagerhat": ["Bagerhat Sadar", "Chitalmari", "Fakirhat", "Kachua", "Mollahat", "Mongla", "Morrelganj", "Rampal", "Sarankhola"],"Kushtia": ["Bheramara", "Daulatpur", "Khoksa", "Kumarkhali", "Kushtia Sadar", "Mirpur"],"Jhenaidah": ["Harinakunda", "Jhenaidah Sadar", "Kaliganj", "Kotchandpur", "Maheshpur", "Shailkupa"],"Chuadanga": ["Alamdanga", "Chuadanga Sadar", "Damurhuda", "Jibannagar"],"Meherpur": ["Gangni", "Meherpur Sadar", "Mujibnagar"],"Magura": ["Magura Sadar", "Mohammadpur", "Shalikha", "Sreepur"],"Narail": ["Kalia", "Lohagara", "Narail Sadar"]},
-  "Barishal": {"Barishal": ["Agailjhara", "Babuganj", "Bakerganj", "Banaripara", "Barishal Sadar", "Gaurnadi", "Hizla", "Mehendiganj", "Muladi", "Wazirpur"],"Patuakhali": ["Bauphal", "Dashmina", "Dumki", "Galachipa", "Kalapara", "Mirzaganj", "Patuakhali Sadar", "Rangabali"],"Bhola": ["Bhola Sadar", "Borhanuddin", "Char Fasson", "Daulatkhan", "Lalmohan", "Manpura", "Tazumuddin"],"Pirojpur": ["Bhandaria", "Indurkani", "Kawkhali", "Mathbaria", "Nazirpur", "Nesarabad (Swarupkati)", "Pirojpur Sadar"],"Barguna": ["Amtali", "Bamna", "Barguna Sadar", "Betagi", "Patharghata", "Taltali"],"Jhalokati": ["Jhalokati Sadar", "Kathalia", "Nalchity", "Rajapur"]},
-  "Sylhet": {"Sylhet": ["Balaganj", "Beanibazar", "Bishwanath", "Companiganj", "Dakshin Surma", "Fenchuganj", "Golapganj", "Gowainghat", "Jaintiapur", "Kanaighat", "Osmani Nagar", "Sylhet Sadar", "Zakiganj"],"Sunamganj": ["Bishwamvarpur", "Chhatak", "Derai", "Dharamapasha", "Dowarabazar", "Jagannathpur", "Jamalganj", "Madhyanagar", "Shalla", "Shantiganj", "Sunamganj Sadar", "Tahirpur"],"Habiganj": ["Ajmiriganj", "Bahubal", "Baniachong", "Chunarughat", "Habiganj Sadar", "Lakhai", "Madhabpur", "Nabiganj", "Shayestaganj"],"Moulvibazar": ["Barlekha", "Juri", "Kamalganj", "Kulaura", "Moulvibazar Sadar", "Rajnagar", "Sreemangal"]},
-  "Rangpur": {"Rangpur": ["Badarganj", "Gangachhara", "Kaunia", "Mithapukur", "Pirgachha", "Pirganj", "Rangpur Sadar", "Taraganj"],"Dinajpur": ["Birampur", "Birganj", "Biral", "Bochaganj", "Chirirbandar", "Dinajpur Sadar", "Fulbari", "Ghoraghat", "Hakimpur", "Kaharole", "Khansama", "Nawabganj", "Parbatipur"],"Gaibandha": ["Fulchhari", "Gaibandha Sadar", "Gobindaganj", "Palashbari", "Sadullapur", "Saghata", "Sundarganj"],"Kurigram": ["Bhurungamari", "Char Rajibpur", "Chilmari", "Kurigram Sadar", "Nageshwari", "Phulbari", "Rajarhat", "Raomari", "Ulipur"],"Nilphamari": ["Dimla", "Domar", "Jaldhaka", "Kishoreganj", "Nilphamari Sadar", "Saidpur"],"Lalmonirhat": ["Aditmari", "Hatibandha", "Kaliganj", "Lalmonirhat Sadar", "Patgram"],"Thakurgaon": ["Baliadangi", "Haripur", "Pirganj", "Ranisankail", "Thakurgaon Sadar"],"Panchagarh": ["Atwari", "Boda", "Debiganj", "Panchagarh Sadar", "Tetulia"]},
-  "Mymensingh": {"Mymensingh": ["Bhaluka", "Dhobaura", "Fulbaria", "Gaffargaon", "Gauripur", "Haluaghat", "Ishwarganj", "Muktagachha", "Mymensingh Sadar", "Nandail", "Phulpur", "Tarakanda", "Trishal"],"Jamalpur": ["Baksiganj", "Dewanganj", "Islampur", "Jamalpur Sadar", "Madarganj", "Melandaha", "Sarishabari"],"Netrokona": ["Atpara", "Barhatta", "Durgapur", "Kalmakanda", "Kendua", "Khaliajuri", "Madan", "Mohanganj", "Netrokona Sadar", "Purbadhala"],"Sherpur": ["Jhenaigati", "Nakla", "Nalitabari", "Sherpur Sadar", "Sreebardi"]}
+  "Dhaka": {
+    "Dhaka": ["Dhamrai", "Dohar", "Keraniganj", "Nawabganj", "Savar"],
+    "Gazipur": ["Gazipur Sadar", "Kaliakair", "Kaliganj", "Kapasia", "Sreepur"],
+    "Narayanganj": ["Araihazar", "Bandar", "Narayanganj Sadar", "Rupganj", "Sonargaon"],
+    "Narsingdi": ["Belabo", "Monohardi", "Narsingdi Sadar", "Palash", "Raipura", "Shibpur"],
+    "Munshiganj": ["Gazaria", "Lohajang", "Munshiganj Sadar", "Sirajdikhan", "Sreenagar", "Tongibari"],
+    "Manikganj": ["Daulatpur", "Ghior", "Harirampur", "Manikganj Sadar", "Saturia", "Shivalaya", "Singair"],
+    "Tangail": ["Basail", "Bhuapur", "Delduar", "Dhanbari", "Ghatail", "Gopalpur", "Kalihati", "Madhupur", "Mirzapur", "Nagarpur", "Sakhipur", "Tangail Sadar"],
+    "Kishoreganj": ["Austagram", "Bajitpur", "Bhairab", "Hossainpur", "Itna", "Karimganj", "Katiadi", "Kishoreganj Sadar", "Kuliarchar", "Mithamain", "Nikli", "Pakundia", "Tarail"],
+    "Faridpur": ["Alfadanga", "Bhanga", "Boalmari", "Charbhadrasan", "Faridpur Sadar", "Madhukhali", "Nagarkanda", "Sadarpur", "Saltha"],
+    "Gopalganj": ["Gopalganj Sadar", "Kashiani", "Kotalipara", "Muksudpur", "Tungipara"],
+    "Madaripur": ["Dasar", "Kalkini", "Madaripur Sadar", "Rajoir", "Shibchar"],
+    "Rajbari": ["Baliakandi", "Goalandaghat", "Kalukhali", "Pangsha", "Rajbari Sadar"],
+    "Shariatpur": ["Bhedarganj", "Damudya", "Gosairhat", "Naria", "Shariatpur Sadar", "Zajira"]
+  },
+  "Chattogram": {
+    "Chattogram": ["Anwara", "Banshkhali", "Boalkhali", "Chandanaish", "Fatikchhari", "Hathazari", "Karnaphuli", "Lohagara", "Mirsharai", "Patiya", "Rangunia", "Raozan", "Sandwip", "Satkania", "Sitakunda"],
+    "Cox's Bazar": ["Chakaria", "Cox's Bazar Sadar", "Eidgaon", "Kutubdia", "Maheshkhali", "Pekua", "Ramu", "Teknaf", "Ukhiya"],
+    "Cumilla": ["Barura", "Brahmanpara", "Burichang", "Chandina", "Chauddagram", "Cumilla Adarsha Sadar", "Cumilla Sadar Dakshin", "Daudkandi", "Debidwar", "Homna", "Laksam", "Lalmai", "Meghna", "Monohargonj", "Muradnagar", "Nangalkot", "Titas"],
+    "Brahmanbaria": ["Akhaura", "Ashuganj", "Bancharampur", "Bijoynagar", "Brahmanbaria Sadar", "Kasba", "Nabinagar", "Nasirnagar", "Sarail"],
+    "Chandpur": ["Chandpur Sadar", "Faridganj", "Haimchar", "Haziganj", "Kachua", "Matlab Dakshin", "Matlab Uttar", "Shahrasti"],
+    "Noakhali": ["Begumganj", "Chatkhil", "Companiganj", "Hatiya", "Kabirhat", "Noakhali Sadar", "Senbagh", "Sonaimuri", "Subarnachar"],
+    "Feni": ["Chhagalnaiya", "Daganbhuiyan", "Feni Sadar", "Fulgazi", "Parshuram", "Sonagazi"],
+    "Lakshmipur": ["Kamalnagar", "Lakshmipur Sadar", "Raipur", "Ramganj", "Ramgati"],
+    "Rangamati": ["Bagaichhari", "Barkal", "Belaichhari", "Juraichhari", "Kaptai", "Kawkhali", "Langadu", "Naniarchar", "Rajasthali", "Rangamati Sadar"],
+    "Khagrachhari": ["Dighinala", "Guimara", "Khagrachhari Sadar", "Lakshmichhari", "Mahalchhari", "Manikchhari", "Matiranga", "Panchhari", "Ramgarh"],
+    "Bandarban": ["Alikadam", "Bandarban Sadar", "Lama", "Naikhongchhari", "Rowangchhari", "Ruma", "Thanchi"]
+  },
+  "Rajshahi": {
+    "Rajshahi": ["Bagha", "Bagmara", "Charghat", "Durgapur", "Godagari", "Mohanpur", "Paba", "Puthia", "Tanore"],
+    "Bogura": ["Adamdighi", "Bogura Sadar", "Dhunat", "Dupchanchia", "Gabtali", "Kahaloo", "Nandigram", "Sariakandi", "Shajahanpur", "Sherpur", "Shibganj", "Sonatola"],
+    "Pabna": ["Atgharia", "Bera", "Bhangura", "Chatmohar", "Faridpur", "Ishwardi", "Pabna Sadar", "Santhia", "Sujanagar"],
+    "Sirajganj": ["Belkuchi", "Chauhali", "Kamarkhanda", "Kazipur", "Raiganj", "Shahjadpur", "Sirajganj Sadar", "Tarash", "Ullahpara"],
+    "Naogaon": ["Atrai", "Badalgachhi", "Dhamoirhat", "Manda", "Mohadevpur", "Naogaon Sadar", "Niamatpur", "Patnitala", "Porsha", "Raninagar", "Sapahar"],
+    "Natore": ["Bagatipara", "Baraigram", "Gurudaspur", "Lalpur", "Naldanga", "Natore Sadar", "Singra"],
+    "Chapainawabganj": ["Bholahat", "Chapainawabganj Sadar", "Gomastapur", "Nachole", "Shibganj"],
+    "Joypurhat": ["Akkelpur", "Joypurhat Sadar", "Kalai", "Khetlal", "Panchbibi"]
+  },
+  "Khulna": {
+    "Khulna": ["Batiaghata", "Dacope", "Dighalia", "Dumuria", "Koyra", "Paikgachha", "Phultala", "Rupsha", "Terokhada"],
+    "Jashore": ["Abhaynagar", "Bagherpara", "Chaugachha", "Jashore Sadar", "Jhikargachha", "Keshabpur", "Manirampur", "Sharsha"],
+    "Satkhira": ["Assasuni", "Debhata", "Kalaroa", "Kaliganj", "Satkhira Sadar", "Shyamnagar", "Tala"],
+    "Bagerhat": ["Bagerhat Sadar", "Chitalmari", "Fakirhat", "Kachua", "Mollahat", "Mongla", "Morrelganj", "Rampal", "Sarankhola"],
+    "Kushtia": ["Bheramara", "Daulatpur", "Khoksa", "Kumarkhali", "Kushtia Sadar", "Mirpur"],
+    "Jhenaidah": ["Harinakunda", "Jhenaidah Sadar", "Kaliganj", "Kotchandpur", "Maheshpur", "Shailkupa"],
+    "Chuadanga": ["Alamdanga", "Chuadanga Sadar", "Damurhuda", "Jibannagar"],
+    "Meherpur": ["Gangni", "Meherpur Sadar", "Mujibnagar"],
+    "Magura": ["Magura Sadar", "Mohammadpur", "Shalikha", "Sreepur"],
+    "Narail": ["Kalia", "Lohagara", "Narail Sadar"]
+  },
+  "Barishal": {
+    "Barishal": ["Agailjhara", "Babuganj", "Bakerganj", "Banaripara", "Barishal Sadar", "Gaurnadi", "Hizla", "Mehendiganj", "Muladi", "Wazirpur"],
+    "Patuakhali": ["Bauphal", "Dashmina", "Dumki", "Galachipa", "Kalapara", "Mirzaganj", "Patuakhali Sadar", "Rangabali"],
+    "Bhola": ["Bhola Sadar", "Borhanuddin", "Char Fasson", "Daulatkhan", "Lalmohan", "Manpura", "Tazumuddin"],
+    "Pirojpur": ["Bhandaria", "Indurkani", "Kawkhali", "Mathbaria", "Nazirpur", "Nesarabad (Swarupkati)", "Pirojpur Sadar"],
+    "Barguna": ["Amtali", "Bamna", "Barguna Sadar", "Betagi", "Patharghata", "Taltali"],
+    "Jhalokati": ["Jhalokati Sadar", "Kathalia", "Nalchity", "Rajapur"]
+  },
+  "Sylhet": {
+    "Sylhet": ["Balaganj", "Beanibazar", "Bishwanath", "Companiganj", "Dakshin Surma", "Fenchuganj", "Golapganj", "Gowainghat", "Jaintiapur", "Kanaighat", "Osmani Nagar", "Sylhet Sadar", "Zakiganj"],
+    "Sunamganj": ["Bishwamvarpur", "Chhatak", "Derai", "Dharamapasha", "Dowarabazar", "Jagannathpur", "Jamalganj", "Madhyanagar", "Shalla", "Shantiganj", "Sunamganj Sadar", "Tahirpur"],
+    "Habiganj": ["Ajmiriganj", "Bahubal", "Baniachong", "Chunarughat", "Habiganj Sadar", "Lakhai", "Madhabpur", "Nabiganj", "Shayestaganj"],
+    "Moulvibazar": ["Barlekha", "Juri", "Kamalganj", "Kulaura", "Moulvibazar Sadar", "Rajnagar", "Sreemangal"]
+  },
+  "Rangpur": {
+    "Rangpur": ["Badarganj", "Gangachhara", "Kaunia", "Mithapukur", "Pirgachha", "Pirganj", "Rangpur Sadar", "Taraganj"],
+    "Dinajpur": ["Birampur", "Birganj", "Biral", "Bochaganj", "Chirirbandar", "Dinajpur Sadar", "Fulbari", "Ghoraghat", "Hakimpur", "Kaharole", "Khansama", "Nawabganj", "Parbatipur"],
+    "Gaibandha": ["Fulchhari", "Gaibandha Sadar", "Gobindaganj", "Palashbari", "Sadullapur", "Saghata", "Sundarganj"],
+    "Kurigram": ["Bhurungamari", "Char Rajibpur", "Chilmari", "Kurigram Sadar", "Nageshwari", "Phulbari", "Rajarhat", "Raomari", "Ulipur"],
+    "Nilphamari": ["Dimla", "Domar", "Jaldhaka", "Kishoreganj", "Nilphamari Sadar", "Saidpur"],
+    "Lalmonirhat": ["Aditmari", "Hatibandha", "Kaliganj", "Lalmonirhat Sadar", "Patgram"],
+    "Thakurgaon": ["Baliadangi", "Haripur", "Pirganj", "Ranisankail", "Thakurgaon Sadar"],
+    "Panchagarh": ["Atwari", "Boda", "Debiganj", "Panchagarh Sadar", "Tetulia"]
+  },
+  "Mymensingh": {
+    "Mymensingh": ["Bhaluka", "Dhobaura", "Fulbaria", "Gaffargaon", "Gauripur", "Haluaghat", "Ishwarganj", "Muktagachha", "Mymensingh Sadar", "Nandail", "Phulpur", "Tarakanda", "Trishal"],
+    "Jamalpur": ["Baksiganj", "Dewanganj", "Islampur", "Jamalpur Sadar", "Madarganj", "Melandaha", "Sarishabari"],
+    "Netrokona": ["Atpara", "Barhatta", "Durgapur", "Kalmakanda", "Kendua", "Khaliajuri", "Madan", "Mohanganj", "Netrokona Sadar", "Purbadhala"],
+    "Sherpur": ["Jhenaigati", "Nakla", "Nalitabari", "Sherpur Sadar", "Sreebardi"]
+  }
 };
 
 const GEO_BN = {
@@ -489,7 +660,8 @@ const GEO_BN = {
   "Sunamganj":"সুনামগঞ্জ","Habiganj":"হবিগঞ্জ","Moulvibazar":"মৌলভীবাজার",
   "Dinajpur":"দিনাজপুর","Gaibandha":"গাইবান্ধা","Kurigram":"কুড়িগ্রাম","Nilphamari":"নীলফামারী","Lalmonirhat":"লালমনিরহাট","Thakurgaon":"ঠাকুরগাঁও","Panchagarh":"পঞ্চগড়",
   "Jamalpur":"জামালপুর","Netrokona":"নেত্রকোণা","Sherpur":"শেরপুর",
-  "Dhamrai":"ধামরাই","Dohar":"দোহার","Keraniganj":"কেরানীগঞ্জ","Nawabganj":"নবাবগঞ্জ","Savar":"সাভার","Gazipur Sadar":"গাজীপুর সদর","Kaliakair":"কালিয়াকৈর","Kaliganj":"কালীগঞ্জ","Kapasia":"কাপাসিয়া","Sreepur":"শ্রীপুর",
+  "Dhamrai":"ধামরাই","Dohar":"দোহার","Keraniganj":"কেরানীগঞ্জ","Nawabganj":"নবাবগঞ্জ","Savar":"সাভার",
+  "Gazipur Sadar":"গাজীপুর সদর","Kaliakair":"কালিয়াকৈর","Kaliganj":"কালীগঞ্জ","Kapasia":"কাপাসিয়া","Sreepur":"শ্রীপুর",
   "Araihazar":"আড়াইহাজার","Bandar":"বন্দর","Narayanganj Sadar":"নারায়ণগঞ্জ সদর","Rupganj":"রূপগঞ্জ","Sonargaon":"সোনারগাঁও",
   "Belabo":"বেলাবো","Monohardi":"মনোহরদী","Narsingdi Sadar":"নরসিংদী সদর","Palash":"পলাশ","Raipura":"রায়পুরা","Shibpur":"শিবপুর",
   "Gazaria":"গজারিয়া","Lohajang":"লৌহজং","Munshiganj Sadar":"মুন্সিগঞ্জ সদর","Sirajdikhan":"সিরাজদিখান","Sreenagar":"শ্রীনগর","Tongibari":"টঙ্গীবাড়ি",
@@ -555,7 +727,12 @@ const GEO_BN = {
 };
 const geoLabel=key=>lang==='bn'?(GEO_BN[key]||key):key;
 
-let data={lang:'bn',profile:{name:'',division:'',district:'',upazila:'',address:'',photo:'',currency:'৳'},shops:[],records:[]};
+let data={
+  lang:'bn',
+  profile:{name:'',division:'',district:'',upazila:'',address:'',photo:'',currency:'৳'},
+  shops:[],
+  records:[]
+};
 let lang='bn',calcExpr='';
 
 const CATS={
@@ -578,7 +755,12 @@ function load(){
   try{
     const saved=JSON.parse(localStorage.getItem(KEY));
     if(saved && typeof saved==='object'){
-      data={lang:saved.lang||'bn',profile:Object.assign({name:'',division:'',district:'',upazila:'',address:'',photo:'',currency:'৳'},saved.profile||{}),shops:Array.isArray(saved.shops)?saved.shops:[],records:Array.isArray(saved.records)?saved.records:[]};
+      data={
+        lang:saved.lang||'bn',
+        profile:Object.assign({name:'',division:'',district:'',upazila:'',address:'',photo:'',currency:'৳'},saved.profile||{}),
+        shops:Array.isArray(saved.shops)?saved.shops:[],
+        records:Array.isArray(saved.records)?saved.records:[]
+      };
     }
   }catch(e){}
   lang=data.lang||'bn';
@@ -594,15 +776,23 @@ function populateMonths(){
   for(let i=0;i<18;i++){
     const d=new Date(now.getFullYear(),now.getMonth()-i,1);
     const v=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
-    const o=document.createElement('option');o.value=v;o.textContent=d.toLocaleDateString(lang==='bn'?'bn-BD':'en-US',{month:'long',year:'numeric'});s.appendChild(o);
+    const o=document.createElement('option');
+    o.value=v;
+    o.textContent=d.toLocaleDateString(lang==='bn'?'bn-BD':'en-US',{month:'long',year:'numeric'});
+    s.appendChild(o);
   }
-  if(old && [...s.options].some(o=>o.value===old)) s.value=old; else s.value='ALL';
+  if(old && [...s.options].some(o=>o.value===old)) s.value=old;
+  else s.value='ALL';
 }
 
 function showPage(p){
-  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));$(p+'Page').classList.add('active');
-  document.querySelectorAll('.navbtn').forEach(x=>x.classList.toggle('active',x.dataset.page===p));window.scrollTo(0,0);
-  if(p==='history')renderHistory();if(p==='report')renderReport();if(p==='profile')loadProfile();
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  $(p+'Page').classList.add('active');
+  document.querySelectorAll('.navbtn').forEach(x=>x.classList.toggle('active',x.dataset.page===p));
+  window.scrollTo(0,0);
+  if(p==='history')renderHistory();
+  if(p==='report')renderReport();
+  if(p==='profile')loadProfile();
 }
 
 function renderAll(){
@@ -611,14 +801,25 @@ function renderAll(){
   const cashExpense=a.filter(x=>(x.type==='expense' && x.payMode!=='due') || x.type==='lent').reduce((s,x)=>s+Number(x.amount||0),0);
   const totalDue=a.filter(x=>x.type==='expense' && x.payMode==='due').reduce((s,x)=>s+Number(x.amount||0),0);
   const bal=income-cashExpense;
-  $('totalIncome').textContent=fmt(income);$('totalExpense').textContent=fmt(cashExpense);$('totalDue').textContent=fmt(totalDue);$('remainingTop').textContent=fmt(bal);
+
+  $('totalIncome').textContent=fmt(income);
+  $('totalExpense').textContent=fmt(cashExpense);
+  $('totalDue').textContent=fmt(totalDue);
+  $('remainingTop').textContent=fmt(bal);
   $('greeting').textContent=data.profile?.name||t('greeting');
-  syncShops();renderQuick();renderTodayLive();renderRecent();renderOverview();
-  if($('historyPage').classList.contains('active'))renderHistory();if($('reportPage').classList.contains('active'))renderReport();
+
+  syncShops();
+  renderQuick();
+  renderTodayLive();
+  renderRecent();
+  renderOverview();
+  if($('historyPage').classList.contains('active'))renderHistory();
+  if($('reportPage').classList.contains('active'))renderReport();
 }
 
 function renderTodayLive(){
-  const today=localDateStr();$('todayDatePill').textContent=today;
+  const today=localDateStr();
+  $('todayDatePill').textContent=today;
   const tr=data.records.filter(x=>x.date===today);
   const cash=tr.filter(x=>x.type==='expense'&&x.payMode!=='due').reduce((s,x)=>s+Number(x.amount||0),0);
   const due=tr.filter(x=>x.type==='expense'&&x.payMode==='due').reduce((s,x)=>s+Number(x.amount||0),0);
@@ -626,6 +827,7 @@ function renderTodayLive(){
   const gift=tr.filter(x=>x.type==='expense'&&x.category==='gift').reduce((s,x)=>s+Number(x.amount||0),0);
   const inc=tr.filter(x=>x.type==='income').reduce((s,x)=>s+Number(x.amount||0),0);
   const rep=tr.filter(x=>x.type==='repay').reduce((s,x)=>s+Number(x.amount||0),0);
+
   $('todayLiveGrid').innerHTML=`
     <div class="today-item"><small>${lang==='bn'?'নগদ খরচ':'Cash'}</small><b class="negative">${fmt(cash)}</b></div>
     <div class="today-item"><small>${lang==='bn'?'বাকি':'Due'}</small><b class="amber">${fmt(due)}</b></div>
@@ -635,82 +837,300 @@ function renderTodayLive(){
     <div class="today-item"><small>${lang==='bn'?'পরিশোধ/ফেরত':'Repaid'}</small><b style="color:#0284c7">${fmt(rep)}</b></div>`;
 }
 
-function syncShops(){const set=new Set(data.shops||[]);data.records.forEach(r=>{if(r.shop)set.add(r.shop)});data.shops=[...set].sort((a,b)=>a.localeCompare(b,lang==='bn'?'bn':'en'))}
+function syncShops(){
+  const set=new Set(data.shops||[]);
+  data.records.forEach(r=>{if(r.shop)set.add(r.shop)});
+  data.shops=[...set].sort((a,b)=>a.localeCompare(b,lang==='bn'?'bn':'en'));
+}
 function openShopDD(){renderShopDD();$('shopDD').classList.add('show')}
-function renderShopDD(){const q=($('entryShop').value||'').trim().toLowerCase(),list=data.shops.filter(s=>s.toLowerCase().includes(q)),dd=$('shopDD');if(!list.length){dd.classList.remove('show');return}dd.innerHTML=list.map(s=>`<div class="shop-opt" onmousedown="selectShop('${esc(s).replace(/'/g,"&#39;")}')">🏪 ${esc(s)}</div>`).join('');dd.classList.add('show')}
+function renderShopDD(){
+  const q=($('entryShop').value||'').trim().toLowerCase();
+  const list=data.shops.filter(s=>s.toLowerCase().includes(q));
+  const dd=$('shopDD');
+  if(!list.length){dd.classList.remove('show');return}
+  dd.innerHTML=list.map(s=>`<div class="shop-opt" onmousedown="selectShop('${esc(s).replace(/'/g,"&#39;")}')">🏪 ${esc(s)}</div>`).join('');
+  dd.classList.add('show');
+}
 function selectShop(name){$('entryShop').value=name;$('shopDD').classList.remove('show')}
 document.addEventListener('click',e=>{if(!e.target.closest('.shop-combo'))$('shopDD')?.classList.remove('show')});
 
-function renderQuick(){const items=[['market','🛒','market'],['daily','☕','daily'],['gift','🎁','gift'],['lent','🤝','lent'],['income','💰','incomeBtn'],['other','➕','other']];$('quickGrid').innerHTML=items.map(([c,i,k])=>`<button class="quick" onclick="quickEntry('${c}')"><span class="ico">${i}</span><span>${t(k)}</span></button>`).join('')}
+function renderQuick(){
+  const items=[['market','🛒','market'],['daily','☕','daily'],['gift','🎁','gift'],['lent','🤝','lent'],['income','💰','incomeBtn'],['other','➕','other']];
+  $('quickGrid').innerHTML=items.map(([c,i,k])=>`<button class="quick" onclick="quickEntry('${c}')"><span class="ico">${i}</span><span>${t(k)}</span></button>`).join('');
+}
 function catName(id){const all=Object.values(CATS).flat(),c=all.find(x=>x[0]===id);return c?(lang==='bn'?c[2]:c[3]):id}
 function iconFor(x){const all=Object.values(CATS).flat(),c=all.find(c=>c[0]===x.category);return c?c[1]:(x.type==='income'?'💰':'🧾')}
 
 function txHtml(x,actions=false){
-  const title=x.description||catName(x.category),isDue=(x.type==='expense' && x.payMode==='due'),isPendingLoan=(x.type==='lent' && x.status!=='returned');
-  const sign=(x.type==='income'||x.type==='repay')?'+':(isDue?'':'−'),cls=(x.type==='income'||x.type==='repay')?'positive':(isDue?'amber':'negative');
+  const title=x.description||catName(x.category);
+  const isDue=(x.type==='expense' && x.payMode==='due');
+  const isPendingLoan=(x.type==='lent' && x.status!=='returned');
+  const sign=(x.type==='income'||x.type==='repay')?'+':(isDue?'':'−');
+  const cls=(x.type==='income'||x.type==='repay')?'positive':(isDue?'amber':'negative');
   const badge=x.type==='income'?'':(isDue?`<span class="badge b-due">${lang==='bn'?'বাকি':'Due'}</span>`:(x.type==='lent'?`<span class="badge b-loan">${x.status==='returned'?(lang==='bn'?'ফেরত':'Returned'):(lang==='bn'?'ধার':'Lent')}</span>`:(x.type==='repay'?`<span class="badge b-repay">${lang==='bn'?'ফেরত':'Repaid'}</span>`:`<span class="badge b-cash">${lang==='bn'?'নগদ':'Cash'}</span>`)));
   const extraDate=x.settledDate?` · ${lang==='bn'?'পরিশোধ':'Settled'}: ${x.settledDate}`:'';
-  return `<div class="tx"><div class="txicon">${iconFor(x)}</div><div class="txmain"><b>${esc(title)}</b><small>${esc(catName(x.category))} · ${esc(x.date||'')}${x.shop?' · '+esc(x.shop):''}${x.person?' · '+esc(x.person):''}${extraDate}</small>${badge}</div><div class="txamount ${cls}">${sign}${fmt(x.amount)}${actions?`<div style="margin-top:5px;display:flex;gap:4px;justify-content:flex-end;flex-wrap:wrap">${isDue?`<button class="tag pay" onclick="openSettle('${x.id}','due')">${t('payBtn')}</button>`:''}${isPendingLoan?`<button class="tag ret" onclick="openSettle('${x.id}','loan')">${t('retBtn')}</button>`:''}<button class="tag" onclick="editEntry('${x.id}')">${t('edit')}</button><button class="tag del" onclick="deleteEntry('${x.id}')">${t('delete')}</button></div>`:''}</div></div>`;
+  return `<div class="tx">
+    <div class="txicon">${iconFor(x)}</div>
+    <div class="txmain"><b>${esc(title)}</b><small>${esc(catName(x.category))} · ${esc(x.date||'')}${x.shop?' · '+esc(x.shop):''}${x.person?' · '+esc(x.person):''}${extraDate}</small>${badge}</div>
+    <div class="txamount ${cls}">${sign}${fmt(x.amount)}
+      ${actions?`<div style="margin-top:5px;display:flex;gap:4px;justify-content:flex-end;flex-wrap:wrap">
+        ${isDue?`<button class="tag pay" onclick="openSettle('${x.id}','due')">${t('payBtn')}</button>`:''}
+        ${isPendingLoan?`<button class="tag ret" onclick="openSettle('${x.id}','loan')">${t('retBtn')}</button>`:''}
+        <button class="tag" onclick="editEntry('${x.id}')">${t('edit')}</button>
+        <button class="tag del" onclick="deleteEntry('${x.id}')">${t('delete')}</button>
+      </div>`:''}
+    </div>
+  </div>`;
 }
 
-function renderRecent(){const a=monthRecords().slice().sort((x,y)=>(y.created||0)-(x.created||0)).slice(0,5);$('recentList').innerHTML=a.length?a.map(x=>txHtml(x,false)).join(''):`<div class="empty">${t('noData')}</div>`}
-function renderOverview(){const a=monthRecords(),cats={};a.filter(x=>x.type==='expense' && x.payMode!=='due').forEach(x=>cats[x.category]=(cats[x.category]||0)+Number(x.amount||0));const sorted=Object.entries(cats).sort((a,b)=>b[1]-a[1]),total=sorted.reduce((s,x)=>s+x[1],0);$('monthOverview').innerHTML=total?sorted.slice(0,6).map(([c,v])=>`<div style="margin:9px 0"><div class="statline" style="padding:2px 0;border:0"><span>${catName(c)}</span><b>${fmt(v)}</b></div><div class="bar"><span style="width:${v/total*100}%"></span></div></div>`).join(''):`<div class="empty">${t('overviewEmpty')}</div>`}
-function renderHistory(){const q=$('searchTx').value.toLowerCase(),f=$('filterType').value;const a=monthRecords().slice().sort((x,y)=>(y.created||0)-(x.created||0)).filter(x=>{const matchType=(f==='all')||(f==='due'&&x.type==='expense'&&x.payMode==='due')||(f==='expense'&&x.type==='expense'&&x.payMode!=='due')||(x.type===f);return matchType && `${x.description||''} ${x.shop||''} ${x.person||''} ${catName(x.category)}`.toLowerCase().includes(q)});$('txCount').textContent=a.length+' '+t('count');$('historyList').innerHTML=a.length?a.map(x=>txHtml(x,true)).join(''):`<div class="empty">${t('noData')}</div>`}
+function renderRecent(){
+  const a=monthRecords().slice().sort((x,y)=>(y.created||0)-(x.created||0)).slice(0,5);
+  $('recentList').innerHTML=a.length?a.map(x=>txHtml(x,false)).join(''):`<div class="empty">${t('noData')}</div>`;
+}
+function renderOverview(){
+  const a=monthRecords(),cats={};
+  a.filter(x=>x.type==='expense' && x.payMode!=='due').forEach(x=>cats[x.category]=(cats[x.category]||0)+Number(x.amount||0));
+  const sorted=Object.entries(cats).sort((a,b)=>b[1]-a[1]);
+  const total=sorted.reduce((s,x)=>s+x[1],0);
+  $('monthOverview').innerHTML=total?sorted.slice(0,6).map(([c,v])=>`<div style="margin:9px 0"><div class="statline" style="padding:2px 0;border:0"><span>${catName(c)}</span><b>${fmt(v)}</b></div><div class="bar"><span style="width:${v/total*100}%"></span></div></div>`).join(''):`<div class="empty">${t('overviewEmpty')}</div>`;
+}
+function renderHistory(){
+  const q=$('searchTx').value.toLowerCase(),f=$('filterType').value;
+  const a=monthRecords().slice().sort((x,y)=>(y.created||0)-(x.created||0)).filter(x=>{
+    const matchType=(f==='all')||(f==='due'&&x.type==='expense'&&x.payMode==='due')||(f==='expense'&&x.type==='expense'&&x.payMode!=='due')||(x.type===f);
+    return matchType && `${x.description||''} ${x.shop||''} ${x.person||''} ${catName(x.category)}`.toLowerCase().includes(q);
+  });
+  $('txCount').textContent=a.length+' '+t('count');
+  $('historyList').innerHTML=a.length?a.map(x=>txHtml(x,true)).join(''):`<div class="empty">${t('noData')}</div>`;
+}
 
 function renderDailyChart(){
-  const canvas=$('dailyChartCanvas');if(!canvas || typeof Chart==='undefined')return;
-  const m=monthKey(),targetYm=(m==='ALL')?localDateStr().slice(0,7):m,[yr,mo]=targetYm.split('-').map(Number),daysInMonth=new Date(yr,mo,0).getDate();
+  const canvas=$('dailyChartCanvas');
+  if(!canvas || typeof Chart==='undefined')return;
+  const m=monthKey();
+  const targetYm=(m==='ALL')?localDateStr().slice(0,7):m;
+  const [yr,mo]=targetYm.split('-').map(Number);
+  const daysInMonth=new Date(yr,mo,0).getDate();
   $('chartMonthTag').textContent=targetYm;
+
   const labels=[],income=[],daily=[],gift=[],lent=[],repay=[],due=[];
-  for(let d=1;d<=daysInMonth;d++){labels.push(String(d));income.push(0);daily.push(0);gift.push(0);lent.push(0);repay.push(0);due.push(0)}
-  data.records.filter(x=>String(x.date||'').slice(0,7)===targetYm).forEach(x=>{const day=parseInt(String(x.date).slice(8,10),10);if(!(day>=1 && day<=daysInMonth))return;const i=day-1,amt=Number(x.amount||0);if(x.type==='income')income[i]+=amt;else if(x.type==='repay')repay[i]+=amt;else if(x.type==='lent')lent[i]+=amt;else if(x.type==='expense'){if(x.payMode==='due')due[i]+=amt;else if(x.category==='gift')gift[i]+=amt;else daily[i]+=amt}});
+  for(let d=1;d<=daysInMonth;d++){
+    labels.push(String(d));
+    income.push(0);daily.push(0);gift.push(0);lent.push(0);repay.push(0);due.push(0);
+  }
+  data.records.filter(x=>String(x.date||'').slice(0,7)===targetYm).forEach(x=>{
+    const day=parseInt(String(x.date).slice(8,10),10);
+    if(!(day>=1 && day<=daysInMonth))return;
+    const i=day-1,amt=Number(x.amount||0);
+    if(x.type==='income')income[i]+=amt;
+    else if(x.type==='repay')repay[i]+=amt;
+    else if(x.type==='lent')lent[i]+=amt;
+    else if(x.type==='expense'){
+      if(x.payMode==='due')due[i]+=amt;
+      else if(x.category==='gift')gift[i]+=amt;
+      else daily[i]+=amt;
+    }
+  });
+
   if(dailyChart)dailyChart.destroy();
-  dailyChart=new Chart(canvas.getContext('2d'),{type:'bar',data:{labels,datasets:[{label:lang==='bn'?'আয়':'Income',data:income,backgroundColor:'#059669'},{label:lang==='bn'?'দৈনিক খরচ':'Daily',data:daily,backgroundColor:'#e11d48'},{label:lang==='bn'?'গিফট':'Gift',data:gift,backgroundColor:'#9333ea'},{label:lang==='bn'?'ধার':'Lent',data:lent,backgroundColor:'#2563eb'},{label:lang==='bn'?'পরিশোধ/ফেরত':'Repaid',data:repay,backgroundColor:'#0284c7'},{label:lang==='bn'?'বাকি':'Due',data:due,backgroundColor:'#d97706'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{boxWidth:10,font:{size:11}}}},scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,beginAtZero:true,ticks:{font:{size:10}}}}}});
+  dailyChart=new Chart(canvas.getContext('2d'),{
+    type:'bar',
+    data:{
+      labels,
+      datasets:[
+        {label:lang==='bn'?'আয়':'Income',data:income,backgroundColor:'#059669'},
+        {label:lang==='bn'?'দৈনিক খরচ':'Daily',data:daily,backgroundColor:'#e11d48'},
+        {label:lang==='bn'?'গিফট':'Gift',data:gift,backgroundColor:'#9333ea'},
+        {label:lang==='bn'?'ধার':'Lent',data:lent,backgroundColor:'#2563eb'},
+        {label:lang==='bn'?'পরিশোধ/ফেরত':'Repaid',data:repay,backgroundColor:'#0284c7'},
+        {label:lang==='bn'?'বাকি':'Due',data:due,backgroundColor:'#d97706'}
+      ]
+    },
+    options:{
+      responsive:true,
+      maintainAspectRatio:false,
+      plugins:{legend:{position:'bottom',labels:{boxWidth:10,font:{size:11}}}},
+      scales:{
+        x:{stacked:true,grid:{display:false}},
+        y:{stacked:true,beginAtZero:true,ticks:{font:{size:10}}}
+      }
+    }
+  });
 }
 
 function renderReport(){
-  const a=monthRecords(),inc=a.filter(x=>x.type==='income').reduce((s,x)=>s+Number(x.amount||0),0),cashExp=a.filter(x=>x.type==='expense' && x.payMode!=='due').reduce((s,x)=>s+Number(x.amount||0),0),dueExp=a.filter(x=>x.type==='expense' && x.payMode==='due').reduce((s,x)=>s+Number(x.amount||0),0),lent=a.filter(x=>x.type==='lent').reduce((s,x)=>s+Number(x.amount||0),0),rep=a.filter(x=>x.type==='repay').reduce((s,x)=>s+Number(x.amount||0),0),rem=(inc+rep)-(cashExp+lent);
-  $('reportBox').innerHTML=`<div class="statline"><span>${t('earned')}</span><b class="positive">${fmt(inc)}</b></div><div class="statline"><span>${t('repaid')}</span><b class="positive">${fmt(rep)}</b></div><div class="statline"><span>${t('spent')}</span><b class="negative">${fmt(cashExp)}</b></div><div class="statline"><span>${t('lentTotal')}</span><b class="blue">${fmt(lent)}</b></div><div class="statline"><span>${t('dueExp')}</span><b class="amber">${fmt(dueExp)}</b></div><div class="statline"><b>${t('remaining')}</b><b class="${rem>=0?'positive':'negative'}">${fmt(rem)}</b></div><div class="statline"><span>${t('total')}</span><b>${a.length} ${t('count')}</b></div>`;
+  const a=monthRecords();
+  const inc=a.filter(x=>x.type==='income').reduce((s,x)=>s+Number(x.amount||0),0);
+  const cashExp=a.filter(x=>x.type==='expense' && x.payMode!=='due').reduce((s,x)=>s+Number(x.amount||0),0);
+  const dueExp=a.filter(x=>x.type==='expense' && x.payMode==='due').reduce((s,x)=>s+Number(x.amount||0),0);
+  const lent=a.filter(x=>x.type==='lent').reduce((s,x)=>s+Number(x.amount||0),0);
+  const rep=a.filter(x=>x.type==='repay').reduce((s,x)=>s+Number(x.amount||0),0);
+  const rem=(inc+rep)-(cashExp+lent);
+  $('reportBox').innerHTML=`
+    <div class="statline"><span>${t('earned')}</span><b class="positive">${fmt(inc)}</b></div>
+    <div class="statline"><span>${t('repaid')}</span><b class="positive">${fmt(rep)}</b></div>
+    <div class="statline"><span>${t('spent')}</span><b class="negative">${fmt(cashExp)}</b></div>
+    <div class="statline"><span>${t('lentTotal')}</span><b class="blue">${fmt(lent)}</b></div>
+    <div class="statline"><span>${t('dueExp')}</span><b class="amber">${fmt(dueExp)}</b></div>
+    <div class="statline"><b>${t('remaining')}</b><b class="${rem>=0?'positive':'negative'}">${fmt(rem)}</b></div>
+    <div class="statline"><span>${t('total')}</span><b>${a.length} ${t('count')}</b></div>`;
+
   renderDailyChart();
-  const groups={};a.filter(x=>x.type==='expense').forEach(x=>{const key=x.shop||t('generalShop');if(!groups[key])groups[key]={cash:0,due:0,items:[]};if(x.payMode==='due')groups[key].due+=Number(x.amount||0);else groups[key].cash+=Number(x.amount||0);groups[key].items.push(x)});
+
+  const groups={};
+  a.filter(x=>x.type==='expense').forEach(x=>{
+    const key=x.shop||t('generalShop');
+    if(!groups[key])groups[key]={cash:0,due:0,items:[]};
+    if(x.payMode==='due')groups[key].due+=Number(x.amount||0);
+    else groups[key].cash+=Number(x.amount||0);
+    groups[key].items.push(x);
+  });
   const keys=Object.keys(groups).sort((a,b)=>a.localeCompare(b,lang==='bn'?'bn':'en'));
-  $('shopReportBox').innerHTML=keys.length?keys.map(k=>{const g=groups[k];return `<div class="panel" style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b>🏪 ${esc(k)}</b><span class="muted">${lang==='bn'?'নগদ':'Cash'}: <b class="negative">${fmt(g.cash)}</b> · ${lang==='bn'?'বাকি':'Due'}: <b class="amber">${fmt(g.due)}</b></span></div>${g.items.map(it=>`<div class="statline"><span>${esc(it.description||catName(it.category))} (${esc(it.date||'')})</span><b>${fmt(it.amount)} <span class="badge ${it.payMode==='due'?'b-due':'b-cash'}">${it.payMode==='due'?(lang==='bn'?'বাকি':'Due'):(lang==='bn'?'নগদ':'Cash')}</span></b></div>`).join('')}</div>`}).join(''):`<div class="panel empty">${t('noData')}</div>`;
+  $('shopReportBox').innerHTML=keys.length?keys.map(k=>{
+    const g=groups[k];
+    return `<div class="panel" style="margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <b>🏪 ${esc(k)}</b>
+        <span class="muted">${lang==='bn'?'নগদ':'Cash'}: <b class="negative">${fmt(g.cash)}</b> · ${lang==='bn'?'বাকি':'Due'}: <b class="amber">${fmt(g.due)}</b></span>
+      </div>
+      ${g.items.map(it=>`<div class="statline"><span>${esc(it.description||catName(it.category))} (${esc(it.date||'')})</span><b>${fmt(it.amount)} <span class="badge ${it.payMode==='due'?'b-due':'b-cash'}">${it.payMode==='due'?(lang==='bn'?'বাকি':'Due'):(lang==='bn'?'নগদ':'Cash')}</span></b></div>`).join('')}
+    </div>`;
+  }).join(''):`<div class="panel empty">${t('noData')}</div>`;
 }
 
-function togglePayMode(){const type=$('entryType').value;$('payModeWrap').style.display=type==='expense'?'block':'none';$('shopWrap').style.display=(type==='expense'||type==='income')?'block':'none';$('personWrap').style.display=type==='lent'?'block':'none'}
-function quickEntry(c){openEntry();if(c==='income'){$('entryType').value='income';updateCategories()}else if(c==='lent'){$('entryType').value='lent';updateCategories()}else{$('entryType').value='expense';updateCategories(c)}togglePayMode()}
-function openEntry(){$('entryId').value='';$('entryTitle').textContent=t('entry');$('entryType').value='expense';$('pmCash').checked=true;$('entryAmount').value='';$('entryDesc').value='';$('entryShop').value='';$('entryPerson').value='';$('entryNote').value='';$('entryDate').value=localDateStr();updateCategories();togglePayMode();$('entryModal').classList.add('show')}
+function togglePayMode(){
+  const type=$('entryType').value;
+  $('payModeWrap').style.display=type==='expense'?'block':'none';
+  $('shopWrap').style.display=(type==='expense'||type==='income')?'block':'none';
+  $('personWrap').style.display=type==='lent'?'block':'none';
+}
+function quickEntry(c){
+  openEntry();
+  if(c==='income'){$('entryType').value='income';updateCategories()}
+  else if(c==='lent'){$('entryType').value='lent';updateCategories()}
+  else{$('entryType').value='expense';updateCategories(c)}
+  togglePayMode();
+}
+function openEntry(){
+  $('entryId').value='';$('entryTitle').textContent=t('entry');
+  $('entryType').value='expense';$('pmCash').checked=true;
+  $('entryAmount').value='';$('entryDesc').value='';$('entryShop').value='';$('entryPerson').value='';$('entryNote').value='';
+  $('entryDate').value=localDateStr();
+  updateCategories();togglePayMode();$('entryModal').classList.add('show');
+}
 function closeEntry(){$('shopDD').classList.remove('show');$('entryModal').classList.remove('show')}
-function updateCategories(keep){const type=$('entryType').value,arr=CATS[type]||CATS.expense;$('entryCategory').innerHTML=arr.map(c=>`<option value="${c[0]}">${lang==='bn'?c[2]:c[3]}</option>`).join('');if(keep&&arr.some(c=>c[0]===keep))$('entryCategory').value=keep}
+function updateCategories(keep){
+  const type=$('entryType').value,arr=CATS[type]||CATS.expense;
+  $('entryCategory').innerHTML=arr.map(c=>`<option value="${c[0]}">${lang==='bn'?c[2]:c[3]}</option>`).join('');
+  if(keep&&arr.some(c=>c[0]===keep))$('entryCategory').value=keep;
+}
 function saveEntry(){
-  const amount=parseFloat($('entryAmount').value);if(!(amount>0)){alert(t('needAmount'));return}
-  const id=$('entryId').value,type=$('entryType').value,payMode=type==='expense'?document.querySelector('input[name="payMode"]:checked').value:'cash',shop=$('entryShop').value.trim();
+  const amount=parseFloat($('entryAmount').value);
+  if(!(amount>0)){alert(t('needAmount'));return}
+  const id=$('entryId').value,type=$('entryType').value;
+  const payMode=type==='expense'?document.querySelector('input[name="payMode"]:checked').value:'cash';
+  const shop=$('entryShop').value.trim();
   if(shop && !data.shops.includes(shop))data.shops.push(shop);
-  const dateVal=$('entryDate').value||localDateStr(),oldIdx=data.records.findIndex(x=>x.id===id);
-  const rec={id:id||('r'+Date.now()+Math.random().toString(16).slice(2,6)),type,payMode,status:oldIdx>=0?data.records[oldIdx].status:'active',settledDate:oldIdx>=0?data.records[oldIdx].settledDate:'',category:$('entryCategory').value,amount,description:$('entryDesc').value.trim(),shop,person:$('entryPerson').value.trim(),date:dateVal,note:$('entryNote').value.trim(),created:oldIdx>=0?data.records[oldIdx].created:Date.now()};
+  const dateVal=$('entryDate').value||localDateStr();
+  const oldIdx=data.records.findIndex(x=>x.id===id);
+  const rec={
+    id:id||('r'+Date.now()+Math.random().toString(16).slice(2,6)),
+    type,payMode,
+    status:oldIdx>=0?data.records[oldIdx].status:'active',
+    settledDate:oldIdx>=0?data.records[oldIdx].settledDate:'',
+    category:$('entryCategory').value,
+    amount,description:$('entryDesc').value.trim(),
+    shop,person:$('entryPerson').value.trim(),
+    date:dateVal,note:$('entryNote').value.trim(),
+    created:oldIdx>=0?data.records[oldIdx].created:Date.now()
+  };
   if(oldIdx>=0)data.records[oldIdx]=rec;else data.records.push(rec);
   persist();closeEntry();renderAll();toast(t('saved'));
 }
 function openSettle(id,mode){$('settleId').value=id;$('settleMode').value=mode;$('settleDate').value=localDateStr();$('settleModal').classList.add('show')}
 function closeSettle(){$('settleModal').classList.remove('show')}
-function confirmSettle(){const id=$('settleId').value,mode=$('settleMode').value,dt=$('settleDate').value||localDateStr(),x=data.records.find(r=>r.id===id);if(!x)return;if(mode==='due'){x.payMode='cash';x.settledDate=dt}else if(mode==='loan'){x.status='returned';x.settledDate=dt;data.records.push({id:'r'+Date.now()+Math.random().toString(16).slice(2,6),type:'repay',payMode:'cash',category:'repay',amount:x.amount,description:(x.description||(lang==='bn'?'ধার ফেরত':'Loan Repaid')),person:x.person||'',shop:'',date:dt,note:'',created:Date.now()})}persist();closeSettle();renderAll();toast(t('saved'))}
-function editEntry(id){const x=data.records.find(r=>r.id===id);if(!x)return;openEntry();$('entryId').value=id;$('entryTitle').textContent=t('edit');$('entryType').value=x.type;if(x.payMode==='due')$('pmDue').checked=true;else $('pmCash').checked=true;togglePayMode();updateCategories(x.category);$('entryAmount').value=x.amount;$('entryDesc').value=x.description||'';$('entryShop').value=x.shop||'';$('entryPerson').value=x.person||'';$('entryDate').value=x.date||localDateStr();$('entryNote').value=x.note||''}
+function confirmSettle(){
+  const id=$('settleId').value,mode=$('settleMode').value,dt=$('settleDate').value||localDateStr();
+  const x=data.records.find(r=>r.id===id);if(!x)return;
+  if(mode==='due'){x.payMode='cash';x.settledDate=dt}
+  else if(mode==='loan'){
+    x.status='returned';x.settledDate=dt;
+    data.records.push({id:'r'+Date.now()+Math.random().toString(16).slice(2,6),type:'repay',payMode:'cash',category:'repay',amount:x.amount,description:(x.description||(lang==='bn'?'ধার ফেরত':'Loan Repaid')),person:x.person||'',shop:'',date:dt,note:'',created:Date.now()});
+  }
+  persist();closeSettle();renderAll();toast(t('saved'));
+}
+function editEntry(id){
+  const x=data.records.find(r=>r.id===id);if(!x)return;
+  openEntry();$('entryId').value=id;$('entryTitle').textContent=t('edit');$('entryType').value=x.type;
+  if(x.payMode==='due')$('pmDue').checked=true;else $('pmCash').checked=true;
+  togglePayMode();updateCategories(x.category);
+  $('entryAmount').value=x.amount;$('entryDesc').value=x.description||'';$('entryShop').value=x.shop||'';$('entryPerson').value=x.person||'';$('entryDate').value=x.date||localDateStr();$('entryNote').value=x.note||'';
+}
 function deleteEntry(id){if(!confirm(t('confirmDelete')))return;data.records=data.records.filter(x=>x.id!==id);persist();renderAll()}
 
+/* Safe Calculator */
 function calcInput(v){if(calcExpr==='0'&&v!=='.')calcExpr='';calcExpr+=v;$('calcDisplay').textContent=calcExpr||'0'}
 function calcClear(){calcExpr='';$('calcDisplay').textContent='0'}
 function calcBack(){calcExpr=calcExpr.slice(0,-1);$('calcDisplay').textContent=calcExpr||'0'}
-function safeCalc(expr){const tokens=expr.replace(/\s+/g,'').match(/(\d+(?:\.\d+)?|[+\-*/%])/g);if(!tokens)return NaN;const nums=[parseFloat(tokens[0])],ops=[];for(let i=1;i<tokens.length;i+=2){const op=tokens[i],val=parseFloat(tokens[i+1]);if(Number.isNaN(val))return NaN;if(op==='*'||op==='/'||op==='%'){const prev=nums.pop();nums.push(op==='*'?prev*val:op==='/'?prev/val:prev%val)}else{ops.push(op);nums.push(val)}}let res=nums[0];for(let i=0;i<ops.length;i++)res=ops[i]==='+'?res+nums[i+1]:res-nums[i+1];return res}
+function safeCalc(expr){
+  const tokens=expr.replace(/\s+/g,'').match(/(\d+(?:\.\d+)?|[+\-*/%])/g);
+  if(!tokens)return NaN;
+  const nums=[parseFloat(tokens[0])],ops=[];
+  for(let i=1;i<tokens.length;i+=2){
+    const op=tokens[i],val=parseFloat(tokens[i+1]);
+    if(Number.isNaN(val))return NaN;
+    if(op==='*'||op==='/'||op==='%'){const prev=nums.pop();nums.push(op==='*'?prev*val:op==='/'?prev/val:prev%val)}
+    else{ops.push(op);nums.push(val)}
+  }
+  let res=nums[0];
+  for(let i=0;i<ops.length;i++)res=ops[i]==='+'?res+nums[i+1]:res-nums[i+1];
+  return res;
+}
 function calcEval(){const res=safeCalc(calcExpr);if(Number.isFinite(res)){calcExpr=String(Math.round(res*100)/100);$('calcDisplay').textContent=calcExpr}else{$('calcDisplay').textContent='Error';calcExpr=''}}
 function useCalcResult(){const val=parseFloat($('calcDisplay').textContent);if(Number.isNaN(val)||val<=0)return;openEntry();$('entryAmount').value=val}
 
-function populateDivisions(selectedDiv){const s=$('profileDivision'),divs=Object.keys(BD_GEO_EN);s.innerHTML=`<option value="">${t('selectDiv')}</option>`+divs.map(d=>`<option value="${esc(d)}">${esc(geoLabel(d))}</option>`).join('');s.value=(selectedDiv&&divs.includes(selectedDiv))?selectedDiv:''}
-function onDivisionChange(selectedDist,selectedUpz){const div=$('profileDivision').value,ds=$('profileDistrict'),dists=div&&BD_GEO_EN[div]?Object.keys(BD_GEO_EN[div]):[];ds.innerHTML=`<option value="">${t('selectDist')}</option>`+dists.map(d=>`<option value="${esc(d)}">${esc(geoLabel(d))}</option>`).join('');ds.value=(selectedDist&&dists.includes(selectedDist))?selectedDist:'';onDistrictChange(selectedUpz)}
-function onDistrictChange(selectedUpz){const div=$('profileDivision').value,dist=$('profileDistrict').value,us=$('profileUpazila'),upzs=(div&&dist&&BD_GEO_EN[div]&&BD_GEO_EN[div][dist])?BD_GEO_EN[div][dist]:[];us.innerHTML=`<option value="">${t('selectUpz')}</option>`+upzs.map(u=>`<option value="${esc(u)}">${esc(geoLabel(u))}</option>`).join('');us.value=(selectedUpz&&upzs.includes(selectedUpz))?selectedUpz:''}
+/* Geo Dropdowns (Bilingual) */
+function populateDivisions(selectedDiv){
+  const s=$('profileDivision');
+  const divs=Object.keys(BD_GEO_EN);
+  s.innerHTML=`<option value="">${t('selectDiv')}</option>`+divs.map(d=>`<option value="${esc(d)}">${esc(geoLabel(d))}</option>`).join('');
+  s.value=(selectedDiv&&divs.includes(selectedDiv))?selectedDiv:'';
+}
+function onDivisionChange(selectedDist,selectedUpz){
+  const div=$('profileDivision').value,ds=$('profileDistrict');
+  const dists=div&&BD_GEO_EN[div]?Object.keys(BD_GEO_EN[div]):[];
+  ds.innerHTML=`<option value="">${t('selectDist')}</option>`+dists.map(d=>`<option value="${esc(d)}">${esc(geoLabel(d))}</option>`).join('');
+  ds.value=(selectedDist&&dists.includes(selectedDist))?selectedDist:'';
+  onDistrictChange(selectedUpz);
+}
+function onDistrictChange(selectedUpz){
+  const div=$('profileDivision').value,dist=$('profileDistrict').value,us=$('profileUpazila');
+  const upzs=(div&&dist&&BD_GEO_EN[div]&&BD_GEO_EN[div][dist])?BD_GEO_EN[div][dist]:[];
+  us.innerHTML=`<option value="">${t('selectUpz')}</option>`+upzs.map(u=>`<option value="${esc(u)}">${esc(geoLabel(u))}</option>`).join('');
+  us.value=(selectedUpz&&upzs.includes(selectedUpz))?selectedUpz:'';
+}
 
-function loadProfile(){const p=data.profile;$('profileName').value=p.name||'';populateDivisions(p.division||'');onDivisionChange(p.district||'',p.upazila||'');$('profileAddress').value=p.address||'';$('currency').value=p.currency||'৳';$('language').value=lang;$('profilePreview').src=p.photo||avatarSvg();$('topAvatar').innerHTML=p.photo?`<img src="${p.photo}">`:'👤'}
+function loadProfile(){
+  const p=data.profile;
+  $('profileName').value=p.name||'';
+  populateDivisions(p.division||'');
+  onDivisionChange(p.district||'',p.upazila||'');
+  $('profileAddress').value=p.address||'';
+  $('currency').value=p.currency||'৳';
+  $('language').value=lang;
+  $('profilePreview').src=p.photo||avatarSvg();
+  $('topAvatar').innerHTML=p.photo?`<img src="${p.photo}">`:'👤';
+}
 function avatarSvg(){return 'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect width="100" height="100" rx="50" fill="#e6f5f1"/><text x="50" y="63" font-size="48" text-anchor="middle" fill="#0d5c4d">👤</text></svg>')}
-function saveProfile(){data.profile.name=$('profileName').value.trim();data.profile.division=$('profileDivision').value;data.profile.district=$('profileDistrict').value;data.profile.upazila=$('profileUpazila').value;data.profile.address=$('profileAddress').value.trim();data.profile.currency=$('currency').value;persist();renderAll();loadProfile();toast(t('save'))}
+function saveProfile(){
+  data.profile.name=$('profileName').value.trim();
+  data.profile.division=$('profileDivision').value;
+  data.profile.district=$('profileDistrict').value;
+  data.profile.upazila=$('profileUpazila').value;
+  data.profile.address=$('profileAddress').value.trim();
+  data.profile.currency=$('currency').value;
+  persist();renderAll();loadProfile();toast(t('save'));
+}
 function uploadPhoto(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),s=Math.min(1,400/Math.max(im.width,im.height));c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);data.profile.photo=c.toDataURL('image/jpeg',.8);persist();loadProfile()};im.src=r.result};r.readAsDataURL(f)}
 function exportData(){const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='daily-hisab-backup-'+localDateStr()+'.json';a.click()}
 function importData(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.records))throw Error();data={lang:d.lang||'bn',profile:Object.assign({name:'',division:'',district:'',upazila:'',address:'',photo:'',currency:'৳'},d.profile||{}),shops:Array.isArray(d.shops)?d.shops:[],records:d.records};lang=data.lang;persist();applyLanguage();populateMonths();loadProfile();renderAll();toast('Restore সম্পন্ন হয়েছে।')}catch(err){alert('Backup ফাইলটি সঠিক নয়।')}};r.readAsText(f);e.target.value=''}
@@ -758,38 +1178,43 @@ function downloadMonthlyPDF(){
     const g=groups[k];
     return `<div class="pdf-shop-block">
       <div class="pdf-shop-head">
-        <span>🏪 ${esc(k)}</span>
+        <span class="pdf-shop-name">🏪 ${esc(k)}</span>
         <span class="pdf-shop-totals">${lang==='bn'?'নগদ':'Cash'}: ${fmt(g.cash)} · ${lang==='bn'?'বাকি':'Due'}: ${fmt(g.due)}</span>
       </div>
       <table class="pdf-table">
         <thead><tr>
-          <th style="width:18%">${t('date')}</th>
+          <th style="width:16%">${t('date')}</th>
           <th style="width:42%">${t('description')}</th>
           <th style="width:16%">${t('payMode')}</th>
-          <th style="width:24%;text-align:right">${t('amount')}</th>
+          <th style="width:26%;text-align:right">${t('amount')}</th>
         </tr></thead>
         <tbody>${g.items.map(it=>`<tr>
           <td>${esc(it.date||'')}</td>
           <td>${esc(it.description||catName(it.category))}</td>
           <td><span class="pdf-pill ${it.payMode==='due'?'due':'cash'}">${it.payMode==='due'?(lang==='bn'?'বাকি':'Due'):(lang==='bn'?'নগদ':'Cash')}</span></td>
-          <td style="text-align:right;font-weight:700">${fmt(it.amount)}</td>
+          <td style="text-align:right;font-weight:700;white-space:nowrap">${fmt(it.amount)}</td>
         </tr>`).join('')}</tbody>
       </table>
     </div>`;
   }).join(''):`<p style="text-align:center;color:#64748b;padding:18px;border:1px dashed #cbd5e1;border-radius:12px">${t('noData')}</p>`;
 
   const wrap=$('pdfReportWrap');
+  wrap.style.display='block';
   html2pdf().set({
-    margin:[6,6,6,6],
+    margin:[8,8,8,8],
     filename:`Daily-Hisab-${monthKey()||'report'}.pdf`,
-    image:{type:'jpeg',quality:0.98},
-    html2canvas:{scale:2.5,useCORS:true,backgroundColor:'#ffffff',windowWidth:760,scrollX:0,scrollY:0},
+    image:{type:'png',quality:1},
+    html2canvas:{scale:2.5,useCORS:true,backgroundColor:'#ffffff',windowWidth:720,scrollX:0,scrollY:0},
     jsPDF:{unit:'mm',format:'a4',orientation:'portrait',compress:true}
-  }).from(wrap).save();
+  }).from(wrap).save().then(()=>{wrap.style.display='none'});
 }
 
 function toggleLanguage(){setLanguage(lang==='bn'?'en':'bn')}
-function setLanguage(v){lang=v;data.lang=v;persist();$('language').value=v;$('topLangBtn').textContent=v==='bn'?'EN':'বাংলা';populateMonths();applyLanguage();loadProfile();renderAll()}
+function setLanguage(v){
+  lang=v;data.lang=v;persist();
+  $('language').value=v;$('topLangBtn').textContent=v==='bn'?'EN':'বাংলা';
+  populateMonths();applyLanguage();loadProfile();renderAll();
+}
 function applyLanguage(){
   const map={monthLabel:'month',totalExpenseLabel:'expense',incomeLabel:'income',dueLabel:'due',remainingLabel:'remaining',quickTitle:'quick',quickSub:'quickSub',todayTitle:'todayTitle',chartTitle:'chartTitle',recentTitle:'recent',seeAll:'see',monthOverviewTitle:'overview',historyTitle:'history',reportTitle:'report',shopReportTitle:'shopReport',pdfBtn:'pdfBtn',profileTitle:'profile',navHome:'home',navHistory:'records',navCalc:'calc',navReport:'reports',navProfile:'profileNav',uploadPhoto:'upload',nameLabel:'name',divLabel:'div',distLabel:'dist',upzLabel:'upz',addrLabel:'addr',currencyLabel:'currency',saveProfileBtn:'save',settingsTitle:'settings',languageLabel:'language',exportBtn:'export',importBtn:'import',entryTitle:'entry',typeLabel:'type',payModeLabel:'payMode',lblCash:'cashLbl',lblDue:'dueLbl',categoryLabel:'category',amountLabel:'amount',descriptionLabel:'description',shopLabel:'shop',personLabel:'person',dateLabel:'date',noteLabel:'note',cancelBtn:'cancel',saveEntryBtn:'saveEntry',backupNote:'backupNote',calcTitle:'calcTitle',useCalcBtn:'useCalc',settleTitle:'settleTitle',settleDateLabel:'settleDateLabel',settleConfirm:'settleConfirm'};
   Object.entries(map).forEach(([id,k])=>{if($(id))$(id).textContent=t(k)});
