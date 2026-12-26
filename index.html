@@ -108,22 +108,19 @@ textarea.field{min-height:64px;resize:vertical}
 .toast{position:fixed;top:16px;left:50%;transform:translateX(-50%) translateY(-80px);background:#0f1f1c;color:#fff;padding:10px 18px;border-radius:999px;font-size:13px;font-weight:700;z-index:50;transition:.25s;box-shadow:0 8px 20px rgba(0,0,0,.2)}
 .toast.show{transform:translateX(-50%) translateY(0)}
 
-/* M2Vai Footer Badge */
-.m2vai-footer{
-  margin-top:18px;padding:14px;background:#fff;border:1px solid var(--line);border-radius:18px;
-  display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:var(--shadow-sm);
-}
-.m2vai-link{
-  display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);font-weight:800;font-size:14px;
-}
-.yt-logo{
-  width:34px;height:24px;border-radius:7px;background:#ff0000;display:grid;place-items:center;flex:none;
-}
-.yt-logo::before{
-  content:'';width:0;height:0;border-style:solid;border-width:5px 0 5px 10px;border-color:transparent transparent transparent #fff;margin-left:2px;
-}
+/* Shop Dropdown */
+.shop-combo{position:relative}
+.shop-dd{position:absolute;top:100%;left:0;right:0;background:#fff;border:1.5px solid var(--primary);border-radius:12px;margin-top:4px;max-height:170px;overflow:auto;z-index:25;box-shadow:0 10px 24px rgba(0,0,0,.12);display:none}
+.shop-dd.show{display:block}
+.shop-opt{padding:10px 13px;font-size:13.5px;border-bottom:1px solid var(--line);cursor:pointer}
+.shop-opt:last-child{border:0}
+.shop-opt:hover{background:#eef6f4}
 
-/* PDF Report Container */
+.m2vai-footer{margin-top:18px;padding:14px;background:#fff;border:1px solid var(--line);border-radius:18px;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:var(--shadow-sm)}
+.m2vai-link{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);font-weight:800;font-size:14px}
+.yt-logo{width:34px;height:24px;border-radius:7px;background:#ff0000;display:grid;place-items:center;flex:none}
+.yt-logo::before{content:'';width:0;height:0;border-style:solid;border-width:5px 0 5px 10px;border-color:transparent transparent transparent #fff;margin-left:2px}
+
 #pdfReportWrap{display:none;background:#fff;color:#0f1f1c;padding:22px;font-family:'Hind Siliguri',sans-serif}
 .pdf-top{display:flex;align-items:center;gap:14px;border-bottom:2px solid #0d5c4d;padding-bottom:12px;margin-bottom:14px}
 .pdf-top img{width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid #0d5c4d}
@@ -332,9 +329,11 @@ textarea.field{min-height:64px;resize:vertical}
       <div class="formrow"><label id="amountLabel">টাকার পরিমাণ</label><input id="entryAmount" class="field" type="number" min="0.01" step="any" placeholder="0.00" required></div>
       <div class="formrow"><label id="descriptionLabel">বিবরণ</label><input id="entryDesc" class="field" placeholder="যেমন: বেতন / চাল, ডাল, মাছ"></div>
       <div class="formrow" id="shopWrap">
-        <label id="shopLabel">দোকানের নাম (খুঁজে সিলেক্ট করুন বা নতুন লিখুন)</label>
-        <input id="entryShop" class="field" list="shopSuggestions" placeholder="দোকানের নাম">
-        <datalist id="shopSuggestions"></datalist>
+        <label id="shopLabel">দোকানের নাম (সিলেক্ট করুন বা নতুন লিখুন)</label>
+        <div class="shop-combo">
+          <input id="entryShop" class="field" autocomplete="off" placeholder="দোকানের নাম" onfocus="openShopDD()" oninput="renderShopDD()">
+          <div id="shopDD" class="shop-dd"></div>
+        </div>
       </div>
       <div class="formrow" id="personWrap">
         <label id="personLabel">ব্যক্তির নাম (ধার হলে)</label>
@@ -350,12 +349,11 @@ textarea.field{min-height:64px;resize:vertical}
   </div>
 </div>
 
-<!-- Settle Date Modal (Due Pay / Loan Return) -->
+<!-- Settle Date Modal -->
 <div class="modalback" id="settleModal" onclick="if(event.target===this)closeSettle()">
   <div class="modal">
     <div class="modalhead"><h3 id="settleTitle">তারিখ নির্বাচন করুন</h3><button class="close" onclick="closeSettle()">×</button></div>
-    <input id="settleId" type="hidden">
-    <input id="settleMode" type="hidden">
+    <input id="settleId" type="hidden"><input id="settleMode" type="hidden">
     <div class="formrow"><label id="settleDateLabel">পরিশোধ / ফেরতের তারিখ</label><input id="settleDate" class="field" type="date" required></div>
     <div class="btnrow">
       <button type="button" class="btn secondary" onclick="closeSettle()" id="settleCancel">বাতিল</button>
@@ -385,9 +383,9 @@ textarea.field{min-height:64px;resize:vertical}
 
 <script>
 const $=id=>document.getElementById(id);
-const KEY='dailyhisab_pro_v4';
+const KEY='dailyhisab_pro_v5';
 
-const BD_GEO = {
+const BD_GEO_EN = {
   "Dhaka": {
     "Dhaka": ["Dhamrai", "Dohar", "Keraniganj", "Nawabganj", "Savar"],
     "Gazipur": ["Gazipur Sadar", "Kaliakair", "Kaliganj", "Kapasia", "Sreepur"],
@@ -470,6 +468,83 @@ const BD_GEO = {
   }
 };
 
+const GEO_BN = {
+  "Dhaka":"ঢাকা","Chattogram":"চট্টগ্রাম","Rajshahi":"রাজশাহী","Khulna":"খুলনা","Barishal":"বরিশাল","Sylhet":"সিলেট","Rangpur":"রংপুর","Mymensingh":"ময়মনসিংহ",
+  "Gazipur":"গাজীপুর","Narayanganj":"নারায়ণগঞ্জ","Narsingdi":"নরসিংদী","Munshiganj":"মুন্সিগঞ্জ","Manikganj":"মানিকগঞ্জ","Tangail":"টাঙ্গাইল","Kishoreganj":"কিশোরগঞ্জ","Faridpur":"ফরিদপুর","Gopalganj":"গোপালগঞ্জ","Madaripur":"মাদারীপুর","Rajbari":"রাজবাড়ী","Shariatpur":"শরীয়তপুর",
+  "Cox's Bazar":"কক্সবাজার","Cumilla":"কুমিল্লা","Brahmanbaria":"ব্রাহ্মণবাড়িয়া","Chandpur":"চাঁদপুর","Noakhali":"নোয়াখালী","Feni":"ফেনী","Lakshmipur":"লক্ষ্মীপুর","Rangamati":"রাঙ্গামাটি","Khagrachhari":"খাগড়াছড়ি","Bandarban":"বান্দরবান",
+  "Bogura":"বগুড়া","Pabna":"পাবনা","Sirajganj":"সিরাজগঞ্জ","Naogaon":"নওগাঁ","Natore":"নাটোর","Chapainawabganj":"চাঁপাইনবাবগঞ্জ","Joypurhat":"জয়পুরহাট",
+  "Jashore":"যশোর","Satkhira":"সাতক্ষীরা","Bagerhat":"বাগেরহাট","Kushtia":"কুষ্টিয়া","Jhenaidah":"ঝিনাইদহ","Chuadanga":"চুয়াডাঙ্গা","Meherpur":"মেহেরপুর","Magura":"মাগুরা","Narail":"নড়াইল",
+  "Patuakhali":"পটুয়াখালী","Bhola":"ভোলা","Pirojpur":"পিরোজপুর","Barguna":"বরগুনা","Jhalokati":"ঝালকাঠি",
+  "Sunamganj":"সুনামগঞ্জ","Habiganj":"হবিগঞ্জ","Moulvibazar":"মৌলভীবাজার",
+  "Dinajpur":"দিনাজপুর","Gaibandha":"গাইবান্ধা","Kurigram":"কুড়িগ্রাম","Nilphamari":"নীলফামারী","Lalmonirhat":"লালমনিরহাট","Thakurgaon":"ঠাকুরগাঁও","Panchagarh":"পঞ্চগড়",
+  "Jamalpur":"জামালপুর","Netrokona":"নেত্রকোণা","Sherpur":"শেরপুর",
+  "Dhamrai":"ধামরাই","Dohar":"দোহার","Keraniganj":"কেরানীগঞ্জ","Nawabganj":"নবাবগঞ্জ","Savar":"সাভার",
+  "Gazipur Sadar":"গাজীপুর সদর","Kaliakair":"কালিয়াকৈর","Kaliganj":"কালীগঞ্জ","Kapasia":"কাপাসিয়া","Sreepur":"শ্রীপুর",
+  "Araihazar":"আড়াইহাজার","Bandar":"বন্দর","Narayanganj Sadar":"নারায়ণগঞ্জ সদর","Rupganj":"রূপগঞ্জ","Sonargaon":"সোনারগাঁও",
+  "Belabo":"বেলাবো","Monohardi":"মনোহরদী","Narsingdi Sadar":"নরসিংদী সদর","Palash":"পলাশ","Raipura":"রায়পুরা","Shibpur":"শিবপুর",
+  "Gazaria":"গজারিয়া","Lohajang":"লৌহজং","Munshiganj Sadar":"মুন্সিগঞ্জ সদর","Sirajdikhan":"সিরাজদিখান","Sreenagar":"শ্রীনগর","Tongibari":"টঙ্গীবাড়ি",
+  "Daulatpur":"দৌলতপুর","Ghior":"ঘিওর","Harirampur":"হরিরামপুর","Manikganj Sadar":"মানিকগঞ্জ সদর","Saturia":"সাটুরিয়া","Shivalaya":"শিবালয়","Singair":"সিংগাইর",
+  "Basail":"বাসাইল","Bhuapur":"ভূঞাপুর","Delduar":"দেলদুয়ার","Dhanbari":"ধনবাড়ী","Ghatail":"ঘাটাইল","Gopalpur":"গোপালপুর","Kalihati":"কালিহাতী","Madhupur":"মধুপুর","Mirzapur":"মির্জাপুর","Nagarpur":"নাগরপুর","Sakhipur":"সখীপুর","Tangail Sadar":"টাঙ্গাইল সদর",
+  "Austagram":"অষ্টগ্রাম","Bajitpur":"বাজিতপুর","Bhairab":"ভৈরব","Hossainpur":"হোসেনপুর","Itna":"ইটনা","Karimganj":"করিমগঞ্জ","Katiadi":"কটিয়াদী","Kishoreganj Sadar":"কিশোরগঞ্জ সদর","Kuliarchar":"কুলিয়ারচর","Mithamain":"মিঠামইন","Nikli":"নিকলী","Pakundia":"পাকুন্দিয়া","Tarail":"তাড়াইল",
+  "Alfadanga":"আলফাডাঙ্গা","Bhanga":"ভাঙ্গা","Boalmari":"বোয়ালমারী","Charbhadrasan":"চরভদ্রাসন","Faridpur Sadar":"ফরিদপুর সদর","Madhukhali":"মধুখালী","Nagarkanda":"নগরকান্দা","Sadarpur":"সদরপুর","Saltha":"সালথা",
+  "Gopalganj Sadar":"গোপালগঞ্জ সদর","Kashiani":"কাশিয়ানী","Kotalipara":"কোটালীপাড়া","Muksudpur":"মুকসুদপুর","Tungipara":"টুঙ্গিপাড়া",
+  "Dasar":"ডাসার","Kalkini":"কালকিনি","Madaripur Sadar":"মাদারীপুর সদর","Rajoir":"রাজৈর","Shibchar":"শিবচর",
+  "Baliakandi":"বালিয়াকান্দি","Goalandaghat":"গোয়ালন্দঘাট","Kalukhali":"কালুখালী","Pangsha":"পাংশা","Rajbari Sadar":"রাজবাড়ী সদর",
+  "Bhedarganj":"ভেদরগঞ্জ","Damudya":"ডামুড্যা","Gosairhat":"গোসাইরহাট","Naria":"নড়িয়া","Shariatpur Sadar":"শরীয়তপুর সদর","Zajira":"জাজিরা",
+  "Anwara":"আনোয়ারা","Banshkhali":"বাঁশখালী","Boalkhali":"বোয়ালখালী","Chandanaish":"চন্দনাইশ","Fatikchhari":"ফটিকছড়ি","Hathazari":"হাটহাজারী","Karnaphuli":"কর্ণফুলী","Lohagara":"লোহাগাড়া","Mirsharai":"মীরসরাই","Patiya":"পটিয়া","Rangunia":"রাঙ্গুনিয়া","Raozan":"রাউজান","Sandwip":"সন্দ্বীপ","Satkania":"সাতকানিয়া","Sitakunda":"সীতাকুণ্ড",
+  "Chakaria":"চকরিয়া","Cox's Bazar Sadar":"কক্সবাজার সদর","Eidgaon":"ঈদগাঁও","Kutubdia":"কুতুবদিয়া","Maheshkhali":"মহেশখালী","Pekua":"পেকুয়া","Ramu":"রামু","Teknaf":"টেকনাফ","Ukhiya":"উখিয়া",
+  "Barura":"বরুড়া","Brahmanpara":"ব্রাহ্মণপাড়া","Burichang":"বুড়িচং","Chandina":"চান্দিনা","Chauddagram":"চৌদ্দগ্রাম","Cumilla Adarsha Sadar":"কুমিল্লা আদর্শ সদর","Cumilla Sadar Dakshin":"কুমিল্লা সদর দক্ষিণ","Daudkandi":"দাউদকান্দি","Debidwar":"দেবিদ্বার","Homna":"হোমনা","Laksam":"লাকসাম","Lalmai":"লালমাই","Meghna":"মেঘনা","Monohargonj":"মনোহরগঞ্জ","Muradnagar":"মুরাদনগর","Nangalkot":"নাঙ্গলকোট","Titas":"তিতাস",
+  "Akhaura":"আখাউড়া","Ashuganj":"আশুগঞ্জ","Bancharampur":"বাঞ্ছারামপুর","Bijoynagar":"বিজয়নগর","Brahmanbaria Sadar":"ব্রাহ্মণবাড়িয়া সদর","Kasba":"কসবা","Nabinagar":"নবীনগর","Nasirnagar":"নাসিরনগর","Sarail":"সরাইল",
+  "Chandpur Sadar":"চাঁদপুর সদর","Faridganj":"ফরিদগঞ্জ","Haimchar":"হাইমচর","Haziganj":"হাজীগঞ্জ","Kachua":"কচুয়া","Matlab Dakshin":"মতলব দক্ষিণ","Matlab Uttar":"মতলব উত্তর","Shahrasti":"শাহরাস্তি",
+  "Begumganj":"বেগমগঞ্জ","Chatkhil":"চাটখিল","Companiganj":"কোম্পানীগঞ্জ","Hatiya":"হাতিয়া","Kabirhat":"কবিরহাট","Noakhali Sadar":"নোয়াখালী সদর","Senbagh":"সেনবাগ","Sonaimuri":"সোনাইমুড়ী","Subarnachar":"সুবর্ণচর",
+  "Chhagalnaiya":"ছাগলনাইয়া","Daganbhuiyan":"দাগনভূঞা","Feni Sadar":"ফেনী সদর","Fulgazi":"ফুলগাজী","Parshuram":"পরশুরাম","Sonagazi":"সোনাগাজী",
+  "Kamalnagar":"কমলনগর","Lakshmipur Sadar":"লক্ষ্মীপুর সদর","Raipur":"রায়পুর","Ramganj":"রামগঞ্জ","Ramgati":"রামগতি",
+  "Bagaichhari":"বাঘাইছড়ি","Barkal":"বরকল","Belaichhari":"বিলাইছড়ি","Juraichhari":"জুরাছড়ি","Kaptai":"কাপ্তাই","Kawkhali":"কাউখালী","Langadu":"লংগদু","Naniarchar":"নানিয়ারচর","Rajasthali":"রাজস্থলী","Rangamati Sadar":"রাঙ্গামাটি সদর",
+  "Dighinala":"দীঘিনালা","Guimara":"গুইমারা","Khagrachhari Sadar":"খাগড়াছড়ি সদর","Lakshmichhari":"লক্ষ্মীছড়ি","Mahalchhari":"মহালছড়ি","Manikchhari":"মানিকছড়ি","Matiranga":"মাটিরাঙ্গা","Panchhari":"পানছড়ি","Ramgarh":"রামগড়",
+  "Alikadam":"আলীকদম","Bandarban Sadar":"বান্দরবান সদর","Lama":"লামা","Naikhongchhari":"নাইক্ষ্যংছড়ি","Rowangchhari":"রোয়াংছড়ি","Ruma":"রুমা","Thanchi":"থানচি",
+  "Bagha":"বাঘা","Bagmara":"বাগমারা","Charghat":"চারঘাট","Durgapur":"দুর্গাপুর","Godagari":"গোদাগাড়ী","Mohanpur":"মোহনপুর","Paba":"পবা","Puthia":"পুঠিয়া","Tanore":"তানোর",
+  "Adamdighi":"আদমদীঘি","Bogura Sadar":"বগুড়া সদর","Dhunat":"ধুনট","Dupchanchia":"দুপচাঁচিয়া","Gabtali":"গাবতলী","Kahaloo":"কাহালু","Nandigram":"নন্দীগ্রাম","Sariakandi":"সারিয়াকান্দি","Shajahanpur":"শাজাহানপুর","Sherpur":"শেরপুর","Shibganj":"শিবগঞ্জ","Sonatola":"সোনাতলা",
+  "Atgharia":"আটঘরিয়া","Bera":"বেড়া","Bhangura":"ভাঙ্গুড়া","Chatmohar":"চাটমোহর","Ishwardi":"ঈশ্বরদী","Pabna Sadar":"পাবনা সদর","Santhia":"সাঁথিয়া","Sujanagar":"সুজানগর",
+  "Belkuchi":"বেলকুচি","Chauhali":"চৌহালী","Kamarkhanda":"কামারখন্দ","Kazipur":"কাজীপুর","Raiganj":"রায়গঞ্জ","Shahjadpur":"শাহজাদপুর","Sirajganj Sadar":"সিরাজগঞ্জ সদর","Tarash":"তাড়াশ","Ullahpara":"উল্লাপাড়া",
+  "Atrai":"আত্রাই","Badalgachhi":"বদলগাছী","Dhamoirhat":"ধামইরহাট","Manda":"মান্দা","Mohadevpur":"মহাদেবপুর","Naogaon Sadar":"নওগাঁ সদর","Niamatpur":"নিয়ামতপুর","Patnitala":"পত্নীতলা","Porsha":"পোরশা","Raninagar":"রানীনগর","Sapahar":"সাপাহার",
+  "Bagatipara":"বাগাতিপাড়া","Baraigram":"বড়াইগ্রাম","Gurudaspur":"গুরুদাসপুর","Lalpur":"লালপুর","Naldanga":"নলডাঙ্গা","Natore Sadar":"নাটোর সদর","Singra":"সিংড়া",
+  "Bholahat":"ভোলাহাট","Chapainawabganj Sadar":"চাঁপাইনবাবগঞ্জ সদর","Gomastapur":"গোমস্তাপুর","Nachole":"নাচোল",
+  "Akkelpur":"আক্কেলপুর","Joypurhat Sadar":"জয়পুরহাট সদর","Kalai":"কালাই","Khetlal":"ক্ষেতলাল","Panchbibi":"পাঁচবিবি",
+  "Batiaghata":"বটিয়াঘাটা","Dacope":"দাকোপ","Dighalia":"দীঘলিয়া","Dumuria":"ডুমুরিয়া","Koyra":"কয়রা","Paikgachha":"পাইকগাছা","Phultala":"ফুলতলা","Rupsha":"রূপসা","Terokhada":"তেরখাদা",
+  "Abhaynagar":"অভয়নগর","Bagherpara":"বাঘারপাড়া","Chaugachha":"চৌগাছা","Jashore Sadar":"যশোর সদর","Jhikargachha":"ঝিকরগাছা","Keshabpur":"কেশবপুর","Manirampur":"মণিরামপুর","Sharsha":"শার্শা",
+  "Assasuni":"আশাশুনি","Debhata":"দেবহাটা","Kalaroa":"কলারোয়া","Satkhira Sadar":"সাতক্ষীরা সদর","Shyamnagar":"শ্যামনগর","Tala":"তালা",
+  "Bagerhat Sadar":"বাগেরহাট সদর","Chitalmari":"চিতলমারী","Fakirhat":"ফকিরহাট","Kachua":"কচুয়া","Mollahat":"মোল্লাহাট","Mongla":"মোংলা","Morrelganj":"মোরেলগঞ্জ","Rampal":"রামপাল","Sarankhola":"শরণখোলা",
+  "Bheramara":"ভেরামারা","Khoksa":"খোকসা","Kumarkhali":"কুমারখালী","Kushtia Sadar":"কুষ্টিয়া সদর","Mirpur":"মিরপুর",
+  "Harinakunda":"হরিণাকুণ্ডু","Jhenaidah Sadar":"ঝিনাইদহ সদর","Kotchandpur":"কোটচাঁদপুর","Maheshpur":"মহেশপুর","Shailkupa":"শৈলকূপা",
+  "Alamdanga":"আলমডাঙ্গা","Chuadanga Sadar":"চুয়াডাঙ্গা সদর","Damurhuda":"দামুড়হুদা","Jibannagar":"জীবননগর",
+  "Gangni":"গাংনী","Meherpur Sadar":"মেহেরপুর সদর","Mujibnagar":"মুজিবনগর",
+  "Magura Sadar":"মাগুরা সদর","Mohammadpur":"মহম্মদপুর","Shalikha":"শালিখা",
+  "Kalia":"কালিয়া","Lohagara":"লোহাগড়া","Narail Sadar":"নড়াইল সদর",
+  "Agailjhara":"আগৈলঝাড়া","Babuganj":"বাবুগঞ্জ","Bakerganj":"বাকেরগঞ্জ","Banaripara":"বানারীপাড়া","Barishal Sadar":"বরিশাল সদর","Gaurnadi":"গৌরনদী","Hizla":"হিজলা","Mehendiganj":"মেহেন্দিগঞ্জ","Muladi":"মুলাদী","Wazirpur":"উজিরপুর",
+  "Bauphal":"বাউফল","Dashmina":"দশমিনা","Dumki":"দুমকি","Galachipa":"গলাচিপা","Kalapara":"কলাপাড়া","Mirzaganj":"মির্জাগঞ্জ","Patuakhali Sadar":"পটুয়াখালী সদর","Rangabali":"রাঙ্গাবালী",
+  "Bhola Sadar":"ভোলা সদর","Borhanuddin":"বোরহানউদ্দিন","Char Fasson":"চর ফ্যাশন","Daulatkhan":"দৌলতখান","Lalmohan":"লালমোহন","Manpura":"মনপুরা","Tazumuddin":"তজুমদ্দিন",
+  "Bhandaria":"ভান্ডারিয়া","Indurkani":"ইন্দুরকানী","Kawkhali":"কাউখালী","Mathbaria":"মঠবাড়িয়া","Nazirpur":"নাজিরপুর","Nesarabad (Swarupkati)":"নেছারাবাদ (স্বরূপকাঠি)","Pirojpur Sadar":"পিরোজপুর সদর",
+  "Amtali":"আমতলী","Bamna":"বামনা","Barguna Sadar":"বরগুনা সদর","Betagi":"বেতাগী","Patharghata":"পাথরঘাটা","Taltali":"তালতলী",
+  "Jhalokati Sadar":"ঝালকাঠি সদর","Kathalia":"কাঠালিয়া","Nalchity":"নলছিটি","Rajapur":"রাজাপুর",
+  "Balaganj":"বালাগঞ্জ","Beanibazar":"বিয়ানীবাজার","Bishwanath":"বিশ্বনাথ","Dakshin Surma":"দক্ষিণ সুরমা","Fenchuganj":"ফেঞ্চুগঞ্জ","Golapganj":"গোলাপগঞ্জ","Gowainghat":"গোয়াইনঘাট","Jaintiapur":"জৈন্তাপুর","Kanaighat":"কানাইঘাট","Osmani Nagar":"ওসমানী নগর","Sylhet Sadar":"সিলেট সদর","Zakiganj":"জকিগঞ্জ",
+  "Bishwamvarpur":"বিশ্বম্ভরপুর","Chhatak":"ছাতক","Derai":"দিরাই","Dharamapasha":"ধর্মপাশা","Dowarabazar":"দোয়ারাবাজার","Jagannathpur":"জগন্নাথপুর","Jamalganj":"জামালগঞ্জ","Madhyanagar":"মধ্যনগর","Shalla":"শাল্লা","Shantiganj":"শান্তিগঞ্জ","Sunamganj Sadar":"সুনামগঞ্জ সদর","Tahirpur":"তাহিরপুর",
+  "Ajmiriganj":"আজমিরীগঞ্জ","Bahubal":"বাহুবল","Baniachong":"বানিয়াচং","Chunarughat":"চুনারুঘাট","Habiganj Sadar":"হবিগঞ্জ সদর","Lakhai":"লাখাই","Madhabpur":"মাধবপুর","Nabiganj":"নবীগঞ্জ","Shayestaganj":"শায়েস্তাগঞ্জ",
+  "Barlekha":"বড়লেখা","Juri":"জুড়ী","Kamalganj":"কমলগঞ্জ","Kulaura":"কুলাউড়া","Moulvibazar Sadar":"মৌলভীবাজার সদর","Rajnagar":"রাজনগর","Sreemangal":"শ্রীমঙ্গল",
+  "Badarganj":"বদরগঞ্জ","Gangachhara":"গঙ্গাচড়া","Kaunia":"কাউনিয়া","Mithapukur":"মিঠাপুকুর","Pirgachha":"পীরগাছা","Pirganj":"পীরগঞ্জ","Rangpur Sadar":"রংপুর সদর","Taraganj":"তারাগঞ্জ",
+  "Birampur":"বিরামপুর","Birganj":"বীরগঞ্জ","Biral":"বিরল","Bochaganj":"বোচাগঞ্জ","Chirirbandar":"চিরিরবন্দর","Dinajpur Sadar":"দিনাজপুর সদর","Fulbari":"ফুলবাড়ী","Ghoraghat":"ঘোড়াঘাট","Hakimpur":"হাকিমপুর","Kaharole":"কাহারোল","Khansama":"খানসামা","Parbatipur":"পার্বতীপুর",
+  "Fulchhari":"ফুলছড়ি","Gaibandha Sadar":"গাইবান্ধা সদর","Gobindaganj":"গোবিন্দগঞ্জ","Palashbari":"পলাশবাড়ী","Sadullapur":"সাদুল্লাপুর","Saghata":"সাঘাটা","Sundarganj":"সুন্দরগঞ্জ",
+  "Bhurungamari":"ভুরুঙ্গামারী","Char Rajibpur":"চর রাজিবপুর","Chilmari":"চিলমারী","Kurigram Sadar":"কুড়িগ্রাম সদর","Nageshwari":"নাগেশ্বরী","Rajarhat":"রাজারহাট","Raomari":"রৌমারী","Ulipur":"উলিপুর",
+  "Dimla":"ডিমলা","Domar":"ডোমার","Jaldhaka":"জলঢাকা","Nilphamari Sadar":"নীলফামারী সদর","Saidpur":"সৈয়দপুর",
+  "Aditmari":"আদিতমারী","Hatibandha":"হাতীবান্ধা","Lalmonirhat Sadar":"লালমনিরহাট সদর","Patgram":"পাটগ্রাম",
+  "Baliadangi":"বালিয়াডাঙ্গী","Haripur":"হরিপুর","Ranisankail":"রানীশংকৈল","Thakurgaon Sadar":"ঠাকুরগাঁও সদর",
+  "Atwari":"আটোয়ারী","Boda":"বোদা","Debiganj":"দেবীগঞ্জ","Panchagarh Sadar":"পঞ্চগড় সদর","Tetulia":"তেতুলিয়া",
+  "Bhaluka":"ভালুকা","Dhobaura":"ধোবাউড়া","Fulbaria":"ফুলবাড়িয়া","Gaffargaon":"গফরগাঁও","Gauripur":"গৌরীপুর","Haluaghat":"হালুয়াঘাট","Ishwarganj":"ঈশ্বরগঞ্জ","Muktagachha":"মুক্তাগাছা","Mymensingh Sadar":"ময়মনসিংহ সদর","Nandail":"নন্দাইল","Phulpur":"ফুলপুর","Tarakanda":"তারাকান্দা","Trishal":"ত্রিশাল",
+  "Baksiganj":"বকশীগঞ্জ","Dewanganj":"দেওয়ানগঞ্জ","Islampur":"ইসলামপুর","Jamalpur Sadar":"জামালপুর সদর","Madarganj":"মাদারগঞ্জ","Melandaha":"মেলান্দহ","Sarishabari":"সরিষাবাড়ী",
+  "Atpara":"আটপাড়া","Barhatta":"বারহাট্টা","Durgapur":"দুর্গাপুর","Kalmakanda":"কলমাকান্দা","Kendua":"কেন্দুয়া","Khaliajuri":"খালিয়াজুরী","Madan":"মদন","Mohanganj":"মোহনগঞ্জ","Netrokona Sadar":"নেত্রকোণা সদর","Purbadhala":"পূর্বধলা",
+  "Jhenaigati":"ঝিনাইগাতী","Nakla":"নকলা","Nalitabari":"নালিতাবাড়ী","Sherpur Sadar":"শেরপুর সদর","Sreebardi":"শ্রীবরদী"
+};
+const geoLabel=key=>lang==='bn'?(GEO_BN[key]||key):key;
+
 let data={
   lang:'bn',
   profile:{name:'',division:'',district:'',upazila:'',address:'',photo:'',currency:'৳'},
@@ -486,7 +561,7 @@ const CATS={
 };
 
 const TXT={
-  bn:{greeting:'আপনার মাসিক হিসাব',month:'হিসাবের মাস',allMonths:'সব মাস',expense:'নগদ খরচ',income:'মোট আয়',due:'মোট বাকি',remaining:'অবশিষ্ট ব্যালেন্স',quick:'দ্রুত এন্ট্রি',quickSub:'এক ক্লিকে হিসাব যোগ করুন',recent:'সাম্প্রতিক লেনদেন',see:'সব দেখুন',overview:'মাসের সারাংশ',history:'সব লেনদেন',report:'মাসিক রিপোর্ট',shopReport:'দোকান অনুযায়ী হিসাব',pdfBtn:'PDF ডাউনলোড',profile:'প্রোফাইল ও সেটিংস',home:'হোম',records:'হিসাব',calc:'ক্যালকুলেটর',reports:'রিপোর্ট',profileNav:'সেটিংস',market:'বাজার খরচ',daily:'দৈনন্দিন খরচ',gift:'গিফট/শপিং',lent:'ধার প্রদান',incomeBtn:'আয় যোগ',other:'অন্যান্য',all:'সব লেনদেন',search:'খুঁজুন...',noData:'এখনো কোনো হিসাব যোগ করা হয়নি।',spent:'নগদ খরচ',dueExp:'বাকি খরচ',earned:'আয়',lentTotal:'ধার প্রদান',repaid:'ধার ফেরত',total:'মোট',count:'টি লেনদেন',name:'নাম',div:'বিভাগ',dist:'জেলা',upz:'উপজেলা',addr:'ঠিকানা',selectDiv:'বিভাগ সিলেক্ট করুন',selectDist:'জেলা সিলেক্ট করুন',selectUpz:'উপজেলা সিলেক্ট করুন',currency:'মুদ্রা',save:'তথ্য সংরক্ষণ',settings:'ভাষা ও ব্যাকআপ',language:'ভাষা / Language',export:'Backup ডাউনলোড',import:'Restore',upload:'ছবি আপলোড',entry:'নতুন এন্ট্রি',type:'হিসাবের ধরন',payMode:'পরিশোধের ধরন',cashLbl:'নগদ (বিয়োগ হবে)',dueLbl:'বাকি (বিয়োগ হবে না)',category:'ক্যাটাগরি',amount:'টাকার পরিমাণ',description:'বিবরণ',shop:'দোকানের নাম (খুঁজে সিলেক্ট করুন বা নতুন লিখুন)',person:'ব্যক্তির নাম (ধার হলে)',date:'তারিখ',note:'নোট (ঐচ্ছিক)',cancel:'বাতিল',saveEntry:'সংরক্ষণ',edit:'এডিট',delete:'মুছুন',payBtn:'বাকি পরিশোধ',retBtn:'ফেরত নিন',confirmDelete:'এই হিসাবটি মুছে ফেলবেন?',saved:'হিসাব সংরক্ষণ হয়েছে',needAmount:'সঠিক টাকার পরিমাণ লিখুন',backupNote:'সব হিসাব আপনার ফোনের লোকাল স্টোরেজে সংরক্ষিত থাকে।',overviewEmpty:'এই মাসে কোনো নগদ খরচ নেই।',calcTitle:'হিসাব ক্যালকুলেটর',useCalc:'এই টাকা নতুন এন্ট্রিতে বসান',settleTitle:'তারিখ নির্বাচন করুন',settleDateLabel:'পরিশোধ / ফেরতের তারিখ',settleConfirm:'নিশ্চিত করুন',generalShop:'সাধারণ / দোকান ছাড়া'},
+  bn:{greeting:'আপনার মাসিক হিসাব',month:'হিসাবের মাস',allMonths:'সব মাস',expense:'নগদ খরচ',income:'মোট আয়',due:'মোট বাকি',remaining:'অবশিষ্ট ব্যালেন্স',quick:'দ্রুত এন্ট্রি',quickSub:'এক ক্লিকে হিসাব যোগ করুন',recent:'সাম্প্রতিক লেনদেন',see:'সব দেখুন',overview:'মাসের সারাংশ',history:'সব লেনদেন',report:'মাসিক রিপোর্ট',shopReport:'দোকান অনুযায়ী হিসাব',pdfBtn:'PDF ডাউনলোড',profile:'প্রোফাইল ও সেটিংস',home:'হোম',records:'হিসাব',calc:'ক্যালকুলেটর',reports:'রিপোর্ট',profileNav:'সেটিংস',market:'বাজার খরচ',daily:'দৈনন্দিন খরচ',gift:'গিফট/শপিং',lent:'ধার প্রদান',incomeBtn:'আয় যোগ',other:'অন্যান্য',all:'সব লেনদেন',search:'খুঁজুন...',noData:'এখনো কোনো হিসাব যোগ করা হয়নি।',spent:'নগদ খরচ',dueExp:'বাকি খরচ',earned:'আয়',lentTotal:'ধার প্রদান',repaid:'ধার ফেরত',total:'মোট',count:'টি লেনদেন',name:'নাম',div:'বিভাগ',dist:'জেলা',upz:'উপজেলা',addr:'ঠিকানা',selectDiv:'বিভাগ সিলেক্ট করুন',selectDist:'জেলা সিলেক্ট করুন',selectUpz:'উপজেলা সিলেক্ট করুন',currency:'মুদ্রা',save:'তথ্য সংরক্ষণ',settings:'ভাষা ও ব্যাকআপ',language:'ভাষা / Language',export:'Backup ডাউনলোড',import:'Restore',upload:'ছবি আপলোড',entry:'নতুন এন্ট্রি',type:'হিসাবের ধরন',payMode:'পরিশোধের ধরন',cashLbl:'নগদ (বিয়োগ হবে)',dueLbl:'বাকি (বিয়োগ হবে না)',category:'ক্যাটাগরি',amount:'টাকার পরিমাণ',description:'বিবরণ',shop:'দোকানের নাম (সিলেক্ট করুন বা নতুন লিখুন)',person:'ব্যক্তির নাম (ধার হলে)',date:'তারিখ',note:'নোট (ঐচ্ছিক)',cancel:'বাতিল',saveEntry:'সংরক্ষণ',edit:'এডিট',delete:'মুছুন',payBtn:'বাকি পরিশোধ',retBtn:'ফেরত নিন',confirmDelete:'এই হিসাবটি মুছে ফেলবেন?',saved:'হিসাব সংরক্ষণ হয়েছে',needAmount:'সঠিক টাকার পরিমাণ লিখুন',backupNote:'সব হিসাব আপনার ফোনের লোকাল স্টোরেজে সংরক্ষিত থাকে।',overviewEmpty:'এই মাসে কোনো নগদ খরচ নেই।',calcTitle:'হিসাব ক্যালকুলেটর',useCalc:'এই টাকা নতুন এন্ট্রিতে বসান',settleTitle:'তারিখ নির্বাচন করুন',settleDateLabel:'পরিশোধ / ফেরতের তারিখ',settleConfirm:'নিশ্চিত করুন',generalShop:'সাধারণ / দোকান ছাড়া'},
   en:{greeting:'Your monthly overview',month:'Accounting month',allMonths:'All months',expense:'Cash expense',income:'Total income',due:'Total due',remaining:'Balance',quick:'Quick entry',quickSub:'Add a record in one tap',recent:'Recent transactions',see:'See all',overview:'Monthly summary',history:'All transactions',report:'Monthly report',shopReport:'Shop-wise summary',pdfBtn:'Download PDF',profile:'Profile & Settings',home:'Home',records:'Records',calc:'Calculator',reports:'Report',profileNav:'Settings',market:'Groceries',daily:'Daily',gift:'Gifts/Shop',lent:'Money lent',incomeBtn:'Add income',other:'Others',all:'All transactions',search:'Search...',noData:'No records yet.',spent:'Cash expense',dueExp:'Due expense',earned:'Income',lentTotal:'Money lent',repaid:'Loan repaid',total:'Total',count:'transactions',name:'Name',div:'Division',dist:'District',upz:'Upazila',addr:'Address',selectDiv:'Select Division',selectDist:'Select District',selectUpz:'Select Upazila',currency:'Currency',save:'Save profile',settings:'Language & Backup',language:'Language / ভাষা',export:'Download backup',import:'Restore',upload:'Upload photo',entry:'New entry',type:'Transaction type',payMode:'Payment mode',cashLbl:'Cash (Deduct)',dueLbl:'Due (No deduct)',category:'Category',amount:'Amount',description:'Description',shop:'Shop name (select or type new)',person:'Person name (for loan)',date:'Date',note:'Note (optional)',cancel:'Cancel',saveEntry:'Save',edit:'Edit',delete:'Delete',payBtn:'Pay Due',retBtn:'Mark Returned',confirmDelete:'Delete this record?',saved:'Record saved',needAmount:'Enter a valid amount',backupNote:'All records are saved in local storage.',overviewEmpty:'No cash expenses this month.',calcTitle:'Calculator',useCalc:'Use result in new entry',settleTitle:'Select Date',settleDateLabel:'Settlement / Return Date',settleConfirm:'Confirm',generalShop:'General / No Shop'}
 };
 
@@ -551,18 +626,28 @@ function renderAll(){
   $('remainingTop').textContent=fmt(bal);
   $('greeting').textContent=data.profile?.name||t('greeting');
 
-  renderShopSuggestions();
+  syncShops();
   renderQuick();renderRecent();renderOverview();
   if($('historyPage').classList.contains('active'))renderHistory();
   if($('reportPage').classList.contains('active'))renderReport();
 }
 
-function renderShopSuggestions(){
+function syncShops(){
   const set=new Set(data.shops||[]);
   data.records.forEach(r=>{if(r.shop)set.add(r.shop)});
-  data.shops=[...set];
-  $('shopSuggestions').innerHTML=data.shops.map(s=>`<option value="${esc(s)}"></option>`).join('');
+  data.shops=[...set].sort((a,b)=>a.localeCompare(b,lang==='bn'?'bn':'en'));
 }
+function openShopDD(){renderShopDD();$('shopDD').classList.add('show')}
+function renderShopDD(){
+  const q=($('entryShop').value||'').trim().toLowerCase();
+  const list=data.shops.filter(s=>s.toLowerCase().includes(q));
+  const dd=$('shopDD');
+  if(!list.length){dd.classList.remove('show');return}
+  dd.innerHTML=list.map(s=>`<div class="shop-opt" onmousedown="selectShop('${esc(s).replace(/'/g,"&#39;")}')">🏪 ${esc(s)}</div>`).join('');
+  dd.classList.add('show');
+}
+function selectShop(name){$('entryShop').value=name;$('shopDD').classList.remove('show')}
+document.addEventListener('click',e=>{if(!e.target.closest('.shop-combo'))$('shopDD')?.classList.remove('show')});
 
 function renderQuick(){
   const items=[['market','🛒','market'],['daily','☕','daily'],['gift','🎁','gift'],['lent','🤝','lent'],['income','💰','incomeBtn'],['other','➕','other']];
@@ -578,7 +663,7 @@ function txHtml(x,actions=false){
   const sign=(x.type==='income'||x.type==='repay')?'+':(isDue?'':'−');
   const cls=(x.type==='income'||x.type==='repay')?'positive':(isDue?'amber':'negative');
   const badge=x.type==='income'?'':(isDue?`<span class="badge b-due">${lang==='bn'?'বাকি':'Due'}</span>`:(x.type==='lent'?`<span class="badge b-loan">${x.status==='returned'?(lang==='bn'?'ফেরত':'Returned'):(lang==='bn'?'ধার':'Lent')}</span>`:(x.type==='repay'?`<span class="badge b-repay">${lang==='bn'?'ফেরত':'Repaid'}</span>`:`<span class="badge b-cash">${lang==='bn'?'নগদ':'Cash'}</span>`)));
-  const extraDate = x.settledDate ? ` · ${lang==='bn'?'পরিশোধ':'Settled'}: ${x.settledDate}` : '';
+  const extraDate=x.settledDate?` · ${lang==='bn'?'পরিশোধ':'Settled'}: ${x.settledDate}`:'';
   return `<div class="tx">
     <div class="txicon">${iconFor(x)}</div>
     <div class="txmain"><b>${esc(title)}</b><small>${esc(catName(x.category))} · ${esc(x.date||'')}${x.shop?' · '+esc(x.shop):''}${x.person?' · '+esc(x.person):''}${extraDate}</small>${badge}</div>
@@ -671,7 +756,7 @@ function openEntry(){
   $('entryDate').value=localDateStr();
   updateCategories();togglePayMode();$('entryModal').classList.add('show');
 }
-function closeEntry(){$('entryModal').classList.remove('show')}
+function closeEntry(){$('shopDD').classList.remove('show');$('entryModal').classList.remove('show')}
 function updateCategories(keep){
   const type=$('entryType').value,arr=CATS[type]||CATS.expense;
   $('entryCategory').innerHTML=arr.map(c=>`<option value="${c[0]}">${lang==='bn'?c[2]:c[3]}</option>`).join('');
@@ -692,36 +777,23 @@ function saveEntry(){
     status:oldIdx>=0?data.records[oldIdx].status:'active',
     settledDate:oldIdx>=0?data.records[oldIdx].settledDate:'',
     category:$('entryCategory').value,
-    amount,
-    description:$('entryDesc').value.trim(),
-    shop,
-    person:$('entryPerson').value.trim(),
-    date:dateVal,
-    note:$('entryNote').value.trim(),
+    amount,description:$('entryDesc').value.trim(),
+    shop,person:$('entryPerson').value.trim(),
+    date:dateVal,note:$('entryNote').value.trim(),
     created:oldIdx>=0?data.records[oldIdx].created:Date.now()
   };
   if(oldIdx>=0)data.records[oldIdx]=rec;else data.records.push(rec);
   persist();closeEntry();renderAll();toast(t('saved'));
 }
-function openSettle(id,mode){
-  $('settleId').value=id;$('settleMode').value=mode;$('settleDate').value=localDateStr();
-  $('settleModal').classList.add('show');
-}
+function openSettle(id,mode){$('settleId').value=id;$('settleMode').value=mode;$('settleDate').value=localDateStr();$('settleModal').classList.add('show')}
 function closeSettle(){$('settleModal').classList.remove('show')}
 function confirmSettle(){
   const id=$('settleId').value,mode=$('settleMode').value,dt=$('settleDate').value||localDateStr();
   const x=data.records.find(r=>r.id===id);if(!x)return;
-  if(mode==='due'){
-    x.payMode='cash';x.settledDate=dt;
-  }else if(mode==='loan'){
+  if(mode==='due'){x.payMode='cash';x.settledDate=dt}
+  else if(mode==='loan'){
     x.status='returned';x.settledDate=dt;
-    data.records.push({
-      id:'r'+Date.now()+Math.random().toString(16).slice(2,6),
-      type:'repay',payMode:'cash',category:'repay',
-      amount:x.amount,
-      description:(x.description||(lang==='bn'?'ধার ফেরত':'Loan Repaid')),
-      person:x.person||'',shop:'',date:dt,note:'',created:Date.now()
-    });
+    data.records.push({id:'r'+Date.now()+Math.random().toString(16).slice(2,6),type:'repay',payMode:'cash',category:'repay',amount:x.amount,description:(x.description||(lang==='bn'?'ধার ফেরত':'Loan Repaid')),person:x.person||'',shop:'',date:dt,note:'',created:Date.now()});
   }
   persist();closeSettle();renderAll();toast(t('saved'));
 }
@@ -755,27 +827,27 @@ function safeCalc(expr){
 function calcEval(){const res=safeCalc(calcExpr);if(Number.isFinite(res)){calcExpr=String(Math.round(res*100)/100);$('calcDisplay').textContent=calcExpr}else{$('calcDisplay').textContent='Error';calcExpr=''}}
 function useCalcResult(){const val=parseFloat($('calcDisplay').textContent);if(Number.isNaN(val)||val<=0)return;openEntry();$('entryAmount').value=val}
 
-/* Geo Dropdowns */
+/* Geo Dropdowns (Bilingual) */
 function populateDivisions(selectedDiv){
   const s=$('profileDivision');
-  s.innerHTML=`<option value="">${t('selectDiv')}</option>`+Object.keys(BD_GEO).map(d=>`<option value="${esc(d)}">${esc(d)}</option>`).join('');
-  s.value=selectedDiv||'';
+  const divs=Object.keys(BD_GEO_EN);
+  s.innerHTML=`<option value="">${t('selectDiv')}</option>`+divs.map(d=>`<option value="${esc(d)}">${esc(geoLabel(d))}</option>`).join('');
+  s.value=(selectedDiv&&divs.includes(selectedDiv))?selectedDiv:'';
 }
 function onDivisionChange(selectedDist,selectedUpz){
-  const div=$('profileDivision').value,ds=$('profileDistrict'),us=$('profileUpazila');
-  const dists=div&&BD_GEO[div]?Object.keys(BD_GEO[div]):[];
-  ds.innerHTML=`<option value="">${t('selectDist')}</option>`+dists.map(d=>`<option value="${esc(d)}">${esc(d)}</option>`).join('');
+  const div=$('profileDivision').value,ds=$('profileDistrict');
+  const dists=div&&BD_GEO_EN[div]?Object.keys(BD_GEO_EN[div]):[];
+  ds.innerHTML=`<option value="">${t('selectDist')}</option>`+dists.map(d=>`<option value="${esc(d)}">${esc(geoLabel(d))}</option>`).join('');
   ds.value=(selectedDist&&dists.includes(selectedDist))?selectedDist:'';
   onDistrictChange(selectedUpz);
 }
 function onDistrictChange(selectedUpz){
   const div=$('profileDivision').value,dist=$('profileDistrict').value,us=$('profileUpazila');
-  const upzs=(div&&dist&&BD_GEO[div]&&BD_GEO[div][dist])?BD_GEO[div][dist]:[];
-  us.innerHTML=`<option value="">${t('selectUpz')}</option>`+upzs.map(u=>`<option value="${esc(u)}">${esc(u)}</option>`).join('');
+  const upzs=(div&&dist&&BD_GEO_EN[div]&&BD_GEO_EN[div][dist])?BD_GEO_EN[div][dist]:[];
+  us.innerHTML=`<option value="">${t('selectUpz')}</option>`+upzs.map(u=>`<option value="${esc(u)}">${esc(geoLabel(u))}</option>`).join('');
   us.value=(selectedUpz&&upzs.includes(selectedUpz))?selectedUpz:'';
 }
 
-/* Profile & Backup */
 function loadProfile(){
   const p=data.profile;
   $('profileName').value=p.name||'';
@@ -801,10 +873,8 @@ function uploadPhoto(e){const f=e.target.files[0];if(!f)return;const r=new FileR
 function exportData(){const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='daily-hisab-backup-'+localDateStr()+'.json';a.click()}
 function importData(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.records))throw Error();data={lang:d.lang||'bn',profile:Object.assign({name:'',division:'',district:'',upazila:'',address:'',photo:'',currency:'৳'},d.profile||{}),shops:Array.isArray(d.shops)?d.shops:[],records:d.records};lang=data.lang;persist();applyLanguage();populateMonths();loadProfile();renderAll();toast('Restore সম্পন্ন হয়েছে।')}catch(err){alert('Backup ফাইলটি সঠিক নয়।')}};r.readAsText(f);e.target.value=''}
 
-/* A4 PDF Export */
 function downloadMonthlyPDF(){
-  const a=monthRecords();
-  const p=data.profile;
+  const a=monthRecords(),p=data.profile;
   const inc=a.filter(x=>x.type==='income').reduce((s,x)=>s+Number(x.amount||0),0);
   const cashExp=a.filter(x=>x.type==='expense'&&x.payMode!=='due').reduce((s,x)=>s+Number(x.amount||0),0);
   const dueExp=a.filter(x=>x.type==='expense'&&x.payMode==='due').reduce((s,x)=>s+Number(x.amount||0),0);
@@ -815,7 +885,7 @@ function downloadMonthlyPDF(){
   $('pdfAvatar').src=p.photo||avatarSvg();
   $('pdfTitle').textContent=lang==='bn'?'মাসিক হিসাব রিপোর্ট':'Monthly Expense Report';
   $('pdfUserLine').textContent=p.name||(lang==='bn'?'ব্যবহারকারী':'User');
-  const addrParts=[p.address,p.upazila,p.district,p.division].filter(Boolean);
+  const addrParts=[p.address,geoLabel(p.upazila),geoLabel(p.district),geoLabel(p.division)].filter(Boolean);
   $('pdfAddrLine').textContent=addrParts.join(', ');
   $('pdfMonthLine').textContent=`${t('month')}: ${$('monthSelect').selectedOptions[0]?.textContent||''}`;
 
@@ -854,7 +924,6 @@ function downloadMonthlyPDF(){
   }).from(wrap).save().then(()=>{wrap.style.display='none'});
 }
 
-/* Language */
 function toggleLanguage(){setLanguage(lang==='bn'?'en':'bn')}
 function setLanguage(v){
   lang=v;data.lang=v;persist();
