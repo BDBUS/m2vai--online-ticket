@@ -7,6 +7,7 @@
 <title>Daily Hisab — দৈনিক হিসাব</title>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 <style>
 :root{
   --primary:#0d5c4d;--primary-light:#14836e;--accent:#10b981;
@@ -53,6 +54,16 @@ button{cursor:pointer}
 .quick:active{transform:scale(.96)}
 .quick .ico{width:42px;height:42px;border-radius:14px;background:#eef6f4;display:grid;place-items:center;font-size:21px;margin:0 auto 6px}
 .quick span:last-child{font-size:12px;font-weight:700}
+
+/* Today Live Grid */
+.today-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.today-item{background:#f7fbfa;border:1px solid var(--line);border-radius:13px;padding:10px 6px;text-align:center}
+.today-item small{display:block;font-size:10.5px;color:var(--muted);font-weight:600}
+.today-item b{display:block;font-size:13.5px;font-weight:800;margin-top:3px}
+
+/* Daily Chart */
+.chart-scroll{overflow-x:auto;padding-bottom:4px}
+.chart-inner{min-width:680px;height:250px;position:relative}
 
 .panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:var(--shadow-sm)}
 .tx{display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:1px solid var(--line)}
@@ -121,7 +132,7 @@ textarea.field{min-height:64px;resize:vertical}
 .yt-logo{width:34px;height:24px;border-radius:7px;background:#ff0000;display:grid;place-items:center;flex:none}
 .yt-logo::before{content:'';width:0;height:0;border-style:solid;border-width:5px 0 5px 10px;border-color:transparent transparent transparent #fff;margin-left:2px}
 
-#pdfReportWrap{display:none;background:#fff;color:#0f1f1c;padding:22px;font-family:'Hind Siliguri',sans-serif}
+#pdfReportWrap{display:none;background:#fff;color:#0f1f1c;padding:24px;font-family:'Hind Siliguri',sans-serif;width:794px}
 .pdf-top{display:flex;align-items:center;gap:14px;border-bottom:2px solid #0d5c4d;padding-bottom:12px;margin-bottom:14px}
 .pdf-top img{width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid #0d5c4d}
 .pdf-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
@@ -175,6 +186,11 @@ textarea.field{min-height:64px;resize:vertical}
       <div class="section-head"><h3 id="quickTitle">দ্রুত এন্ট্রি</h3><span class="muted" id="quickSub">এক ক্লিকে হিসাব যোগ করুন</span></div>
       <div class="quickgrid" id="quickGrid"></div>
 
+      <div class="section-head"><h3 id="todayTitle">আজকের হিসাব (Today)</h3><span class="pill" id="todayDatePill"></span></div>
+      <div class="panel">
+        <div class="today-grid" id="todayLiveGrid"></div>
+      </div>
+
       <div class="section-head">
         <h3 id="recentTitle">সাম্প্রতিক লেনদেন</h3>
         <button class="btn secondary" style="padding:6px 10px;font-size:11px;border-radius:10px" onclick="showPage('history')" id="seeAll">সব দেখুন</button>
@@ -207,6 +223,16 @@ textarea.field{min-height:64px;resize:vertical}
         <button class="btn" style="padding:7px 12px;font-size:12px" onclick="downloadMonthlyPDF()" id="pdfBtn">PDF ডাউনলোড</button>
       </div>
       <div class="panel" id="reportBox"></div>
+
+      <div class="section-head"><h3 id="chartTitle">দৈনিক চার্ট (১–৩০/৩১ তারিখ)</h3><span class="muted" id="chartMonthTag"></span></div>
+      <div class="panel">
+        <div class="chart-scroll">
+          <div class="chart-inner">
+            <canvas id="dailyChartCanvas"></canvas>
+          </div>
+        </div>
+      </div>
+
       <div class="section-head"><h3 id="shopReportTitle">দোকান অনুযায়ী হিসাব</h3></div>
       <div id="shopReportBox"></div>
     </section>
@@ -384,6 +410,7 @@ textarea.field{min-height:64px;resize:vertical}
 <script>
 const $=id=>document.getElementById(id);
 const KEY='dailyhisab_pro_v5';
+let dailyChart=null;
 
 const BD_GEO_EN = {
   "Dhaka": {
@@ -561,8 +588,8 @@ const CATS={
 };
 
 const TXT={
-  bn:{greeting:'আপনার মাসিক হিসাব',month:'হিসাবের মাস',allMonths:'সব মাস',expense:'নগদ খরচ',income:'মোট আয়',due:'মোট বাকি',remaining:'অবশিষ্ট ব্যালেন্স',quick:'দ্রুত এন্ট্রি',quickSub:'এক ক্লিকে হিসাব যোগ করুন',recent:'সাম্প্রতিক লেনদেন',see:'সব দেখুন',overview:'মাসের সারাংশ',history:'সব লেনদেন',report:'মাসিক রিপোর্ট',shopReport:'দোকান অনুযায়ী হিসাব',pdfBtn:'PDF ডাউনলোড',profile:'প্রোফাইল ও সেটিংস',home:'হোম',records:'হিসাব',calc:'ক্যালকুলেটর',reports:'রিপোর্ট',profileNav:'সেটিংস',market:'বাজার খরচ',daily:'দৈনন্দিন খরচ',gift:'গিফট/শপিং',lent:'ধার প্রদান',incomeBtn:'আয় যোগ',other:'অন্যান্য',all:'সব লেনদেন',search:'খুঁজুন...',noData:'এখনো কোনো হিসাব যোগ করা হয়নি।',spent:'নগদ খরচ',dueExp:'বাকি খরচ',earned:'আয়',lentTotal:'ধার প্রদান',repaid:'ধার ফেরত',total:'মোট',count:'টি লেনদেন',name:'নাম',div:'বিভাগ',dist:'জেলা',upz:'উপজেলা',addr:'ঠিকানা',selectDiv:'বিভাগ সিলেক্ট করুন',selectDist:'জেলা সিলেক্ট করুন',selectUpz:'উপজেলা সিলেক্ট করুন',currency:'মুদ্রা',save:'তথ্য সংরক্ষণ',settings:'ভাষা ও ব্যাকআপ',language:'ভাষা / Language',export:'Backup ডাউনলোড',import:'Restore',upload:'ছবি আপলোড',entry:'নতুন এন্ট্রি',type:'হিসাবের ধরন',payMode:'পরিশোধের ধরন',cashLbl:'নগদ (বিয়োগ হবে)',dueLbl:'বাকি (বিয়োগ হবে না)',category:'ক্যাটাগরি',amount:'টাকার পরিমাণ',description:'বিবরণ',shop:'দোকানের নাম (সিলেক্ট করুন বা নতুন লিখুন)',person:'ব্যক্তির নাম (ধার হলে)',date:'তারিখ',note:'নোট (ঐচ্ছিক)',cancel:'বাতিল',saveEntry:'সংরক্ষণ',edit:'এডিট',delete:'মুছুন',payBtn:'বাকি পরিশোধ',retBtn:'ফেরত নিন',confirmDelete:'এই হিসাবটি মুছে ফেলবেন?',saved:'হিসাব সংরক্ষণ হয়েছে',needAmount:'সঠিক টাকার পরিমাণ লিখুন',backupNote:'সব হিসাব আপনার ফোনের লোকাল স্টোরেজে সংরক্ষিত থাকে।',overviewEmpty:'এই মাসে কোনো নগদ খরচ নেই।',calcTitle:'হিসাব ক্যালকুলেটর',useCalc:'এই টাকা নতুন এন্ট্রিতে বসান',settleTitle:'তারিখ নির্বাচন করুন',settleDateLabel:'পরিশোধ / ফেরতের তারিখ',settleConfirm:'নিশ্চিত করুন',generalShop:'সাধারণ / দোকান ছাড়া'},
-  en:{greeting:'Your monthly overview',month:'Accounting month',allMonths:'All months',expense:'Cash expense',income:'Total income',due:'Total due',remaining:'Balance',quick:'Quick entry',quickSub:'Add a record in one tap',recent:'Recent transactions',see:'See all',overview:'Monthly summary',history:'All transactions',report:'Monthly report',shopReport:'Shop-wise summary',pdfBtn:'Download PDF',profile:'Profile & Settings',home:'Home',records:'Records',calc:'Calculator',reports:'Report',profileNav:'Settings',market:'Groceries',daily:'Daily',gift:'Gifts/Shop',lent:'Money lent',incomeBtn:'Add income',other:'Others',all:'All transactions',search:'Search...',noData:'No records yet.',spent:'Cash expense',dueExp:'Due expense',earned:'Income',lentTotal:'Money lent',repaid:'Loan repaid',total:'Total',count:'transactions',name:'Name',div:'Division',dist:'District',upz:'Upazila',addr:'Address',selectDiv:'Select Division',selectDist:'Select District',selectUpz:'Select Upazila',currency:'Currency',save:'Save profile',settings:'Language & Backup',language:'Language / ভাষা',export:'Download backup',import:'Restore',upload:'Upload photo',entry:'New entry',type:'Transaction type',payMode:'Payment mode',cashLbl:'Cash (Deduct)',dueLbl:'Due (No deduct)',category:'Category',amount:'Amount',description:'Description',shop:'Shop name (select or type new)',person:'Person name (for loan)',date:'Date',note:'Note (optional)',cancel:'Cancel',saveEntry:'Save',edit:'Edit',delete:'Delete',payBtn:'Pay Due',retBtn:'Mark Returned',confirmDelete:'Delete this record?',saved:'Record saved',needAmount:'Enter a valid amount',backupNote:'All records are saved in local storage.',overviewEmpty:'No cash expenses this month.',calcTitle:'Calculator',useCalc:'Use result in new entry',settleTitle:'Select Date',settleDateLabel:'Settlement / Return Date',settleConfirm:'Confirm',generalShop:'General / No Shop'}
+  bn:{greeting:'আপনার মাসিক হিসাব',month:'হিসাবের মাস',allMonths:'সব মাস',expense:'নগদ খরচ',income:'মোট আয়',due:'মোট বাকি',remaining:'অবশিষ্ট ব্যালেন্স',quick:'দ্রুত এন্ট্রি',quickSub:'এক ক্লিকে হিসাব যোগ করুন',todayTitle:'আজকের হিসাব (Today)',chartTitle:'দৈনিক চার্ট (১–৩০/৩১ তারিখ)',recent:'সাম্প্রতিক লেনদেন',see:'সব দেখুন',overview:'মাসের সারাংশ',history:'সব লেনদেন',report:'মাসিক রিপোর্ট',shopReport:'দোকান অনুযায়ী হিসাব',pdfBtn:'PDF ডাউনলোড',profile:'প্রোফাইল ও সেটিংস',home:'হোম',records:'হিসাব',calc:'ক্যালকুলেটর',reports:'রিপোর্ট',profileNav:'সেটিংস',market:'বাজার খরচ',daily:'দৈনন্দিন খরচ',gift:'গিফট/শপিং',lent:'ধার প্রদান',incomeBtn:'আয় যোগ',other:'অন্যান্য',all:'সব লেনদেন',search:'খুঁজুন...',noData:'এখনো কোনো হিসাব যোগ করা হয়নি।',spent:'নগদ খরচ',dueExp:'বাকি খরচ',earned:'আয়',lentTotal:'ধার প্রদান',repaid:'ধার ফেরত',total:'মোট',count:'টি লেনদেন',name:'নাম',div:'বিভাগ',dist:'জেলা',upz:'উপজেলা',addr:'ঠিকানা',selectDiv:'বিভাগ সিলেক্ট করুন',selectDist:'জেলা সিলেক্ট করুন',selectUpz:'উপজেলা সিলেক্ট করুন',currency:'মুদ্রা',save:'তথ্য সংরক্ষণ',settings:'ভাষা ও ব্যাকআপ',language:'ভাষা / Language',export:'Backup ডাউনলোড',import:'Restore',upload:'ছবি আপলোড',entry:'নতুন এন্ট্রি',type:'হিসাবের ধরন',payMode:'পরিশোধের ধরন',cashLbl:'নগদ (বিয়োগ হবে)',dueLbl:'বাকি (বিয়োগ হবে না)',category:'ক্যাটাগরি',amount:'টাকার পরিমাণ',description:'বিবরণ',shop:'দোকানের নাম (সিলেক্ট করুন বা নতুন লিখুন)',person:'ব্যক্তির নাম (ধার হলে)',date:'তারিখ',note:'নোট (ঐচ্ছিক)',cancel:'বাতিল',saveEntry:'সংরক্ষণ',edit:'এডিট',delete:'মুছুন',payBtn:'বাকি পরিশোধ',retBtn:'ফেরত নিন',confirmDelete:'এই হিসাবটি মুছে ফেলবেন?',saved:'হিসাব সংরক্ষণ হয়েছে',needAmount:'সঠিক টাকার পরিমাণ লিখুন',backupNote:'সব হিসাব আপনার ফোনের লোকাল স্টোরেজে সংরক্ষিত থাকে।',overviewEmpty:'এই মাসে কোনো নগদ খরচ নেই।',calcTitle:'হিসাব ক্যালকুলেটর',useCalc:'এই টাকা নতুন এন্ট্রিতে বসান',settleTitle:'তারিখ নির্বাচন করুন',settleDateLabel:'পরিশোধ / ফেরতের তারিখ',settleConfirm:'নিশ্চিত করুন',generalShop:'সাধারণ / দোকান ছাড়া'},
+  en:{greeting:'Your monthly overview',month:'Accounting month',allMonths:'All months',expense:'Cash expense',income:'Total income',due:'Total due',remaining:'Balance',quick:'Quick entry',quickSub:'Add a record in one tap',todayTitle:'Today Live Summary',chartTitle:'Daily Chart (Day 1–30/31)',recent:'Recent transactions',see:'See all',overview:'Monthly summary',history:'All transactions',report:'Monthly report',shopReport:'Shop-wise summary',pdfBtn:'Download PDF',profile:'Profile & Settings',home:'Home',records:'Records',calc:'Calculator',reports:'Report',profileNav:'Settings',market:'Groceries',daily:'Daily',gift:'Gifts/Shop',lent:'Money lent',incomeBtn:'Add income',other:'Others',all:'All transactions',search:'Search...',noData:'No records yet.',spent:'Cash expense',dueExp:'Due expense',earned:'Income',lentTotal:'Money lent',repaid:'Loan repaid',total:'Total',count:'transactions',name:'Name',div:'Division',dist:'District',upz:'Upazila',addr:'Address',selectDiv:'Select Division',selectDist:'Select District',selectUpz:'Select Upazila',currency:'Currency',save:'Save profile',settings:'Language & Backup',language:'Language / ভাষা',export:'Download backup',import:'Restore',upload:'Upload photo',entry:'New entry',type:'Transaction type',payMode:'Payment mode',cashLbl:'Cash (Deduct)',dueLbl:'Due (No deduct)',category:'Category',amount:'Amount',description:'Description',shop:'Shop name (select or type new)',person:'Person name (for loan)',date:'Date',note:'Note (optional)',cancel:'Cancel',saveEntry:'Save',edit:'Edit',delete:'Delete',payBtn:'Pay Due',retBtn:'Mark Returned',confirmDelete:'Delete this record?',saved:'Record saved',needAmount:'Enter a valid amount',backupNote:'All records are saved in local storage.',overviewEmpty:'No cash expenses this month.',calcTitle:'Calculator',useCalc:'Use result in new entry',settleTitle:'Select Date',settleDateLabel:'Settlement / Return Date',settleConfirm:'Confirm',generalShop:'General / No Shop'}
 };
 
 const t=k=>(TXT[lang]||TXT.bn)[k]||k;
@@ -627,9 +654,32 @@ function renderAll(){
   $('greeting').textContent=data.profile?.name||t('greeting');
 
   syncShops();
-  renderQuick();renderRecent();renderOverview();
+  renderQuick();
+  renderTodayLive();
+  renderRecent();
+  renderOverview();
   if($('historyPage').classList.contains('active'))renderHistory();
   if($('reportPage').classList.contains('active'))renderReport();
+}
+
+function renderTodayLive(){
+  const today=localDateStr();
+  $('todayDatePill').textContent=today;
+  const tr=data.records.filter(x=>x.date===today);
+  const cash=tr.filter(x=>x.type==='expense'&&x.payMode!=='due').reduce((s,x)=>s+Number(x.amount||0),0);
+  const due=tr.filter(x=>x.type==='expense'&&x.payMode==='due').reduce((s,x)=>s+Number(x.amount||0),0);
+  const lent=tr.filter(x=>x.type==='lent').reduce((s,x)=>s+Number(x.amount||0),0);
+  const gift=tr.filter(x=>x.type==='expense'&&x.category==='gift').reduce((s,x)=>s+Number(x.amount||0),0);
+  const inc=tr.filter(x=>x.type==='income').reduce((s,x)=>s+Number(x.amount||0),0);
+  const rep=tr.filter(x=>x.type==='repay').reduce((s,x)=>s+Number(x.amount||0),0);
+
+  $('todayLiveGrid').innerHTML=`
+    <div class="today-item"><small>${lang==='bn'?'নগদ খরচ':'Cash'}</small><b class="negative">${fmt(cash)}</b></div>
+    <div class="today-item"><small>${lang==='bn'?'বাকি':'Due'}</small><b class="amber">${fmt(due)}</b></div>
+    <div class="today-item"><small>${lang==='bn'?'ধার':'Lent'}</small><b class="blue">${fmt(lent)}</b></div>
+    <div class="today-item"><small>${lang==='bn'?'গিফট/শপিং':'Gift'}</small><b style="color:#9333ea">${fmt(gift)}</b></div>
+    <div class="today-item"><small>${lang==='bn'?'আয়':'Income'}</small><b class="positive">${fmt(inc)}</b></div>
+    <div class="today-item"><small>${lang==='bn'?'পরিশোধ/ফেরত':'Repaid'}</small><b style="color:#0284c7">${fmt(rep)}</b></div>`;
 }
 
 function syncShops(){
@@ -698,6 +748,61 @@ function renderHistory(){
   $('txCount').textContent=a.length+' '+t('count');
   $('historyList').innerHTML=a.length?a.map(x=>txHtml(x,true)).join(''):`<div class="empty">${t('noData')}</div>`;
 }
+
+function renderDailyChart(){
+  const canvas=$('dailyChartCanvas');
+  if(!canvas || typeof Chart==='undefined')return;
+  const m=monthKey();
+  const targetYm=(m==='ALL')?localDateStr().slice(0,7):m;
+  const [yr,mo]=targetYm.split('-').map(Number);
+  const daysInMonth=new Date(yr,mo,0).getDate();
+  $('chartMonthTag').textContent=targetYm;
+
+  const labels=[],income=[],daily=[],gift=[],lent=[],repay=[],due=[];
+  for(let d=1;d<=daysInMonth;d++){
+    labels.push(String(d));
+    income.push(0);daily.push(0);gift.push(0);lent.push(0);repay.push(0);due.push(0);
+  }
+  data.records.filter(x=>String(x.date||'').slice(0,7)===targetYm).forEach(x=>{
+    const day=parseInt(String(x.date).slice(8,10),10);
+    if(!(day>=1 && day<=daysInMonth))return;
+    const i=day-1,amt=Number(x.amount||0);
+    if(x.type==='income')income[i]+=amt;
+    else if(x.type==='repay')repay[i]+=amt;
+    else if(x.type==='lent')lent[i]+=amt;
+    else if(x.type==='expense'){
+      if(x.payMode==='due')due[i]+=amt;
+      else if(x.category==='gift')gift[i]+=amt;
+      else daily[i]+=amt;
+    }
+  });
+
+  if(dailyChart)dailyChart.destroy();
+  dailyChart=new Chart(canvas.getContext('2d'),{
+    type:'bar',
+    data:{
+      labels,
+      datasets:[
+        {label:lang==='bn'?'আয়':'Income',data:income,backgroundColor:'#059669'},
+        {label:lang==='bn'?'দৈনিক খরচ':'Daily',data:daily,backgroundColor:'#e11d48'},
+        {label:lang==='bn'?'গিফট':'Gift',data:gift,backgroundColor:'#9333ea'},
+        {label:lang==='bn'?'ধার':'Lent',data:lent,backgroundColor:'#2563eb'},
+        {label:lang==='bn'?'পরিশোধ/ফেরত':'Repaid',data:repay,backgroundColor:'#0284c7'},
+        {label:lang==='bn'?'বাকি':'Due',data:due,backgroundColor:'#d97706'}
+      ]
+    },
+    options:{
+      responsive:true,
+      maintainAspectRatio:false,
+      plugins:{legend:{position:'bottom',labels:{boxWidth:10,font:{size:11}}}},
+      scales:{
+        x:{stacked:true,grid:{display:false}},
+        y:{stacked:true,beginAtZero:true,ticks:{font:{size:10}}}
+      }
+    }
+  });
+}
+
 function renderReport(){
   const a=monthRecords();
   const inc=a.filter(x=>x.type==='income').reduce((s,x)=>s+Number(x.amount||0),0);
@@ -714,6 +819,8 @@ function renderReport(){
     <div class="statline"><span>${t('dueExp')}</span><b class="amber">${fmt(dueExp)}</b></div>
     <div class="statline"><b>${t('remaining')}</b><b class="${rem>=0?'positive':'negative'}">${fmt(rem)}</b></div>
     <div class="statline"><span>${t('total')}</span><b>${a.length} ${t('count')}</b></div>`;
+
+  renderDailyChart();
 
   const groups={};
   a.filter(x=>x.type==='expense').forEach(x=>{
@@ -916,11 +1023,11 @@ function downloadMonthlyPDF(){
   const wrap=$('pdfReportWrap');
   wrap.style.display='block';
   html2pdf().set({
-    margin:8,
+    margin:6,
     filename:`Daily-Hisab-${monthKey()||'report'}.pdf`,
-    image:{type:'jpeg',quality:0.98},
-    html2canvas:{scale:2,useCORS:true},
-    jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}
+    image:{type:'png',quality:1},
+    html2canvas:{scale:4,useCORS:true,backgroundColor:'#ffffff',letterRendering:true},
+    jsPDF:{unit:'mm',format:'a4',orientation:'portrait',compress:true}
   }).from(wrap).save().then(()=>{wrap.style.display='none'});
 }
 
@@ -931,7 +1038,7 @@ function setLanguage(v){
   populateMonths();applyLanguage();loadProfile();renderAll();
 }
 function applyLanguage(){
-  const map={monthLabel:'month',totalExpenseLabel:'expense',incomeLabel:'income',dueLabel:'due',remainingLabel:'remaining',quickTitle:'quick',quickSub:'quickSub',recentTitle:'recent',seeAll:'see',monthOverviewTitle:'overview',historyTitle:'history',reportTitle:'report',shopReportTitle:'shopReport',pdfBtn:'pdfBtn',profileTitle:'profile',navHome:'home',navHistory:'records',navCalc:'calc',navReport:'reports',navProfile:'profileNav',uploadPhoto:'upload',nameLabel:'name',divLabel:'div',distLabel:'dist',upzLabel:'upz',addrLabel:'addr',currencyLabel:'currency',saveProfileBtn:'save',settingsTitle:'settings',languageLabel:'language',exportBtn:'export',importBtn:'import',entryTitle:'entry',typeLabel:'type',payModeLabel:'payMode',lblCash:'cashLbl',lblDue:'dueLbl',categoryLabel:'category',amountLabel:'amount',descriptionLabel:'description',shopLabel:'shop',personLabel:'person',dateLabel:'date',noteLabel:'note',cancelBtn:'cancel',saveEntryBtn:'saveEntry',backupNote:'backupNote',calcTitle:'calcTitle',useCalcBtn:'useCalc',settleTitle:'settleTitle',settleDateLabel:'settleDateLabel',settleConfirm:'settleConfirm'};
+  const map={monthLabel:'month',totalExpenseLabel:'expense',incomeLabel:'income',dueLabel:'due',remainingLabel:'remaining',quickTitle:'quick',quickSub:'quickSub',todayTitle:'todayTitle',chartTitle:'chartTitle',recentTitle:'recent',seeAll:'see',monthOverviewTitle:'overview',historyTitle:'history',reportTitle:'report',shopReportTitle:'shopReport',pdfBtn:'pdfBtn',profileTitle:'profile',navHome:'home',navHistory:'records',navCalc:'calc',navReport:'reports',navProfile:'profileNav',uploadPhoto:'upload',nameLabel:'name',divLabel:'div',distLabel:'dist',upzLabel:'upz',addrLabel:'addr',currencyLabel:'currency',saveProfileBtn:'save',settingsTitle:'settings',languageLabel:'language',exportBtn:'export',importBtn:'import',entryTitle:'entry',typeLabel:'type',payModeLabel:'payMode',lblCash:'cashLbl',lblDue:'dueLbl',categoryLabel:'category',amountLabel:'amount',descriptionLabel:'description',shopLabel:'shop',personLabel:'person',dateLabel:'date',noteLabel:'note',cancelBtn:'cancel',saveEntryBtn:'saveEntry',backupNote:'backupNote',calcTitle:'calcTitle',useCalcBtn:'useCalc',settleTitle:'settleTitle',settleDateLabel:'settleDateLabel',settleConfirm:'settleConfirm'};
   Object.entries(map).forEach(([id,k])=>{if($(id))$(id).textContent=t(k)});
   $('searchTx').placeholder=t('search');$('topLangBtn').textContent=lang==='bn'?'EN':'বাংলা';
   $('filterType').options[0].text=t('all');$('filterType').options[1].text=t('spent');$('filterType').options[2].text=t('dueExp');$('filterType').options[3].text=t('earned');$('filterType').options[4].text=t('lentTotal');$('filterType').options[5].text=t('repaid');
