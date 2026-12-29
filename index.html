@@ -1,1230 +1,1849 @@
+```html
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="bn" class="dark">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0d5c4d">
-<title>Daily Hisab — দৈনিক হিসাব</title>
-<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-<style>
-:root{
-  --primary:#0d5c4d;--primary-light:#14836e;--accent:#10b981;
-  --bg:#f2f6f5;--card:#ffffff;--text:#0f1f1c;--muted:#647873;
-  --line:#e3ece9;--red:#e11d48;--green:#059669;--amber:#d97706;--blue:#2563eb;
-  --shadow:0 10px 30px rgba(13,92,77,.07);--shadow-sm:0 4px 12px rgba(13,92,77,.05);
-}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:#e6eeec;color:var(--text);font-family:'Hind Siliguri','Plus Jakarta Sans',system-ui,sans-serif}
-button,input,select,textarea{font:inherit}
-button{cursor:pointer}
-.app{max-width:500px;margin:auto;min-height:100dvh;background:var(--bg);padding-bottom:92px;box-shadow:0 0 40px rgba(0,0,0,.08);position:relative}
-
-.top{background:linear-gradient(145deg,#094237 0%,#0d5c4d 50%,#14836e 100%);color:#fff;padding:20px 18px 28px;border-radius:0 0 28px 28px;box-shadow:0 8px 24px rgba(13,92,77,.25)}
-.topline{display:flex;justify-content:space-between;align-items:center}
-.brand-wrap{display:flex;align-items:center;gap:10px}
-.brand-icon{width:40px;height:40px;border-radius:14px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:20px;font-weight:800;border:1px solid rgba(255,255,255,.25)}
-.brand{font-weight:800;font-size:19px;line-height:1.15}
-.top small{opacity:.88;font-size:12px}
-.top-actions{display:flex;align-items:center;gap:8px}
-.lang-pill{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);color:#fff;padding:6px 12px;border-radius:20px;font-size:12px;font-weight:700}
-.profile-mini{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.2);display:grid;place-items:center;overflow:hidden;border:2px solid rgba(255,255,255,.7);padding:0}
-.profile-mini img{width:100%;height:100%;object-fit:cover}
-
-.monthrow{display:flex;align-items:flex-end;justify-content:space-between;margin-top:18px;background:rgba(255,255,255,.12);padding:12px 14px;border-radius:16px;border:1px solid rgba(255,255,255,.16);gap:10px}
-.monthrow select{background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:10px;padding:6px 10px;font-size:13px;font-weight:600;margin-top:4px;outline:none}
-.monthrow option{color:#0f1f1c}
-.balance-main{text-align:right}
-.balance-main .amount{font-size:27px;font-weight:800;line-height:1.1;margin-top:2px}
-
-.summary{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin:-16px 14px 14px;position:relative;z-index:2}
-.sumcard{background:var(--card);border-radius:16px;padding:12px 10px;box-shadow:var(--shadow);text-align:center}
-.sumcard small{color:var(--muted);font-size:11px;font-weight:600;display:block}
-.sumcard strong{display:block;font-size:15px;font-weight:800;margin-top:4px}
-.positive{color:var(--green)}.negative{color:var(--red)}.amber{color:var(--amber)}.blue{color:var(--blue)}
-
-.content{padding:0 14px}
-.section-head{display:flex;align-items:center;justify-content:space-between;margin:18px 0 10px}
-.section-head h3{margin:0;font-size:15px;font-weight:800;color:#142824}
-.muted{color:var(--muted);font-size:12px}
-
-.quickgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.quick{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px 6px;text-align:center;box-shadow:var(--shadow-sm);color:var(--text)}
-.quick:active{transform:scale(.96)}
-.quick .ico{width:42px;height:42px;border-radius:14px;background:#eef6f4;display:grid;place-items:center;font-size:21px;margin:0 auto 6px}
-.quick span:last-child{font-size:12px;font-weight:700}
-
-/* Today Live Grid */
-.today-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.today-item{background:#f7fbfa;border:1px solid var(--line);border-radius:13px;padding:10px 6px;text-align:center}
-.today-item small{display:block;font-size:10.5px;color:var(--muted);font-weight:600}
-.today-item b{display:block;font-size:13.5px;font-weight:800;margin-top:3px}
-
-/* Daily Chart */
-.chart-scroll{overflow-x:auto;padding-bottom:4px}
-.chart-inner{min-width:680px;height:250px;position:relative}
-
-.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:var(--shadow-sm)}
-.tx{display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:1px solid var(--line)}
-.tx:last-child{border:0;padding-bottom:0}.tx:first-child{padding-top:0}
-.txicon{width:42px;height:42px;border-radius:14px;background:#edf6f3;display:grid;place-items:center;font-size:19px;flex:none}
-.txmain{flex:1;min-width:0}
-.txmain b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.txmain small{color:var(--muted);font-size:11.5px;display:block;margin-top:2px}
-.txamount{font-weight:800;font-size:14px;text-align:right;white-space:nowrap}
-.badge{display:inline-block;font-size:10px;padding:2px 7px;border-radius:20px;font-weight:700;margin-top:3px}
-.b-cash{background:#dcfce7;color:#166534}.b-due{background:#fef3c7;color:#92400e}.b-loan{background:#dbeafe;color:#1e40af}.b-repay{background:#e0e7ff;color:#3730a3}
-.tag{font-size:10.5px;padding:4px 8px;border-radius:8px;border:0;background:#f0f5f3;color:#364c46;font-weight:600}
-.tag.pay{background:var(--amber);color:#fff}.tag.ret{background:var(--green);color:#fff}.tag.del{background:#fee2e2;color:var(--red)}
-
-.bottom{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(500px,100%);height:68px;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);border-top:1px solid var(--line);display:flex;justify-content:space-around;z-index:5}
-.navbtn{border:0;background:none;color:var(--muted);font-size:10.5px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:56px}
-.navbtn i{font-style:normal;font-size:20px}.navbtn.active{color:var(--primary);font-weight:800}
-
-.fab{position:fixed;bottom:82px;right:max(18px,calc((100vw - 468px)/2));background:linear-gradient(135deg,var(--primary),var(--primary-light));color:#fff;border:0;border-radius:50%;width:56px;height:56px;font-size:28px;box-shadow:0 8px 22px rgba(13,92,77,.4);z-index:4;display:grid;place-items:center}
-
-.page{display:none}.page.active{display:block}
-.formrow{margin:11px 0}.formrow label{display:block;font-size:12.5px;font-weight:700;margin-bottom:5px;color:#1e3530}
-.field{width:100%;padding:11px 13px;border:1.5px solid #dbe5e2;border-radius:12px;background:#f9fbfb;color:var(--text);outline:none;font-size:14px}
-.field:focus{border-color:var(--primary);background:#fff}
-textarea.field{min-height:64px;resize:vertical}
-.btn{border:0;background:linear-gradient(135deg,var(--primary),var(--primary-light));color:#fff;border-radius:12px;padding:12px 16px;font-weight:700;font-size:14px}
-.btn.full{width:100%}.btn.secondary{background:#e7f2ef;color:var(--primary)}.btnrow{display:flex;gap:8px}.btnrow>*{flex:1}
-.radio-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.radio-card input{display:none}
-.radio-card label{display:block;text-align:center;padding:10px;margin:0;border:1.5px solid #dbe5e2;border-radius:12px;background:#f9fbfb;font-size:12.5px;font-weight:700;cursor:pointer}
-.radio-card input:checked + label{background:#e6f5f1;border-color:var(--primary);color:var(--primary)}
-.pill{display:inline-block;border-radius:20px;padding:4px 10px;background:#e6f5f1;color:var(--primary);font-size:11px;font-weight:700}
-.empty{text-align:center;color:var(--muted);padding:24px 8px;font-size:13px}
-.statline{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
-.statline:last-child{border:0}
-.bar{height:8px;background:#eaf1ef;border-radius:9px;overflow:hidden;margin-top:6px}
-.bar>span{display:block;height:100%;background:linear-gradient(90deg,var(--primary),var(--accent));border-radius:9px}
-.profilepic{width:84px;height:84px;border-radius:50%;object-fit:cover;background:#e6f5f1;border:3px solid var(--primary)}
-.notice{font-size:12px;color:var(--muted);line-height:1.5;background:#f0f5f3;padding:11px;border-radius:12px;margin-top:10px}
-.hidden{display:none!important}
-
-.modalback{position:fixed;inset:0;background:rgba(10,25,21,.6);z-index:10;display:none;align-items:flex-end;justify-content:center}
-.modalback.show{display:flex}
-.modal{width:min(500px,100%);background:#fff;border-radius:24px 24px 0 0;padding:20px 17px calc(22px + env(safe-area-inset-bottom));max-height:92dvh;overflow:auto}
-.modalhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
-.modalhead h3{margin:0;font-size:17px}.close{border:0;background:#edf3f1;border-radius:50%;width:32px;height:32px;font-size:19px;font-weight:700}
-
-.calc-display{background:#0f1f1c;color:#fff;padding:16px 14px;border-radius:16px;text-align:right;font-size:28px;font-weight:700;margin-bottom:12px;min-height:66px;word-break:break-all}
-.calc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.calc-btn{padding:15px 0;border:0;border-radius:14px;font-size:18px;font-weight:700;background:#eef4f2;color:var(--text)}
-.calc-btn.op{background:#d7eee8;color:var(--primary)}.calc-btn.eq{background:var(--primary);color:#fff;grid-column:span 2}.calc-btn.clr{background:#fee2e2;color:var(--red)}
-
-.toast{position:fixed;top:16px;left:50%;transform:translateX(-50%) translateY(-80px);background:#0f1f1c;color:#fff;padding:10px 18px;border-radius:999px;font-size:13px;font-weight:700;z-index:50;transition:.25s;box-shadow:0 8px 20px rgba(0,0,0,.2)}
-.toast.show{transform:translateX(-50%) translateY(0)}
-
-/* Shop Dropdown */
-.shop-combo{position:relative}
-.shop-dd{position:absolute;top:100%;left:0;right:0;background:#fff;border:1.5px solid var(--primary);border-radius:12px;margin-top:4px;max-height:170px;overflow:auto;z-index:25;box-shadow:0 10px 24px rgba(0,0,0,.12);display:none}
-.shop-dd.show{display:block}
-.shop-opt{padding:10px 13px;font-size:13.5px;border-bottom:1px solid var(--line);cursor:pointer}
-.shop-opt:last-child{border:0}
-.shop-opt:hover{background:#eef6f4}
-
-.m2vai-footer{margin-top:18px;padding:14px;background:#fff;border:1px solid var(--line);border-radius:18px;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:var(--shadow-sm)}
-.m2vai-link{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);font-weight:800;font-size:14px}
-.yt-logo{width:34px;height:24px;border-radius:7px;background:#ff0000;display:grid;place-items:center;flex:none}
-.yt-logo::before{content:'';width:0;height:0;border-style:solid;border-width:5px 0 5px 10px;border-color:transparent transparent transparent #fff;margin-left:2px}
-
-/* Refined A4 PDF Report (Exact fit inside A4 printable width) */
-#pdfReportWrap{
-  display:none;
-  width:720px;
-  max-width:720px;
-  background:#ffffff;
-  color:#0f1f1c;
-  padding:16px 18px;
-  box-sizing:border-box;
-  font-family:'Hind Siliguri','Plus Jakarta Sans',sans-serif;
-  overflow:hidden;
-  overflow-wrap:anywhere;
-  word-break:break-word;
-}
-.pdf-banner{
-  background:linear-gradient(135deg,#094237 0%,#0d5c4d 60%,#14836e 100%);
-  color:#ffffff;
-  border-radius:14px;
-  padding:15px 16px;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:12px;
-  margin-bottom:12px;
-  page-break-inside:avoid;
-}
-.pdf-banner-left{display:flex;align-items:center;gap:12px;min-width:0;flex:1}
-.pdf-banner img{
-  width:58px;height:58px;border-radius:50%;object-fit:cover;
-  border:2.5px solid rgba(255,255,255,.85);background:#e6f5f1;flex:none;
-}
-.pdf-banner h2{margin:0;font-size:19px;font-weight:800;line-height:1.2}
-.pdf-user{font-size:13px;font-weight:700;margin-top:2px;opacity:.96}
-.pdf-addr{font-size:11px;opacity:.9;margin-top:2px;line-height:1.3}
-.pdf-meta-box{
-  background:rgba(255,255,255,.16);
-  border:1px solid rgba(255,255,255,.28);
-  border-radius:10px;
-  padding:7px 10px;
-  text-align:right;
-  flex:none;
-  max-width:170px;
-}
-.pdf-meta-box small{display:block;font-size:10px;opacity:.88}
-.pdf-meta-box strong{display:block;font-size:12px;font-weight:800;margin-top:2px}
-
-.pdf-grid{
-  display:grid;
-  grid-template-columns:repeat(4,minmax(0,1fr));
-  gap:8px;
-  margin-bottom:10px;
-  page-break-inside:avoid;
-}
-.pdf-box{
-  background:#f7fbfa;
-  border:1px solid #d5e4df;
-  border-top:3px solid #0d5c4d;
-  border-radius:10px;
-  padding:8px 6px;
-  text-align:center;
-  min-width:0;
-}
-.pdf-box.inc{border-top-color:#059669}
-.pdf-box.exp{border-top-color:#e11d48}
-.pdf-box.due{border-top-color:#d97706}
-.pdf-box.rem{border-top-color:#0d5c4d}
-.pdf-box small{display:block;font-size:10.5px;color:#556b65;font-weight:700}
-.pdf-box b{display:block;font-size:14px;font-weight:800;margin-top:2px;color:#0f1f1c}
-
-.pdf-subbar{
-  display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:8px;
-  margin-bottom:14px;
-  page-break-inside:avoid;
-}
-.pdf-subcard{
-  border:1px solid #e2ece8;
-  border-radius:9px;
-  padding:7px 10px;
-  background:#ffffff;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:6px;
-  font-size:11.5px;
-}
-.pdf-subcard span{color:#556b65;font-weight:600}
-.pdf-subcard b{font-weight:800;white-space:nowrap}
-
-.pdf-section-title{
-  font-size:13.5px;font-weight:800;color:#0d5c4d;
-  margin:0 0 8px;padding-bottom:4px;border-bottom:1.5px solid #dce8e4;
-  page-break-after:avoid;
-}
-.pdf-shop-block{
-  border:1px solid #d5e3de;
-  border-radius:10px;
-  margin-bottom:10px;
-  overflow:hidden;
-  background:#ffffff;
-  page-break-inside:avoid;
-}
-.pdf-shop-head{
-  background:#edf6f3;
-  padding:7px 10px;
-  font-weight:800;
-  font-size:12px;
-  color:#0f1f1c;
-  display:flex;
-  justify-content:space-between;
-  align-items:flex-start;
-  gap:8px;
-}
-.pdf-shop-name{min-width:0;flex:1}
-.pdf-shop-totals{font-size:11px;font-weight:700;color:#364c46;text-align:right;flex-shrink:0;max-width:250px}
-.pdf-table{
-  width:100%;
-  table-layout:fixed;
-  border-collapse:collapse;
-  font-size:11px;
-}
-.pdf-table th{
-  background:#f8fbfa;
-  color:#475569;
-  font-weight:700;
-  padding:5.5px 7px;
-  text-align:left;
-  border-top:1px solid #e2ece8;
-  border-bottom:1px solid #e2ece8;
-}
-.pdf-table td{
-  padding:5.5px 7px;
-  border-top:1px solid #edf2f0;
-  vertical-align:top;
-  overflow-wrap:anywhere;
-}
-.pdf-pill{
-  display:inline-block;padding:1.5px 6px;border-radius:999px;font-size:9.5px;font-weight:700;white-space:nowrap;
-}
-.pdf-pill.cash{background:#dcfce7;color:#166534}
-.pdf-pill.due{background:#fef3c7;color:#92400e}
-
-.pdf-footer{
-  margin-top:14px;
-  padding-top:10px;
-  border-top:1.5px solid #dce8e4;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  font-size:10.5px;
-  color:#556b65;
-  page-break-inside:avoid;
-}
-.pdf-brand{display:inline-flex;align-items:center;gap:7px;font-weight:800;color:#0f1f1c}
-</style>
-</head>
-<body>
-
-<div id="toast" class="toast"></div>
-
-<div id="app" class="app">
-  <div class="top">
-    <div class="topline">
-      <div class="brand-wrap">
-        <div class="brand-icon">৳</div>
-        <div>
-          <div class="brand">Daily Hisab</div>
-          <small id="greeting">আপনার মাসিক হিসাব</small>
-        </div>
-      </div>
-      <div class="top-actions">
-        <button class="lang-pill" id="topLangBtn" onclick="toggleLanguage()">EN</button>
-        <button class="profile-mini" onclick="showPage('profile')" id="topAvatar">👤</button>
-      </div>
-    </div>
-    <div class="monthrow">
-      <div>
-        <small id="monthLabel">হিসাবের মাস</small><br>
-        <select id="monthSelect" onchange="renderAll()"></select>
-      </div>
-      <div class="balance-main">
-        <small id="remainingLabel">অবশিষ্ট ব্যালেন্স</small>
-        <div class="amount" id="remainingTop">৳০</div>
-      </div>
-    </div>
-  </div>
-
-  <div class="summary">
-    <div class="sumcard"><small id="incomeLabel">মোট আয়</small><strong class="positive" id="totalIncome">৳০</strong></div>
-    <div class="sumcard"><small id="totalExpenseLabel">নগদ খরচ</small><strong class="negative" id="totalExpense">৳০</strong></div>
-    <div class="sumcard"><small id="dueLabel">মোট বাকি</small><strong class="amber" id="totalDue">৳০</strong></div>
-  </div>
-
-  <main class="content">
-    <section id="homePage" class="page active">
-      <div class="section-head"><h3 id="quickTitle">দ্রুত এন্ট্রি</h3><span class="muted" id="quickSub">এক ক্লিকে হিসাব যোগ করুন</span></div>
-      <div class="quickgrid" id="quickGrid"></div>
-
-      <div class="section-head"><h3 id="todayTitle">আজকের হিসাব (Today)</h3><span class="pill" id="todayDatePill"></span></div>
-      <div class="panel">
-        <div class="today-grid" id="todayLiveGrid"></div>
-      </div>
-
-      <div class="section-head">
-        <h3 id="recentTitle">সাম্প্রতিক লেনদেন</h3>
-        <button class="btn secondary" style="padding:6px 10px;font-size:11px;border-radius:10px" onclick="showPage('history')" id="seeAll">সব দেখুন</button>
-      </div>
-      <div class="panel" id="recentList"></div>
-
-      <div class="section-head"><h3 id="monthOverviewTitle">মাসের সারাংশ</h3></div>
-      <div class="panel" id="monthOverview"></div>
-    </section>
-
-    <section id="historyPage" class="page">
-      <div class="section-head"><h3 id="historyTitle">সব লেনদেন</h3><span class="pill" id="txCount">0</span></div>
-      <div class="formrow"><input id="searchTx" class="field" placeholder="খুঁজুন..." oninput="renderHistory()"></div>
-      <div class="formrow">
-        <select id="filterType" class="field" onchange="renderHistory()">
-          <option value="all">সব লেনদেন</option>
-          <option value="expense">নগদ খরচ</option>
-          <option value="due">বাকি খরচ</option>
-          <option value="income">আয়</option>
-          <option value="lent">ধার প্রদান</option>
-          <option value="repay">ধার ফেরত</option>
-        </select>
-      </div>
-      <div class="panel" id="historyList"></div>
-    </section>
-
-    <section id="reportPage" class="page">
-      <div class="section-head">
-        <h3 id="reportTitle">মাসিক রিপোর্ট</h3>
-        <button class="btn" style="padding:7px 12px;font-size:12px" onclick="downloadMonthlyPDF()" id="pdfBtn">PDF ডাউনলোড</button>
-      </div>
-      <div class="panel" id="reportBox"></div>
-
-      <div class="section-head"><h3 id="chartTitle">দৈনিক চার্ট (১–৩০/৩১ তারিখ)</h3><span class="muted" id="chartMonthTag"></span></div>
-      <div class="panel">
-        <div class="chart-scroll">
-          <div class="chart-inner">
-            <canvas id="dailyChartCanvas"></canvas>
-          </div>
-        </div>
-      </div>
-
-      <div class="section-head"><h3 id="shopReportTitle">দোকান অনুযায়ী হিসাব</h3></div>
-      <div id="shopReportBox"></div>
-    </section>
-
-    <section id="calcPage" class="page">
-      <div class="section-head"><h3 id="calcTitle">হিসাব ক্যালকুলেটর</h3></div>
-      <div class="panel">
-        <div class="calc-display" id="calcDisplay">0</div>
-        <div class="calc-grid">
-          <button class="calc-btn clr" onclick="calcClear()">C</button>
-          <button class="calc-btn op" onclick="calcBack()">⌫</button>
-          <button class="calc-btn op" onclick="calcInput('%')">%</button>
-          <button class="calc-btn op" onclick="calcInput('/')">÷</button>
-          <button class="calc-btn" onclick="calcInput('7')">7</button>
-          <button class="calc-btn" onclick="calcInput('8')">8</button>
-          <button class="calc-btn" onclick="calcInput('9')">9</button>
-          <button class="calc-btn op" onclick="calcInput('*')">×</button>
-          <button class="calc-btn" onclick="calcInput('4')">4</button>
-          <button class="calc-btn" onclick="calcInput('5')">5</button>
-          <button class="calc-btn" onclick="calcInput('6')">6</button>
-          <button class="calc-btn op" onclick="calcInput('-')">−</button>
-          <button class="calc-btn" onclick="calcInput('1')">1</button>
-          <button class="calc-btn" onclick="calcInput('2')">2</button>
-          <button class="calc-btn" onclick="calcInput('3')">3</button>
-          <button class="calc-btn op" onclick="calcInput('+')">+</button>
-          <button class="calc-btn" onclick="calcInput('0')">0</button>
-          <button class="calc-btn" onclick="calcInput('.')">.</button>
-          <button class="calc-btn eq" onclick="calcEval()">=</button>
-        </div>
-        <button class="btn secondary full" style="margin-top:12px" onclick="useCalcResult()" id="useCalcBtn">এই টাকা নতুন এন্ট্রিতে বসান</button>
-      </div>
-    </section>
-
-    <section id="profilePage" class="page">
-      <div class="section-head"><h3 id="profileTitle">প্রোফাইল ও সেটিংস</h3></div>
-      <div class="panel">
-        <div style="text-align:center;padding:8px">
-          <img id="profilePreview" class="profilepic" alt="Profile">
-          <div style="margin-top:8px">
-            <label class="btn secondary" style="padding:7px 14px;font-size:12px;display:inline-block" for="photoInput" id="uploadPhoto">ছবি আপলোড</label>
-            <input id="photoInput" type="file" accept="image/*" class="hidden" onchange="uploadPhoto(event)">
-          </div>
-        </div>
-        <div class="formrow"><label id="nameLabel">নাম</label><input id="profileName" class="field"></div>
-        <div class="formrow"><label id="divLabel">বিভাগ</label><select id="profileDivision" class="field" onchange="onDivisionChange()"></select></div>
-        <div class="formrow"><label id="distLabel">জেলা</label><select id="profileDistrict" class="field" onchange="onDistrictChange()"></select></div>
-        <div class="formrow"><label id="upzLabel">উপজেলা</label><select id="profileUpazila" class="field"></select></div>
-        <div class="formrow"><label id="addrLabel">ঠিকানা</label><input id="profileAddress" class="field" placeholder="গ্রাম / রোড / বাসা"></div>
-        <div class="formrow">
-          <label id="currencyLabel">মুদ্রা</label>
-          <select id="currency" class="field">
-            <option value="৳">BDT — টাকা (৳)</option>
-            <option value="$">USD — Dollar ($)</option>
-            <option value="₹">INR — Rupee (₹)</option>
-          </select>
-        </div>
-        <button class="btn full" onclick="saveProfile()" id="saveProfileBtn">তথ্য সংরক্ষণ</button>
-      </div>
-
-      <div class="section-head"><h3 id="settingsTitle">ভাষা ও ব্যাকআপ</h3></div>
-      <div class="panel">
-        <div class="formrow" style="margin-top:0">
-          <label id="languageLabel">ভাষা / Language</label>
-          <select id="language" class="field" onchange="setLanguage(this.value)">
-            <option value="bn">বাংলা</option>
-            <option value="en">English</option>
-          </select>
-        </div>
-        <div class="btnrow">
-          <button class="btn secondary" onclick="exportData()" id="exportBtn">Backup ডাউনলোড</button>
-          <button class="btn secondary" onclick="document.getElementById('importFile').click()" id="importBtn">Restore</button>
-          <input id="importFile" type="file" accept="application/json" class="hidden" onchange="importData(event)">
-        </div>
-        <p class="notice" id="backupNote">সব হিসাব আপনার ফোনের লোকাল স্টোরেজে সংরক্ষিত থাকে।</p>
-      </div>
-    </section>
-
-    <div class="m2vai-footer">
-      <a class="m2vai-link" href="https://youtube.com/@m2vai" target="_blank" rel="noopener noreferrer">
-        <span class="yt-logo" aria-hidden="true"></span>
-        <span>Created by M2Vai</span>
-      </a>
-    </div>
-  </main>
-
-  <button class="fab" onclick="openEntry()">+</button>
-
-  <nav class="bottom">
-    <button class="navbtn active" data-page="home" onclick="showPage('home')"><i>🏠</i><span id="navHome">হোম</span></button>
-    <button class="navbtn" data-page="history" onclick="showPage('history')"><i>📋</i><span id="navHistory">হিসাব</span></button>
-    <button class="navbtn" data-page="calc" onclick="showPage('calc')"><i>🧮</i><span id="navCalc">ক্যালকুলেটর</span></button>
-    <button class="navbtn" data-page="report" onclick="showPage('report')"><i>📊</i><span id="navReport">রিপোর্ট</span></button>
-    <button class="navbtn" data-page="profile" onclick="showPage('profile')"><i>⚙️</i><span id="navProfile">সেটিংস</span></button>
-  </nav>
-</div>
-
-<!-- Entry Modal -->
-<div class="modalback" id="entryModal" onclick="if(event.target===this)closeEntry()">
-  <div class="modal">
-    <div class="modalhead"><h3 id="entryTitle">নতুন এন্ট্রি</h3><button class="close" onclick="closeEntry()">×</button></div>
-    <form onsubmit="event.preventDefault();saveEntry();">
-      <input id="entryId" type="hidden">
-      <div class="formrow">
-        <label id="typeLabel">হিসাবের ধরন</label>
-        <select id="entryType" class="field" onchange="updateCategories();togglePayMode();">
-          <option value="expense">খরচ</option>
-          <option value="income">আয়</option>
-          <option value="lent">ধার প্রদান</option>
-          <option value="repay">ধার ফেরত</option>
-        </select>
-      </div>
-      <div class="formrow" id="payModeWrap">
-        <label id="payModeLabel">পরিশোধের ধরন</label>
-        <div class="radio-row">
-          <div class="radio-card"><input type="radio" name="payMode" id="pmCash" value="cash" checked><label for="pmCash" id="lblCash">নগদ (বিয়োগ হবে)</label></div>
-          <div class="radio-card"><input type="radio" name="payMode" id="pmDue" value="due"><label for="pmDue" id="lblDue">বাকি (বিয়োগ হবে না)</label></div>
-        </div>
-      </div>
-      <div class="formrow"><label id="categoryLabel">ক্যাটাগরি</label><select id="entryCategory" class="field"></select></div>
-      <div class="formrow"><label id="amountLabel">টাকার পরিমাণ</label><input id="entryAmount" class="field" type="number" min="0.01" step="any" placeholder="0.00" required></div>
-      <div class="formrow"><label id="descriptionLabel">বিবরণ</label><input id="entryDesc" class="field" placeholder="যেমন: বেতন / চাল, ডাল, মাছ"></div>
-      <div class="formrow" id="shopWrap">
-        <label id="shopLabel">দোকানের নাম (সিলেক্ট করুন বা নতুন লিখুন)</label>
-        <div class="shop-combo">
-          <input id="entryShop" class="field" autocomplete="off" placeholder="দোকানের নাম" onfocus="openShopDD()" oninput="renderShopDD()">
-          <div id="shopDD" class="shop-dd"></div>
-        </div>
-      </div>
-      <div class="formrow" id="personWrap">
-        <label id="personLabel">ব্যক্তির নাম (ধার হলে)</label>
-        <input id="entryPerson" class="field" placeholder="নাম">
-      </div>
-      <div class="formrow"><label id="dateLabel">তারিখ</label><input id="entryDate" class="field" type="date" required></div>
-      <div class="formrow"><label id="noteLabel">নোট (ঐচ্ছিক)</label><textarea id="entryNote" class="field"></textarea></div>
-      <div class="btnrow">
-        <button type="button" class="btn secondary" onclick="closeEntry()" id="cancelBtn">বাতিল</button>
-        <button type="submit" class="btn" id="saveEntryBtn">সংরক্ষণ</button>
-      </div>
-    </form>
-  </div>
-</div>
-
-<!-- Settle Date Modal -->
-<div class="modalback" id="settleModal" onclick="if(event.target===this)closeSettle()">
-  <div class="modal">
-    <div class="modalhead"><h3 id="settleTitle">তারিখ নির্বাচন করুন</h3><button class="close" onclick="closeSettle()">×</button></div>
-    <input id="settleId" type="hidden"><input id="settleMode" type="hidden">
-    <div class="formrow"><label id="settleDateLabel">পরিশোধ / ফেরতের তারিখ</label><input id="settleDate" class="field" type="date" required></div>
-    <div class="btnrow">
-      <button type="button" class="btn secondary" onclick="closeSettle()" id="settleCancel">বাতিল</button>
-      <button type="button" class="btn" onclick="confirmSettle()" id="settleConfirm">নিশ্চিত করুন</button>
-    </div>
-  </div>
-</div>
-
-<!-- Hidden A4 PDF Report -->
-<div id="pdfReportWrap">
-  <div class="pdf-banner">
-    <div class="pdf-banner-left">
-      <img id="pdfAvatar" alt="Profile">
-      <div style="min-width:0">
-        <h2 id="pdfTitle">মাসিক হিসাব রিপোর্ট</h2>
-        <div id="pdfUserLine" class="pdf-user"></div>
-        <div id="pdfAddrLine" class="pdf-addr"></div>
-      </div>
-    </div>
-    <div class="pdf-meta-box">
-      <small id="pdfPeriodLbl">হিসাবের মাস</small>
-      <strong id="pdfMonthLine"></strong>
-    </div>
-  </div>
-  <div class="pdf-grid" id="pdfSummaryGrid"></div>
-  <div class="pdf-subbar" id="pdfSubGrid"></div>
-  <div class="pdf-section-title" id="pdfSectionTitle">দোকান অনুযায়ী খরচের বিবরণ</div>
-  <div id="pdfShopsContainer"></div>
-  <div class="pdf-footer">
-    <div class="pdf-brand">
-      <span class="yt-logo" aria-hidden="true"></span>
-      <span>Created by M2Vai</span>
-    </div>
-    <div id="pdfGeneratedAt"></div>
-  </div>
-</div>
-
-<script>
-const $=id=>document.getElementById(id);
-const KEY='dailyhisab_pro_v5';
-let dailyChart=null;
-
-const BD_GEO_EN = {
-  "Dhaka": {
-    "Dhaka": ["Dhamrai", "Dohar", "Keraniganj", "Nawabganj", "Savar"],
-    "Gazipur": ["Gazipur Sadar", "Kaliakair", "Kaliganj", "Kapasia", "Sreepur"],
-    "Narayanganj": ["Araihazar", "Bandar", "Narayanganj Sadar", "Rupganj", "Sonargaon"],
-    "Narsingdi": ["Belabo", "Monohardi", "Narsingdi Sadar", "Palash", "Raipura", "Shibpur"],
-    "Munshiganj": ["Gazaria", "Lohajang", "Munshiganj Sadar", "Sirajdikhan", "Sreenagar", "Tongibari"],
-    "Manikganj": ["Daulatpur", "Ghior", "Harirampur", "Manikganj Sadar", "Saturia", "Shivalaya", "Singair"],
-    "Tangail": ["Basail", "Bhuapur", "Delduar", "Dhanbari", "Ghatail", "Gopalpur", "Kalihati", "Madhupur", "Mirzapur", "Nagarpur", "Sakhipur", "Tangail Sadar"],
-    "Kishoreganj": ["Austagram", "Bajitpur", "Bhairab", "Hossainpur", "Itna", "Karimganj", "Katiadi", "Kishoreganj Sadar", "Kuliarchar", "Mithamain", "Nikli", "Pakundia", "Tarail"],
-    "Faridpur": ["Alfadanga", "Bhanga", "Boalmari", "Charbhadrasan", "Faridpur Sadar", "Madhukhali", "Nagarkanda", "Sadarpur", "Saltha"],
-    "Gopalganj": ["Gopalganj Sadar", "Kashiani", "Kotalipara", "Muksudpur", "Tungipara"],
-    "Madaripur": ["Dasar", "Kalkini", "Madaripur Sadar", "Rajoir", "Shibchar"],
-    "Rajbari": ["Baliakandi", "Goalandaghat", "Kalukhali", "Pangsha", "Rajbari Sadar"],
-    "Shariatpur": ["Bhedarganj", "Damudya", "Gosairhat", "Naria", "Shariatpur Sadar", "Zajira"]
-  },
-  "Chattogram": {
-    "Chattogram": ["Anwara", "Banshkhali", "Boalkhali", "Chandanaish", "Fatikchhari", "Hathazari", "Karnaphuli", "Lohagara", "Mirsharai", "Patiya", "Rangunia", "Raozan", "Sandwip", "Satkania", "Sitakunda"],
-    "Cox's Bazar": ["Chakaria", "Cox's Bazar Sadar", "Eidgaon", "Kutubdia", "Maheshkhali", "Pekua", "Ramu", "Teknaf", "Ukhiya"],
-    "Cumilla": ["Barura", "Brahmanpara", "Burichang", "Chandina", "Chauddagram", "Cumilla Adarsha Sadar", "Cumilla Sadar Dakshin", "Daudkandi", "Debidwar", "Homna", "Laksam", "Lalmai", "Meghna", "Monohargonj", "Muradnagar", "Nangalkot", "Titas"],
-    "Brahmanbaria": ["Akhaura", "Ashuganj", "Bancharampur", "Bijoynagar", "Brahmanbaria Sadar", "Kasba", "Nabinagar", "Nasirnagar", "Sarail"],
-    "Chandpur": ["Chandpur Sadar", "Faridganj", "Haimchar", "Haziganj", "Kachua", "Matlab Dakshin", "Matlab Uttar", "Shahrasti"],
-    "Noakhali": ["Begumganj", "Chatkhil", "Companiganj", "Hatiya", "Kabirhat", "Noakhali Sadar", "Senbagh", "Sonaimuri", "Subarnachar"],
-    "Feni": ["Chhagalnaiya", "Daganbhuiyan", "Feni Sadar", "Fulgazi", "Parshuram", "Sonagazi"],
-    "Lakshmipur": ["Kamalnagar", "Lakshmipur Sadar", "Raipur", "Ramganj", "Ramgati"],
-    "Rangamati": ["Bagaichhari", "Barkal", "Belaichhari", "Juraichhari", "Kaptai", "Kawkhali", "Langadu", "Naniarchar", "Rajasthali", "Rangamati Sadar"],
-    "Khagrachhari": ["Dighinala", "Guimara", "Khagrachhari Sadar", "Lakshmichhari", "Mahalchhari", "Manikchhari", "Matiranga", "Panchhari", "Ramgarh"],
-    "Bandarban": ["Alikadam", "Bandarban Sadar", "Lama", "Naikhongchhari", "Rowangchhari", "Ruma", "Thanchi"]
-  },
-  "Rajshahi": {
-    "Rajshahi": ["Bagha", "Bagmara", "Charghat", "Durgapur", "Godagari", "Mohanpur", "Paba", "Puthia", "Tanore"],
-    "Bogura": ["Adamdighi", "Bogura Sadar", "Dhunat", "Dupchanchia", "Gabtali", "Kahaloo", "Nandigram", "Sariakandi", "Shajahanpur", "Sherpur", "Shibganj", "Sonatola"],
-    "Pabna": ["Atgharia", "Bera", "Bhangura", "Chatmohar", "Faridpur", "Ishwardi", "Pabna Sadar", "Santhia", "Sujanagar"],
-    "Sirajganj": ["Belkuchi", "Chauhali", "Kamarkhanda", "Kazipur", "Raiganj", "Shahjadpur", "Sirajganj Sadar", "Tarash", "Ullahpara"],
-    "Naogaon": ["Atrai", "Badalgachhi", "Dhamoirhat", "Manda", "Mohadevpur", "Naogaon Sadar", "Niamatpur", "Patnitala", "Porsha", "Raninagar", "Sapahar"],
-    "Natore": ["Bagatipara", "Baraigram", "Gurudaspur", "Lalpur", "Naldanga", "Natore Sadar", "Singra"],
-    "Chapainawabganj": ["Bholahat", "Chapainawabganj Sadar", "Gomastapur", "Nachole", "Shibganj"],
-    "Joypurhat": ["Akkelpur", "Joypurhat Sadar", "Kalai", "Khetlal", "Panchbibi"]
-  },
-  "Khulna": {
-    "Khulna": ["Batiaghata", "Dacope", "Dighalia", "Dumuria", "Koyra", "Paikgachha", "Phultala", "Rupsha", "Terokhada"],
-    "Jashore": ["Abhaynagar", "Bagherpara", "Chaugachha", "Jashore Sadar", "Jhikargachha", "Keshabpur", "Manirampur", "Sharsha"],
-    "Satkhira": ["Assasuni", "Debhata", "Kalaroa", "Kaliganj", "Satkhira Sadar", "Shyamnagar", "Tala"],
-    "Bagerhat": ["Bagerhat Sadar", "Chitalmari", "Fakirhat", "Kachua", "Mollahat", "Mongla", "Morrelganj", "Rampal", "Sarankhola"],
-    "Kushtia": ["Bheramara", "Daulatpur", "Khoksa", "Kumarkhali", "Kushtia Sadar", "Mirpur"],
-    "Jhenaidah": ["Harinakunda", "Jhenaidah Sadar", "Kaliganj", "Kotchandpur", "Maheshpur", "Shailkupa"],
-    "Chuadanga": ["Alamdanga", "Chuadanga Sadar", "Damurhuda", "Jibannagar"],
-    "Meherpur": ["Gangni", "Meherpur Sadar", "Mujibnagar"],
-    "Magura": ["Magura Sadar", "Mohammadpur", "Shalikha", "Sreepur"],
-    "Narail": ["Kalia", "Lohagara", "Narail Sadar"]
-  },
-  "Barishal": {
-    "Barishal": ["Agailjhara", "Babuganj", "Bakerganj", "Banaripara", "Barishal Sadar", "Gaurnadi", "Hizla", "Mehendiganj", "Muladi", "Wazirpur"],
-    "Patuakhali": ["Bauphal", "Dashmina", "Dumki", "Galachipa", "Kalapara", "Mirzaganj", "Patuakhali Sadar", "Rangabali"],
-    "Bhola": ["Bhola Sadar", "Borhanuddin", "Char Fasson", "Daulatkhan", "Lalmohan", "Manpura", "Tazumuddin"],
-    "Pirojpur": ["Bhandaria", "Indurkani", "Kawkhali", "Mathbaria", "Nazirpur", "Nesarabad (Swarupkati)", "Pirojpur Sadar"],
-    "Barguna": ["Amtali", "Bamna", "Barguna Sadar", "Betagi", "Patharghata", "Taltali"],
-    "Jhalokati": ["Jhalokati Sadar", "Kathalia", "Nalchity", "Rajapur"]
-  },
-  "Sylhet": {
-    "Sylhet": ["Balaganj", "Beanibazar", "Bishwanath", "Companiganj", "Dakshin Surma", "Fenchuganj", "Golapganj", "Gowainghat", "Jaintiapur", "Kanaighat", "Osmani Nagar", "Sylhet Sadar", "Zakiganj"],
-    "Sunamganj": ["Bishwamvarpur", "Chhatak", "Derai", "Dharamapasha", "Dowarabazar", "Jagannathpur", "Jamalganj", "Madhyanagar", "Shalla", "Shantiganj", "Sunamganj Sadar", "Tahirpur"],
-    "Habiganj": ["Ajmiriganj", "Bahubal", "Baniachong", "Chunarughat", "Habiganj Sadar", "Lakhai", "Madhabpur", "Nabiganj", "Shayestaganj"],
-    "Moulvibazar": ["Barlekha", "Juri", "Kamalganj", "Kulaura", "Moulvibazar Sadar", "Rajnagar", "Sreemangal"]
-  },
-  "Rangpur": {
-    "Rangpur": ["Badarganj", "Gangachhara", "Kaunia", "Mithapukur", "Pirgachha", "Pirganj", "Rangpur Sadar", "Taraganj"],
-    "Dinajpur": ["Birampur", "Birganj", "Biral", "Bochaganj", "Chirirbandar", "Dinajpur Sadar", "Fulbari", "Ghoraghat", "Hakimpur", "Kaharole", "Khansama", "Nawabganj", "Parbatipur"],
-    "Gaibandha": ["Fulchhari", "Gaibandha Sadar", "Gobindaganj", "Palashbari", "Sadullapur", "Saghata", "Sundarganj"],
-    "Kurigram": ["Bhurungamari", "Char Rajibpur", "Chilmari", "Kurigram Sadar", "Nageshwari", "Phulbari", "Rajarhat", "Raomari", "Ulipur"],
-    "Nilphamari": ["Dimla", "Domar", "Jaldhaka", "Kishoreganj", "Nilphamari Sadar", "Saidpur"],
-    "Lalmonirhat": ["Aditmari", "Hatibandha", "Kaliganj", "Lalmonirhat Sadar", "Patgram"],
-    "Thakurgaon": ["Baliadangi", "Haripur", "Pirganj", "Ranisankail", "Thakurgaon Sadar"],
-    "Panchagarh": ["Atwari", "Boda", "Debiganj", "Panchagarh Sadar", "Tetulia"]
-  },
-  "Mymensingh": {
-    "Mymensingh": ["Bhaluka", "Dhobaura", "Fulbaria", "Gaffargaon", "Gauripur", "Haluaghat", "Ishwarganj", "Muktagachha", "Mymensingh Sadar", "Nandail", "Phulpur", "Tarakanda", "Trishal"],
-    "Jamalpur": ["Baksiganj", "Dewanganj", "Islampur", "Jamalpur Sadar", "Madarganj", "Melandaha", "Sarishabari"],
-    "Netrokona": ["Atpara", "Barhatta", "Durgapur", "Kalmakanda", "Kendua", "Khaliajuri", "Madan", "Mohanganj", "Netrokona Sadar", "Purbadhala"],
-    "Sherpur": ["Jhenaigati", "Nakla", "Nalitabari", "Sherpur Sadar", "Sreebardi"]
-  }
-};
-
-const GEO_BN = {
-  "Dhaka":"ঢাকা","Chattogram":"চট্টগ্রাম","Rajshahi":"রাজশাহী","Khulna":"খুলনা","Barishal":"বরিশাল","Sylhet":"সিলেট","Rangpur":"রংপুর","Mymensingh":"ময়মনসিংহ",
-  "Gazipur":"গাজীপুর","Narayanganj":"নারায়ণগঞ্জ","Narsingdi":"নরসিংদী","Munshiganj":"মুন্সিগঞ্জ","Manikganj":"মানিকগঞ্জ","Tangail":"টাঙ্গাইল","Kishoreganj":"কিশোরগঞ্জ","Faridpur":"ফরিদপুর","Gopalganj":"গোপালগঞ্জ","Madaripur":"মাদারীপুর","Rajbari":"রাজবাড়ী","Shariatpur":"শরীয়তপুর",
-  "Cox's Bazar":"কক্সবাজার","Cumilla":"কুমিল্লা","Brahmanbaria":"ব্রাহ্মণবাড়িয়া","Chandpur":"চাঁদপুর","Noakhali":"নোয়াখালী","Feni":"ফেনী","Lakshmipur":"লক্ষ্মীপুর","Rangamati":"রাঙ্গামাটি","Khagrachhari":"খাগড়াছড়ি","Bandarban":"বান্দরবান",
-  "Bogura":"বগুড়া","Pabna":"পাবনা","Sirajganj":"সিরাজগঞ্জ","Naogaon":"নওগাঁ","Natore":"নাটোর","Chapainawabganj":"চাঁপাইনবাবগঞ্জ","Joypurhat":"জয়পুরহাট",
-  "Jashore":"যশোর","Satkhira":"সাতক্ষীরা","Bagerhat":"বাগেরহাট","Kushtia":"কুষ্টিয়া","Jhenaidah":"ঝিনাইদহ","Chuadanga":"চুয়াডাঙ্গা","Meherpur":"মেহেরপুর","Magura":"মাগুরা","Narail":"নড়াইল",
-  "Patuakhali":"পটুয়াখালী","Bhola":"ভোলা","Pirojpur":"পিরোজপুর","Barguna":"বরগুনা","Jhalokati":"ঝালকাঠি",
-  "Sunamganj":"সুনামগঞ্জ","Habiganj":"হবিগঞ্জ","Moulvibazar":"মৌলভীবাজার",
-  "Dinajpur":"দিনাজপুর","Gaibandha":"গাইবান্ধা","Kurigram":"কুড়িগ্রাম","Nilphamari":"নীলফামারী","Lalmonirhat":"লালমনিরহাট","Thakurgaon":"ঠাকুরগাঁও","Panchagarh":"পঞ্চগড়",
-  "Jamalpur":"জামালপুর","Netrokona":"নেত্রকোণা","Sherpur":"শেরপুর",
-  "Dhamrai":"ধামরাই","Dohar":"দোহার","Keraniganj":"কেরানীগঞ্জ","Nawabganj":"নবাবগঞ্জ","Savar":"সাভার",
-  "Gazipur Sadar":"গাজীপুর সদর","Kaliakair":"কালিয়াকৈর","Kaliganj":"কালীগঞ্জ","Kapasia":"কাপাসিয়া","Sreepur":"শ্রীপুর",
-  "Araihazar":"আড়াইহাজার","Bandar":"বন্দর","Narayanganj Sadar":"নারায়ণগঞ্জ সদর","Rupganj":"রূপগঞ্জ","Sonargaon":"সোনারগাঁও",
-  "Belabo":"বেলাবো","Monohardi":"মনোহরদী","Narsingdi Sadar":"নরসিংদী সদর","Palash":"পলাশ","Raipura":"রায়পুরা","Shibpur":"শিবপুর",
-  "Gazaria":"গজারিয়া","Lohajang":"লৌহজং","Munshiganj Sadar":"মুন্সিগঞ্জ সদর","Sirajdikhan":"সিরাজদিখান","Sreenagar":"শ্রীনগর","Tongibari":"টঙ্গীবাড়ি",
-  "Daulatpur":"দৌলতপুর","Ghior":"ঘিওর","Harirampur":"হরিরামপুর","Manikganj Sadar":"মানিকগঞ্জ সদর","Saturia":"সাটুরিয়া","Shivalaya":"শিবালয়","Singair":"সিংগাইর",
-  "Basail":"বাসাইল","Bhuapur":"ভূঞাপুর","Delduar":"দেলদুয়ার","Dhanbari":"ধনবাড়ী","Ghatail":"ঘাটাইল","Gopalpur":"গোপালপুর","Kalihati":"কালিহাতী","Madhupur":"মধুপুর","Mirzapur":"মির্জাপুর","Nagarpur":"নাগরপুর","Sakhipur":"সখীপুর","Tangail Sadar":"টাঙ্গাইল সদর",
-  "Austagram":"অষ্টগ্রাম","Bajitpur":"বাজিতপুর","Bhairab":"ভৈরব","Hossainpur":"হোসেনপুর","Itna":"ইটনা","Karimganj":"করিমগঞ্জ","Katiadi":"কটিয়াদী","Kishoreganj Sadar":"কিশোরগঞ্জ সদর","Kuliarchar":"কুলিয়ারচর","Mithamain":"মিঠামইন","Nikli":"নিকলী","Pakundia":"পাকুন্দিয়া","Tarail":"তাড়াইল",
-  "Alfadanga":"আলফাডাঙ্গা","Bhanga":"ভাঙ্গা","Boalmari":"বোয়ালমারী","Charbhadrasan":"চরভদ্রাসন","Faridpur Sadar":"ফরিদপুর সদর","Madhukhali":"মধুখালী","Nagarkanda":"নগরকান্দা","Sadarpur":"সদরপুর","Saltha":"সালথা",
-  "Gopalganj Sadar":"গোপালগঞ্জ সদর","Kashiani":"কাশিয়ানী","Kotalipara":"কোটালীপাড়া","Muksudpur":"মুকসুদপুর","Tungipara":"টুঙ্গিপাড়া",
-  "Dasar":"ডাসার","Kalkini":"কালকিনি","Madaripur Sadar":"মাদারীপুর সদর","Rajoir":"রাজৈর","Shibchar":"শিবচর",
-  "Baliakandi":"বালিয়াকান্দি","Goalandaghat":"গোয়ালন্দঘাট","Kalukhali":"কালুখালী","Pangsha":"পাংশা","Rajbari Sadar":"রাজবাড়ী সদর",
-  "Bhedarganj":"ভেদরগঞ্জ","Damudya":"ডামুড্যা","Gosairhat":"গোসাইরহাট","Naria":"নড়িয়া","Shariatpur Sadar":"শরীয়তপুর সদর","Zajira":"জাজিরা",
-  "Anwara":"আনোয়ারা","Banshkhali":"বাঁশখালী","Boalkhali":"বোয়ালখালী","Chandanaish":"চন্দনাইশ","Fatikchhari":"ফটিকছড়ি","Hathazari":"হাটহাজারী","Karnaphuli":"কর্ণফুলী","Lohagara":"লোহাগাড়া","Mirsharai":"মীরসরাই","Patiya":"পটিয়া","Rangunia":"রাঙ্গুনিয়া","Raozan":"রাউজান","Sandwip":"সন্দ্বীপ","Satkania":"সাতকানিয়া","Sitakunda":"সীতাকুণ্ড",
-  "Chakaria":"চকরিয়া","Cox's Bazar Sadar":"কক্সবাজার সদর","Eidgaon":"ঈদগাঁও","Kutubdia":"কুতুবদিয়া","Maheshkhali":"মহেশখালী","Pekua":"পেকুয়া","Ramu":"রামু","Teknaf":"টেকনাফ","Ukhiya":"উখিয়া",
-  "Barura":"বরুড়া","Brahmanpara":"ব্রাহ্মণপাড়া","Burichang":"বুড়িচং","Chandina":"চান্দিনা","Chauddagram":"চৌদ্দগ্রাম","Cumilla Adarsha Sadar":"কুমিল্লা আদর্শ সদর","Cumilla Sadar Dakshin":"কুমিল্লা সদর দক্ষিণ","Daudkandi":"দাউদকান্দি","Debidwar":"দেবিদ্বার","Homna":"হোমনা","Laksam":"লাকসাম","Lalmai":"লালমাই","Meghna":"মেঘনা","Monohargonj":"মনোহরগঞ্জ","Muradnagar":"মুরাদনগর","Nangalkot":"নাঙ্গলকোট","Titas":"তিতাস",
-  "Akhaura":"আখাউড়া","Ashuganj":"আশুগঞ্জ","Bancharampur":"বাঞ্ছারামপুর","Bijoynagar":"বিজয়নগর","Brahmanbaria Sadar":"ব্রাহ্মণবাড়িয়া সদর","Kasba":"কসবা","Nabinagar":"নবীনগর","Nasirnagar":"নাসিরনগর","Sarail":"সরাইল",
-  "Chandpur Sadar":"চাঁদপুর সদর","Faridganj":"ফরিদগঞ্জ","Haimchar":"হাইমচর","Haziganj":"হাজীগঞ্জ","Kachua":"কচুয়া","Matlab Dakshin":"মতলব দক্ষিণ","Matlab Uttar":"মতলব উত্তর","Shahrasti":"শাহরাস্তি",
-  "Begumganj":"বেগমগঞ্জ","Chatkhil":"চাটখিল","Companiganj":"কোম্পানীগঞ্জ","Hatiya":"হাতিয়া","Kabirhat":"কবিরহাট","Noakhali Sadar":"নোয়াখালী সদর","Senbagh":"সেনবাগ","Sonaimuri":"সোনাইমুড়ী","Subarnachar":"সুবর্ণচর",
-  "Chhagalnaiya":"ছাগলনাইয়া","Daganbhuiyan":"দাগনভূঞা","Feni Sadar":"ফেনী সদর","Fulgazi":"ফুলগাজী","Parshuram":"পরশুরাম","Sonagazi":"সোনাগাজী",
-  "Kamalnagar":"কমলনগর","Lakshmipur Sadar":"লক্ষ্মীপুর সদর","Raipur":"রায়পুর","Ramganj":"রামগঞ্জ","Ramgati":"রামগতি",
-  "Bagaichhari":"বাঘাইছড়ি","Barkal":"বরকল","Belaichhari":"বিলাইছড়ি","Juraichhari":"জুরাছড়ি","Kaptai":"কাপ্তাই","Kawkhali":"কাউখালী","Langadu":"লংগদু","Naniarchar":"নানিয়ারচর","Rajasthali":"রাজস্থলী","Rangamati Sadar":"রাঙ্গামাটি সদর",
-  "Dighinala":"দীঘিনালা","Guimara":"গুইমারা","Khagrachhari Sadar":"খাগড়াছড়ি সদর","Lakshmichhari":"লক্ষ্মীছড়ি","Mahalchhari":"মহালছড়ি","Manikchhari":"মানিকছড়ি","Matiranga":"মাটিরাঙ্গা","Panchhari":"পানছড়ি","Ramgarh":"রামগড়",
-  "Alikadam":"আলীকদম","Bandarban Sadar":"বান্দরবান সদর","Lama":"লামা","Naikhongchhari":"নাইক্ষ্যংছড়ি","Rowangchhari":"রোয়াংছড়ি","Ruma":"রুমা","Thanchi":"থানচি",
-  "Bagha":"বাঘা","Bagmara":"বাগমারা","Charghat":"চারঘাট","Durgapur":"দুর্গাপুর","Godagari":"গোদাগাড়ী","Mohanpur":"মোহনপুর","Paba":"পবা","Puthia":"পুঠিয়া","Tanore":"তানোর",
-  "Adamdighi":"আদমদীঘি","Bogura Sadar":"বগুড়া সদর","Dhunat":"ধুনট","Dupchanchia":"দুপচাঁচিয়া","Gabtali":"গাবতলী","Kahaloo":"কাহালু","Nandigram":"নন্দীগ্রাম","Sariakandi":"সারিয়াকান্দি","Shajahanpur":"শাজাহানপুর","Sherpur":"শেরপুর","Shibganj":"শিবগঞ্জ","Sonatola":"সোনাতলা",
-  "Atgharia":"আটঘরিয়া","Bera":"বেড়া","Bhangura":"ভাঙ্গুড়া","Chatmohar":"চাটমোহর","Ishwardi":"ঈশ্বরদী","Pabna Sadar":"পাবনা সদর","Santhia":"সাঁথিয়া","Sujanagar":"সুজানগর",
-  "Belkuchi":"বেলকুচি","Chauhali":"চৌহালী","Kamarkhanda":"কামারখন্দ","Kazipur":"কাজীপুর","Raiganj":"রায়গঞ্জ","Shahjadpur":"শাহজাদপুর","Sirajganj Sadar":"সিরাজগঞ্জ সদর","Tarash":"তাড়াশ","Ullahpara":"উল্লাপাড়া",
-  "Atrai":"আত্রাই","Badalgachhi":"বদলগাছী","Dhamoirhat":"ধামইরহাট","Manda":"মান্দা","Mohadevpur":"মহাদেবপুর","Naogaon Sadar":"নওগাঁ সদর","Niamatpur":"নিয়ামতপুর","Patnitala":"পত্নীতলা","Porsha":"পোরশা","Raninagar":"রানীনগর","Sapahar":"সাপাহার",
-  "Bagatipara":"বাগাতিপাড়া","Baraigram":"বড়াইগ্রাম","Gurudaspur":"গুরুদাসপুর","Lalpur":"লালপুর","Naldanga":"নলডাঙ্গা","Natore Sadar":"নাটোর সদর","Singra":"সিংড়া",
-  "Bholahat":"ভোলাহাট","Chapainawabganj Sadar":"চাঁপাইনবাবগঞ্জ সদর","Gomastapur":"গোমস্তাপুর","Nachole":"নাচোল",
-  "Akkelpur":"আক্কেলপুর","Joypurhat Sadar":"জয়পুরহাট সদর","Kalai":"কালাই","Khetlal":"ক্ষেতলাল","Panchbibi":"পাঁচবিবি",
-  "Batiaghata":"বটিয়াঘাটা","Dacope":"দাকোপ","Dighalia":"দীঘলিয়া","Dumuria":"ডুমুরিয়া","Koyra":"কয়রা","Paikgachha":"পাইকগাছা","Phultala":"ফুলতলা","Rupsha":"রূপসা","Terokhada":"তেরখাদা",
-  "Abhaynagar":"অভয়নগর","Bagherpara":"বাঘারপাড়া","Chaugachha":"চৌগাছা","Jashore Sadar":"যশোর সদর","Jhikargachha":"ঝিকরগাছা","Keshabpur":"কেশবপুর","Manirampur":"মণিরামপুর","Sharsha":"শার্শা",
-  "Assasuni":"আশাশুনি","Debhata":"দেবহাটা","Kalaroa":"কলারোয়া","Satkhira Sadar":"সাতক্ষীরা সদর","Shyamnagar":"শ্যামনগর","Tala":"তালা",
-  "Bagerhat Sadar":"বাগেরহাট সদর","Chitalmari":"চিতলমারী","Fakirhat":"ফকিরহাট","Kachua":"কচুয়া","Mollahat":"মোল্লাহাট","Mongla":"মোংলা","Morrelganj":"মোরেলগঞ্জ","Rampal":"রামপাল","Sarankhola":"শরণখোলা",
-  "Bheramara":"ভেরামারা","Khoksa":"খোকসা","Kumarkhali":"কুমারখালী","Kushtia Sadar":"কুষ্টিয়া সদর","Mirpur":"মিরপুর",
-  "Harinakunda":"হরিণাকুণ্ডু","Jhenaidah Sadar":"ঝিনাইদহ সদর","Kotchandpur":"কোটচাঁদপুর","Maheshpur":"মহেশপুর","Shailkupa":"শৈলকূপা",
-  "Alamdanga":"আলমডাঙ্গা","Chuadanga Sadar":"চুয়াডাঙ্গা সদর","Damurhuda":"দামুড়হুদা","Jibannagar":"জীবননগর",
-  "Gangni":"গাংনী","Meherpur Sadar":"মেহেরপুর সদর","Mujibnagar":"মুজিবনগর",
-  "Magura Sadar":"মাগুরা সদর","Mohammadpur":"মহম্মদপুর","Shalikha":"শালিখা",
-  "Kalia":"কালিয়া","Lohagara":"লোহাগড়া","Narail Sadar":"নড়াইল সদর",
-  "Agailjhara":"আগৈলঝাড়া","Babuganj":"বাবুগঞ্জ","Bakerganj":"বাকেরগঞ্জ","Banaripara":"বানারীপাড়া","Barishal Sadar":"বরিশাল সদর","Gaurnadi":"গৌরনদী","Hizla":"হিজলা","Mehendiganj":"মেহেন্দিগঞ্জ","Muladi":"মুলাদী","Wazirpur":"উজিরপুর",
-  "Bauphal":"বাউফল","Dashmina":"দশমিনা","Dumki":"দুমকি","Galachipa":"গলাচিপা","Kalapara":"কলাপাড়া","Mirzaganj":"মির্জাগঞ্জ","Patuakhali Sadar":"পটুয়াখালী সদর","Rangabali":"রাঙ্গাবালী",
-  "Bhola Sadar":"ভোলা সদর","Borhanuddin":"বোরহানউদ্দিন","Char Fasson":"চর ফ্যাশন","Daulatkhan":"দৌলতখান","Lalmohan":"লালমোহন","Manpura":"মনপুরা","Tazumuddin":"তজুমদ্দিন",
-  "Bhandaria":"ভান্ডারিয়া","Indurkani":"ইন্দুরকানী","Kawkhali":"কাউখালী","Mathbaria":"মঠবাড়িয়া","Nazirpur":"নাজিরপুর","Nesarabad (Swarupkati)":"নেছারাবাদ (স্বরূপকাঠি)","Pirojpur Sadar":"পিরোজপুর সদর",
-  "Amtali":"আমতলী","Bamna":"বামনা","Barguna Sadar":"বরগুনা সদর","Betagi":"বেতাগী","Patharghata":"পাথরঘাটা","Taltali":"তালতলী",
-  "Jhalokati Sadar":"ঝালকাঠি সদর","Kathalia":"কাঠালিয়া","Nalchity":"নলছিটি","Rajapur":"রাজাপুর",
-  "Balaganj":"বালাগঞ্জ","Beanibazar":"বিয়ানীবাজার","Bishwanath":"বিশ্বনাথ","Dakshin Surma":"দক্ষিণ সুরমা","Fenchuganj":"ফেঞ্চুগঞ্জ","Golapganj":"গোলাপগঞ্জ","Gowainghat":"গোয়াইনঘাট","Jaintiapur":"জৈন্তাপুর","Kanaighat":"কানাইঘাট","Osmani Nagar":"ওসমানী নগর","Sylhet Sadar":"সিলেট সদর","Zakiganj":"জকিগঞ্জ",
-  "Bishwamvarpur":"বিশ্বম্ভরপুর","Chhatak":"ছাতক","Derai":"দিরাই","Dharamapasha":"ধর্মপাশা","Dowarabazar":"দোয়ারাবাজার","Jagannathpur":"জগন্নাথপুর","Jamalganj":"জামালগঞ্জ","Madhyanagar":"মধ্যনগর","Shalla":"শাল্লা","Shantiganj":"শান্তিগঞ্জ","Sunamganj Sadar":"সুনামগঞ্জ সদর","Tahirpur":"তাহিরপুর",
-  "Ajmiriganj":"আজমিরীগঞ্জ","Bahubal":"বাহুবল","Baniachong":"বানিয়াচং","Chunarughat":"চুনারুঘাট","Habiganj Sadar":"হবিগঞ্জ সদর","Lakhai":"লাখাই","Madhabpur":"মাধবপুর","Nabiganj":"নবীগঞ্জ","Shayestaganj":"শায়েস্তাগঞ্জ",
-  "Barlekha":"বড়লেখা","Juri":"জুড়ী","Kamalganj":"কমলগঞ্জ","Kulaura":"কুলাউড়া","Moulvibazar Sadar":"মৌলভীবাজার সদর","Rajnagar":"রাজনগর","Sreemangal":"শ্রীমঙ্গল",
-  "Badarganj":"বদরগঞ্জ","Gangachhara":"গঙ্গাচড়া","Kaunia":"কাউনিয়া","Mithapukur":"মিঠাপুকুর","Pirgachha":"পীরগাছা","Pirganj":"পীরগঞ্জ","Rangpur Sadar":"রংপুর সদর","Taraganj":"তারাগঞ্জ",
-  "Birampur":"বিরামপুর","Birganj":"বীরগঞ্জ","Biral":"বিরল","Bochaganj":"বোচাগঞ্জ","Chirirbandar":"চিরিরবন্দর","Dinajpur Sadar":"দিনাজপুর সদর","Fulbari":"ফুলবাড়ী","Ghoraghat":"ঘোড়াঘাট","Hakimpur":"হাকিমপুর","Kaharole":"কাহারোল","Khansama":"খানসামা","Parbatipur":"পার্বতীপুর",
-  "Fulchhari":"ফুলছড়ি","Gaibandha Sadar":"গাইবান্ধা সদর","Gobindaganj":"গোবিন্দগঞ্জ","Palashbari":"পলাশবাড়ী","Sadullapur":"সাদুল্লাপুর","Saghata":"সাঘাটা","Sundarganj":"সুন্দরগঞ্জ",
-  "Bhurungamari":"ভুরুঙ্গামারী","Char Rajibpur":"চর রাজিবপুর","Chilmari":"চিলমারী","Kurigram Sadar":"কুড়িগ্রাম সদর","Nageshwari":"নাগেশ্বরী","Rajarhat":"রাজারহাট","Raomari":"রৌমারী","Ulipur":"উলিপুর",
-  "Dimla":"ডিমলা","Domar":"ডোমার","Jaldhaka":"জলঢাকা","Nilphamari Sadar":"নীলফামারী সদর","Saidpur":"সৈয়দপুর",
-  "Aditmari":"আদিতমারী","Hatibandha":"হাতীবান্ধা","Lalmonirhat Sadar":"লালমনিরহাট সদর","Patgram":"পাটগ্রাম",
-  "Baliadangi":"বালিয়াডাঙ্গী","Haripur":"হরিপুর","Ranisankail":"রানীশংকৈল","Thakurgaon Sadar":"ঠাকুরগাঁও সদর",
-  "Atwari":"আটোয়ারী","Boda":"বোদা","Debiganj":"দেবীগঞ্জ","Panchagarh Sadar":"পঞ্চগড় সদর","Tetulia":"তেতুলিয়া",
-  "Bhaluka":"ভালুকা","Dhobaura":"ধোবাউড়া","Fulbaria":"ফুলবাড়িয়া","Gaffargaon":"গফরগাঁও","Gauripur":"গৌরীপুর","Haluaghat":"হালুয়াঘাট","Ishwarganj":"ঈশ্বরগঞ্জ","Muktagachha":"মুক্তাগাছা","Mymensingh Sadar":"ময়মনসিংহ সদর","Nandail":"নন্দাইল","Phulpur":"ফুলপুর","Tarakanda":"তারাকান্দা","Trishal":"ত্রিশাল",
-  "Baksiganj":"বকশীগঞ্জ","Dewanganj":"দেওয়ানগঞ্জ","Islampur":"ইসলামপুর","Jamalpur Sadar":"জামালপুর সদর","Madarganj":"মাদারগঞ্জ","Melandaha":"মেলান্দহ","Sarishabari":"সরিষাবাড়ী",
-  "Atpara":"আটপাড়া","Barhatta":"বারহাট্টা","Durgapur":"দুর্গাপুর","Kalmakanda":"কলমাকান্দা","Kendua":"কেন্দুয়া","Khaliajuri":"খালিয়াজুরী","Madan":"মদন","Mohanganj":"মোহনগঞ্জ","Netrokona Sadar":"নেত্রকোণা সদর","Purbadhala":"পূর্বধলা",
-  "Jhenaigati":"ঝিনাইগাতী","Nakla":"নকলা","Nalitabari":"নালিতাবাড়ী","Sherpur Sadar":"শেরপুর সদর","Sreebardi":"শ্রীবরদী"
-};
-const geoLabel=key=>lang==='bn'?(GEO_BN[key]||key):key;
-
-let data={
-  lang:'bn',
-  profile:{name:'',division:'',district:'',upazila:'',address:'',photo:'',currency:'৳'},
-  shops:[],
-  records:[]
-};
-let lang='bn',calcExpr='';
-
-const CATS={
-  expense:[['market','🛒','বাজার খরচ','Grocery'],['daily','☕','দৈনন্দিন খরচ','Daily Expense'],['gift','🎁','গিফট ও কেনাকাটা','Gifts & Shopping'],['rent','🏠','বাড়ি ভাড়া','House Rent'],['bill','💡','বিদ্যুৎ/গ্যাস/পানি বিল','Utility Bills'],['medical','💊','চিকিৎসা','Medical'],['transport','🚌','যাতায়াত','Transport'],['mobile','📱','মোবাইল ও ইন্টারনেট','Mobile & Internet'],['education','📚','শিক্ষা','Education'],['other','📦','অন্যান্য','Others']],
-  income:[['salary','💼','বেতন','Salary'],['business','🏪','ব্যবসা','Business'],['otherincome','💰','অন্যান্য আয়','Other Income']],
-  lent:[['lent','🤝','ধার প্রদান','Money Lent']],
-  repay:[['repay','↩️','ধার ফেরত','Loan Repaid']]
-};
-
-const TXT={
-  bn:{greeting:'আপনার মাসিক হিসাব',month:'হিসাবের মাস',allMonths:'সব মাস',expense:'নগদ খরচ',income:'মোট আয়',due:'মোট বাকি',remaining:'অবশিষ্ট ব্যালেন্স',quick:'দ্রুত এন্ট্রি',quickSub:'এক ক্লিকে হিসাব যোগ করুন',todayTitle:'আজকের হিসাব (Today)',chartTitle:'দৈনিক চার্ট (১–৩০/৩১ তারিখ)',recent:'সাম্প্রতিক লেনদেন',see:'সব দেখুন',overview:'মাসের সারাংশ',history:'সব লেনদেন',report:'মাসিক রিপোর্ট',shopReport:'দোকান অনুযায়ী হিসাব',pdfBtn:'PDF ডাউনলোড',profile:'প্রোফাইল ও সেটিংস',home:'হোম',records:'হিসাব',calc:'ক্যালকুলেটর',reports:'রিপোর্ট',profileNav:'সেটিংস',market:'বাজার খরচ',daily:'দৈনন্দিন খরচ',gift:'গিফট/শপিং',lent:'ধার প্রদান',incomeBtn:'আয় যোগ',other:'অন্যান্য',all:'সব লেনদেন',search:'খুঁজুন...',noData:'এখনো কোনো হিসাব যোগ করা হয়নি।',spent:'নগদ খরচ',dueExp:'বাকি খরচ',earned:'আয়',lentTotal:'ধার প্রদান',repaid:'ধার ফেরত',total:'মোট',count:'টি লেনদেন',name:'নাম',div:'বিভাগ',dist:'জেলা',upz:'উপজেলা',addr:'ঠিকানা',selectDiv:'বিভাগ সিলেক্ট করুন',selectDist:'জেলা সিলেক্ট করুন',selectUpz:'উপজেলা সিলেক্ট করুন',currency:'মুদ্রা',save:'তথ্য সংরক্ষণ',settings:'ভাষা ও ব্যাকআপ',language:'ভাষা / Language',export:'Backup ডাউনলোড',import:'Restore',upload:'ছবি আপলোড',entry:'নতুন এন্ট্রি',type:'হিসাবের ধরন',payMode:'পরিশোধের ধরন',cashLbl:'নগদ (বিয়োগ হবে)',dueLbl:'বাকি (বিয়োগ হবে না)',category:'ক্যাটাগরি',amount:'টাকার পরিমাণ',description:'বিবরণ',shop:'দোকানের নাম (সিলেক্ট করুন বা নতুন লিখুন)',person:'ব্যক্তির নাম (ধার হলে)',date:'তারিখ',note:'নোট (ঐচ্ছিক)',cancel:'বাতিল',saveEntry:'সংরক্ষণ',edit:'এডিট',delete:'মুছুন',payBtn:'বাকি পরিশোধ',retBtn:'ফেরত নিন',confirmDelete:'এই হিসাবটি মুছে ফেলবেন?',saved:'হিসাব সংরক্ষণ হয়েছে',needAmount:'সঠিক টাকার পরিমাণ লিখুন',backupNote:'সব হিসাব আপনার ফোনের লোকাল স্টোরেজে সংরক্ষিত থাকে।',overviewEmpty:'এই মাসে কোনো নগদ খরচ নেই।',calcTitle:'হিসাব ক্যালকুলেটর',useCalc:'এই টাকা নতুন এন্ট্রিতে বসান',settleTitle:'তারিখ নির্বাচন করুন',settleDateLabel:'পরিশোধ / ফেরতের তারিখ',settleConfirm:'নিশ্চিত করুন',generalShop:'সাধারণ / দোকান ছাড়া',pdfSectionTitle:'দোকান অনুযায়ী খরচের বিবরণ',generatedOn:'তৈরির সময়'},
-  en:{greeting:'Your monthly overview',month:'Accounting month',allMonths:'All months',expense:'Cash expense',income:'Total income',due:'Total due',remaining:'Balance',quick:'Quick entry',quickSub:'Add a record in one tap',todayTitle:'Today Live Summary',chartTitle:'Daily Chart (Day 1–30/31)',recent:'Recent transactions',see:'See all',overview:'Monthly summary',history:'All transactions',report:'Monthly report',shopReport:'Shop-wise summary',pdfBtn:'Download PDF',profile:'Profile & Settings',home:'Home',records:'Records',calc:'Calculator',reports:'Report',profileNav:'Settings',market:'Groceries',daily:'Daily',gift:'Gifts/Shop',lent:'Money lent',incomeBtn:'Add income',other:'Others',all:'All transactions',search:'Search...',noData:'No records yet.',spent:'Cash expense',dueExp:'Due expense',earned:'Income',lentTotal:'Money lent',repaid:'Loan repaid',total:'Total',count:'transactions',name:'Name',div:'Division',dist:'District',upz:'Upazila',addr:'Address',selectDiv:'Select Division',selectDist:'Select District',selectUpz:'Select Upazila',currency:'Currency',save:'Save profile',settings:'Language & Backup',language:'Language / ভাষা',export:'Download backup',import:'Restore',upload:'Upload photo',entry:'New entry',type:'Transaction type',payMode:'Payment mode',cashLbl:'Cash (Deduct)',dueLbl:'Due (No deduct)',category:'Category',amount:'Amount',description:'Description',shop:'Shop name (select or type new)',person:'Person name (for loan)',date:'Date',note:'Note (optional)',cancel:'Cancel',saveEntry:'Save',edit:'Edit',delete:'Delete',payBtn:'Pay Due',retBtn:'Mark Returned',confirmDelete:'Delete this record?',saved:'Record saved',needAmount:'Enter a valid amount',backupNote:'All records are saved in local storage.',overviewEmpty:'No cash expenses this month.',calcTitle:'Calculator',useCalc:'Use result in new entry',settleTitle:'Select Date',settleDateLabel:'Settlement / Return Date',settleConfirm:'Confirm',generalShop:'General / No Shop',pdfSectionTitle:'Shop-wise Expense Breakdown',generatedOn:'Generated'}
-};
-
-const t=k=>(TXT[lang]||TXT.bn)[k]||k;
-function toast(msg){const el=$('toast');el.textContent=msg;el.classList.add('show');clearTimeout(window._tt);window._tt=setTimeout(()=>el.classList.remove('show'),2000)}
-function localDateStr(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
-
-function load(){
-  try{
-    const saved=JSON.parse(localStorage.getItem(KEY));
-    if(saved && typeof saved==='object'){
-      data={
-        lang:saved.lang||'bn',
-        profile:Object.assign({name:'',division:'',district:'',upazila:'',address:'',photo:'',currency:'৳'},saved.profile||{}),
-        shops:Array.isArray(saved.shops)?saved.shops:[],
-        records:Array.isArray(saved.records)?saved.records:[]
-      };
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SmartCall 3D — স্মার্ট কলিং অ্যাপ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep: #070b14;
+      --bg-panel: rgba(17, 25, 44, 0.78);
+      --card-surface: linear-gradient(145deg, rgba(27, 39, 68, 0.92), rgba(14, 21, 38, 0.96));
+      --border-glow: rgba(56, 189, 248, 0.25);
+      --cyan: #22d3ee;
+      --emerald: #10b981;
+      --imo-blue: #3b82f6;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
     }
-  }catch(e){}
-  lang=data.lang||'bn';
-}
-function persist(){data.lang=lang;localStorage.setItem(KEY,JSON.stringify(data))}
-function fmt(n){return (data.profile?.currency||'৳')+Number(n||0).toLocaleString(lang==='bn'?'bn-BD':'en-US',{maximumFractionDigits:2})}
-function monthKey(){return $('monthSelect').value||'ALL'}
-function monthRecords(){const m=monthKey();return m==='ALL'?data.records:data.records.filter(x=>String(x.date||'').slice(0,7)===m)}
 
-function populateMonths(){
-  const s=$('monthSelect'),now=new Date(),old=s.value;
-  s.innerHTML=`<option value="ALL">${t('allMonths')}</option>`;
-  for(let i=0;i<18;i++){
-    const d=new Date(now.getFullYear(),now.getMonth()-i,1);
-    const v=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
-    const o=document.createElement('option');
-    o.value=v;
-    o.textContent=d.toLocaleDateString(lang==='bn'?'bn-BD':'en-US',{month:'long',year:'numeric'});
-    s.appendChild(o);
-  }
-  if(old && [...s.options].some(o=>o.value===old)) s.value=old;
-  else s.value='ALL';
-}
-
-function showPage(p){
-  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
-  $(p+'Page').classList.add('active');
-  document.querySelectorAll('.navbtn').forEach(x=>x.classList.toggle('active',x.dataset.page===p));
-  window.scrollTo(0,0);
-  if(p==='history')renderHistory();
-  if(p==='report')renderReport();
-  if(p==='profile')loadProfile();
-}
-
-function renderAll(){
-  const a=monthRecords();
-  const income=a.filter(x=>x.type==='income' || x.type==='repay').reduce((s,x)=>s+Number(x.amount||0),0);
-  const cashExpense=a.filter(x=>(x.type==='expense' && x.payMode!=='due') || x.type==='lent').reduce((s,x)=>s+Number(x.amount||0),0);
-  const totalDue=a.filter(x=>x.type==='expense' && x.payMode==='due').reduce((s,x)=>s+Number(x.amount||0),0);
-  const bal=income-cashExpense;
-
-  $('totalIncome').textContent=fmt(income);
-  $('totalExpense').textContent=fmt(cashExpense);
-  $('totalDue').textContent=fmt(totalDue);
-  $('remainingTop').textContent=fmt(bal);
-  $('greeting').textContent=data.profile?.name||t('greeting');
-
-  syncShops();
-  renderQuick();
-  renderTodayLive();
-  renderRecent();
-  renderOverview();
-  if($('historyPage').classList.contains('active'))renderHistory();
-  if($('reportPage').classList.contains('active'))renderReport();
-}
-
-function renderTodayLive(){
-  const today=localDateStr();
-  $('todayDatePill').textContent=today;
-  const tr=data.records.filter(x=>x.date===today);
-  const cash=tr.filter(x=>x.type==='expense'&&x.payMode!=='due').reduce((s,x)=>s+Number(x.amount||0),0);
-  const due=tr.filter(x=>x.type==='expense'&&x.payMode==='due').reduce((s,x)=>s+Number(x.amount||0),0);
-  const lent=tr.filter(x=>x.type==='lent').reduce((s,x)=>s+Number(x.amount||0),0);
-  const gift=tr.filter(x=>x.type==='expense'&&x.category==='gift').reduce((s,x)=>s+Number(x.amount||0),0);
-  const inc=tr.filter(x=>x.type==='income').reduce((s,x)=>s+Number(x.amount||0),0);
-  const rep=tr.filter(x=>x.type==='repay').reduce((s,x)=>s+Number(x.amount||0),0);
-
-  $('todayLiveGrid').innerHTML=`
-    <div class="today-item"><small>${lang==='bn'?'নগদ খরচ':'Cash'}</small><b class="negative">${fmt(cash)}</b></div>
-    <div class="today-item"><small>${lang==='bn'?'বাকি':'Due'}</small><b class="amber">${fmt(due)}</b></div>
-    <div class="today-item"><small>${lang==='bn'?'ধার':'Lent'}</small><b class="blue">${fmt(lent)}</b></div>
-    <div class="today-item"><small>${lang==='bn'?'গিফট/শপিং':'Gift'}</small><b style="color:#9333ea">${fmt(gift)}</b></div>
-    <div class="today-item"><small>${lang==='bn'?'আয়':'Income'}</small><b class="positive">${fmt(inc)}</b></div>
-    <div class="today-item"><small>${lang==='bn'?'পরিশোধ/ফেরত':'Repaid'}</small><b style="color:#0284c7">${fmt(rep)}</b></div>`;
-}
-
-function syncShops(){
-  const set=new Set(data.shops||[]);
-  data.records.forEach(r=>{if(r.shop)set.add(r.shop)});
-  data.shops=[...set].sort((a,b)=>a.localeCompare(b,lang==='bn'?'bn':'en'));
-}
-function openShopDD(){renderShopDD();$('shopDD').classList.add('show')}
-function renderShopDD(){
-  const q=($('entryShop').value||'').trim().toLowerCase();
-  const list=data.shops.filter(s=>s.toLowerCase().includes(q));
-  const dd=$('shopDD');
-  if(!list.length){dd.classList.remove('show');return}
-  dd.innerHTML=list.map(s=>`<div class="shop-opt" onmousedown="selectShop('${esc(s).replace(/'/g,"&#39;")}')">🏪 ${esc(s)}</div>`).join('');
-  dd.classList.add('show');
-}
-function selectShop(name){$('entryShop').value=name;$('shopDD').classList.remove('show')}
-document.addEventListener('click',e=>{if(!e.target.closest('.shop-combo'))$('shopDD')?.classList.remove('show')});
-
-function renderQuick(){
-  const items=[['market','🛒','market'],['daily','☕','daily'],['gift','🎁','gift'],['lent','🤝','lent'],['income','💰','incomeBtn'],['other','➕','other']];
-  $('quickGrid').innerHTML=items.map(([c,i,k])=>`<button class="quick" onclick="quickEntry('${c}')"><span class="ico">${i}</span><span>${t(k)}</span></button>`).join('');
-}
-function catName(id){const all=Object.values(CATS).flat(),c=all.find(x=>x[0]===id);return c?(lang==='bn'?c[2]:c[3]):id}
-function iconFor(x){const all=Object.values(CATS).flat(),c=all.find(c=>c[0]===x.category);return c?c[1]:(x.type==='income'?'💰':'🧾')}
-
-function txHtml(x,actions=false){
-  const title=x.description||catName(x.category);
-  const isDue=(x.type==='expense' && x.payMode==='due');
-  const isPendingLoan=(x.type==='lent' && x.status!=='returned');
-  const sign=(x.type==='income'||x.type==='repay')?'+':(isDue?'':'−');
-  const cls=(x.type==='income'||x.type==='repay')?'positive':(isDue?'amber':'negative');
-  const badge=x.type==='income'?'':(isDue?`<span class="badge b-due">${lang==='bn'?'বাকি':'Due'}</span>`:(x.type==='lent'?`<span class="badge b-loan">${x.status==='returned'?(lang==='bn'?'ফেরত':'Returned'):(lang==='bn'?'ধার':'Lent')}</span>`:(x.type==='repay'?`<span class="badge b-repay">${lang==='bn'?'ফেরত':'Repaid'}</span>`:`<span class="badge b-cash">${lang==='bn'?'নগদ':'Cash'}</span>`)));
-  const extraDate=x.settledDate?` · ${lang==='bn'?'পরিশোধ':'Settled'}: ${x.settledDate}`:'';
-  return `<div class="tx">
-    <div class="txicon">${iconFor(x)}</div>
-    <div class="txmain"><b>${esc(title)}</b><small>${esc(catName(x.category))} · ${esc(x.date||'')}${x.shop?' · '+esc(x.shop):''}${x.person?' · '+esc(x.person):''}${extraDate}</small>${badge}</div>
-    <div class="txamount ${cls}">${sign}${fmt(x.amount)}
-      ${actions?`<div style="margin-top:5px;display:flex;gap:4px;justify-content:flex-end;flex-wrap:wrap">
-        ${isDue?`<button class="tag pay" onclick="openSettle('${x.id}','due')">${t('payBtn')}</button>`:''}
-        ${isPendingLoan?`<button class="tag ret" onclick="openSettle('${x.id}','loan')">${t('retBtn')}</button>`:''}
-        <button class="tag" onclick="editEntry('${x.id}')">${t('edit')}</button>
-        <button class="tag del" onclick="deleteEntry('${x.id}')">${t('delete')}</button>
-      </div>`:''}
-    </div>
-  </div>`;
-}
-
-function renderRecent(){
-  const a=monthRecords().slice().sort((x,y)=>(y.created||0)-(x.created||0)).slice(0,5);
-  $('recentList').innerHTML=a.length?a.map(x=>txHtml(x,false)).join(''):`<div class="empty">${t('noData')}</div>`;
-}
-function renderOverview(){
-  const a=monthRecords(),cats={};
-  a.filter(x=>x.type==='expense' && x.payMode!=='due').forEach(x=>cats[x.category]=(cats[x.category]||0)+Number(x.amount||0));
-  const sorted=Object.entries(cats).sort((a,b)=>b[1]-a[1]);
-  const total=sorted.reduce((s,x)=>s+x[1],0);
-  $('monthOverview').innerHTML=total?sorted.slice(0,6).map(([c,v])=>`<div style="margin:9px 0"><div class="statline" style="padding:2px 0;border:0"><span>${catName(c)}</span><b>${fmt(v)}</b></div><div class="bar"><span style="width:${v/total*100}%"></span></div></div>`).join(''):`<div class="empty">${t('overviewEmpty')}</div>`;
-}
-function renderHistory(){
-  const q=$('searchTx').value.toLowerCase(),f=$('filterType').value;
-  const a=monthRecords().slice().sort((x,y)=>(y.created||0)-(x.created||0)).filter(x=>{
-    const matchType=(f==='all')||(f==='due'&&x.type==='expense'&&x.payMode==='due')||(f==='expense'&&x.type==='expense'&&x.payMode!=='due')||(x.type===f);
-    return matchType && `${x.description||''} ${x.shop||''} ${x.person||''} ${catName(x.category)}`.toLowerCase().includes(q);
-  });
-  $('txCount').textContent=a.length+' '+t('count');
-  $('historyList').innerHTML=a.length?a.map(x=>txHtml(x,true)).join(''):`<div class="empty">${t('noData')}</div>`;
-}
-
-function renderDailyChart(){
-  const canvas=$('dailyChartCanvas');
-  if(!canvas || typeof Chart==='undefined')return;
-  const m=monthKey();
-  const targetYm=(m==='ALL')?localDateStr().slice(0,7):m;
-  const [yr,mo]=targetYm.split('-').map(Number);
-  const daysInMonth=new Date(yr,mo,0).getDate();
-  $('chartMonthTag').textContent=targetYm;
-
-  const labels=[],income=[],daily=[],gift=[],lent=[],repay=[],due=[];
-  for(let d=1;d<=daysInMonth;d++){
-    labels.push(String(d));
-    income.push(0);daily.push(0);gift.push(0);lent.push(0);repay.push(0);due.push(0);
-  }
-  data.records.filter(x=>String(x.date||'').slice(0,7)===targetYm).forEach(x=>{
-    const day=parseInt(String(x.date).slice(8,10),10);
-    if(!(day>=1 && day<=daysInMonth))return;
-    const i=day-1,amt=Number(x.amount||0);
-    if(x.type==='income')income[i]+=amt;
-    else if(x.type==='repay')repay[i]+=amt;
-    else if(x.type==='lent')lent[i]+=amt;
-    else if(x.type==='expense'){
-      if(x.payMode==='due')due[i]+=amt;
-      else if(x.category==='gift')gift[i]+=amt;
-      else daily[i]+=amt;
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
     }
-  });
 
-  if(dailyChart)dailyChart.destroy();
-  dailyChart=new Chart(canvas.getContext('2d'),{
-    type:'bar',
-    data:{
-      labels,
-      datasets:[
-        {label:lang==='bn'?'আয়':'Income',data:income,backgroundColor:'#059669'},
-        {label:lang==='bn'?'দৈনিক খরচ':'Daily',data:daily,backgroundColor:'#e11d48'},
-        {label:lang==='bn'?'গিফট':'Gift',data:gift,backgroundColor:'#9333ea'},
-        {label:lang==='bn'?'ধার':'Lent',data:lent,backgroundColor:'#2563eb'},
-        {label:lang==='bn'?'পরিশোধ/ফেরত':'Repaid',data:repay,backgroundColor:'#0284c7'},
-        {label:lang==='bn'?'বাকি':'Due',data:due,backgroundColor:'#d97706'}
-      ]
-    },
-    options:{
-      responsive:true,
-      maintainAspectRatio:false,
-      plugins:{legend:{position:'bottom',labels:{boxWidth:10,font:{size:11}}}},
-      scales:{
-        x:{stacked:true,grid:{display:false}},
-        y:{stacked:true,beginAtZero:true,ticks:{font:{size:10}}}
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(34, 211, 238, 0.14), transparent 35%),
+        radial-gradient(circle at 85% 10%, rgba(59, 130, 246, 0.16), transparent 32%),
+        radial-gradient(circle at 50% 95%, rgba(16, 185, 129, 0.10), transparent 38%),
+        var(--bg-deep);
+      color: #f1f5f9;
+      font-family: 'Hind Siliguri', 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* App frame for desktop preview while staying 100% mobile-first */
+    .app-shell {
+      width: 100%;
+      max-width: 460px;
+      min-height: 100vh;
+      margin: 0 auto;
+      position: relative;
+      background: linear-gradient(180deg, rgba(11, 17, 32, 0.88) 0%, rgba(7, 11, 20, 0.96) 100%);
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(148, 163, 184, 0.1);
+      padding-bottom: 92px;
+    }
+
+    @media (min-width: 500px) {
+      body {
+        padding: 16px 0;
+      }
+      .app-shell {
+        min-height: calc(100vh - 32px);
+        border-radius: 32px;
+        overflow: hidden;
+        border: 1px solid rgba(56, 189, 248, 0.18);
       }
     }
-  });
-}
 
-function renderReport(){
-  const a=monthRecords();
-  const inc=a.filter(x=>x.type==='income').reduce((s,x)=>s+Number(x.amount||0),0);
-  const cashExp=a.filter(x=>x.type==='expense' && x.payMode!=='due').reduce((s,x)=>s+Number(x.amount||0),0);
-  const dueExp=a.filter(x=>x.type==='expense' && x.payMode==='due').reduce((s,x)=>s+Number(x.amount||0),0);
-  const lent=a.filter(x=>x.type==='lent').reduce((s,x)=>s+Number(x.amount||0),0);
-  const rep=a.filter(x=>x.type==='repay').reduce((s,x)=>s+Number(x.amount||0),0);
-  const rem=(inc+rep)-(cashExp+lent);
-  $('reportBox').innerHTML=`
-    <div class="statline"><span>${t('earned')}</span><b class="positive">${fmt(inc)}</b></div>
-    <div class="statline"><span>${t('repaid')}</span><b class="positive">${fmt(rep)}</b></div>
-    <div class="statline"><span>${t('spent')}</span><b class="negative">${fmt(cashExp)}</b></div>
-    <div class="statline"><span>${t('lentTotal')}</span><b class="blue">${fmt(lent)}</b></div>
-    <div class="statline"><span>${t('dueExp')}</span><b class="amber">${fmt(dueExp)}</b></div>
-    <div class="statline"><b>${t('remaining')}</b><b class="${rem>=0?'positive':'negative'}">${fmt(rem)}</b></div>
-    <div class="statline"><span>${t('total')}</span><b>${a.length} ${t('count')}</b></div>`;
+    /* 3D Brand Footer Bar */
+    .m2vai-footer {
+      position: relative;
+      z-index: 25;
+      margin: 12px 14px 10px;
+      padding: 10px 14px;
+      border-radius: 18px;
+      background: linear-gradient(145deg, rgba(24, 34, 62, 0.92), rgba(10, 16, 31, 0.96));
+      border: 1px solid rgba(244, 63, 94, 0.28);
+      box-shadow:
+        0 8px 20px -8px rgba(0, 0, 0, 0.75),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
 
-  renderDailyChart();
+    .m2vai-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      color: #f8fafc;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      padding: 4px 10px;
+      border-radius: 12px;
+      transition: transform 0.15s ease, color 0.15s ease, background 0.15s ease;
+    }
 
-  const groups={};
-  a.filter(x=>x.type==='expense').forEach(x=>{
-    const key=x.shop||t('generalShop');
-    if(!groups[key])groups[key]={cash:0,due:0,items:[]};
-    if(x.payMode==='due')groups[key].due+=Number(x.amount||0);
-    else groups[key].cash+=Number(x.amount||0);
-    groups[key].items.push(x);
-  });
-  const keys=Object.keys(groups).sort((a,b)=>a.localeCompare(b,lang==='bn'?'bn':'en'));
-  $('shopReportBox').innerHTML=keys.length?keys.map(k=>{
-    const g=groups[k];
-    return `<div class="panel" style="margin-bottom:10px">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-        <b>🏪 ${esc(k)}</b>
-        <span class="muted">${lang==='bn'?'নগদ':'Cash'}: <b class="negative">${fmt(g.cash)}</b> · ${lang==='bn'?'বাকি':'Due'}: <b class="amber">${fmt(g.due)}</b></span>
+    .m2vai-link:hover {
+      color: #fda4af;
+      background: rgba(244, 63, 94, 0.12);
+      transform: translateY(-1px);
+    }
+
+    .m2vai-logo-badge {
+      width: 26px;
+      height: 26px;
+      border-radius: 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(145deg, #ff3b5c, #b91c1c);
+      box-shadow: 0 4px 12px rgba(244, 63, 94, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      flex-shrink: 0;
+    }
+
+    /* Premium 3D Glassmorphic Cards */
+    .card-3d {
+      background: var(--card-surface);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 22px;
+      box-shadow:
+        0 14px 28px -10px rgba(0, 0, 0, 0.7),
+        0 4px 0 rgba(7, 11, 20, 0.85),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, border-color 0.2s ease;
+    }
+
+    .card-3d-interactive:active {
+      transform: translateY(3px) scale(0.985);
+      box-shadow:
+        0 6px 14px -6px rgba(0, 0, 0, 0.75),
+        0 1px 0 rgba(7, 11, 20, 0.9),
+        inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .header-3d {
+      background: linear-gradient(180deg, rgba(16, 24, 45, 0.95), rgba(11, 17, 32, 0.86));
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.18);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    /* 3D Dialpad Keys */
+    .dial-key {
+      position: relative;
+      height: 62px;
+      border-radius: 20px;
+      background: linear-gradient(160deg, #1f2d4f 0%, #111a31 100%);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      box-shadow:
+        0 7px 0 #090f1d,
+        0 14px 20px -8px rgba(0, 0, 0, 0.8),
+        inset 0 1px 1px rgba(255, 255, 255, 0.14);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #f8fafc;
+      user-select: none;
+      cursor: pointer;
+      transition: transform 0.09s ease, box-shadow 0.09s ease, border-color 0.15s ease;
+    }
+
+    .dial-key:hover {
+      border-color: rgba(34, 211, 238, 0.45);
+    }
+
+    .dial-key:active {
+      transform: translateY(5px);
+      box-shadow:
+        0 2px 0 #090f1d,
+        0 4px 10px rgba(34, 211, 238, 0.25),
+        inset 0 2px 5px rgba(0, 0, 0, 0.45);
+    }
+
+    /* 3D Action Buttons */
+    .btn-3d {
+      border-radius: 16px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .btn-3d:active {
+      transform: translateY(3px) scale(0.98);
+    }
+
+    .btn-cyan {
+      background: linear-gradient(145deg, #22d3ee, #0284c7);
+      color: #03131f;
+      box-shadow: 0 5px 0 #075985, 0 10px 22px -6px rgba(34, 211, 238, 0.55), inset 0 1px 0 rgba(255,255,255,0.45);
+    }
+
+    .btn-emerald {
+      background: linear-gradient(145deg, #34d399, #059669);
+      color: #022c22;
+      box-shadow: 0 5px 0 #065f46, 0 10px 22px -6px rgba(16, 185, 129, 0.5), inset 0 1px 0 rgba(255,255,255,0.4);
+    }
+
+    .btn-imo {
+      background: linear-gradient(145deg, #60a5fa, #2563eb);
+      color: #eff6ff;
+      box-shadow: 0 5px 0 #1e3a8a, 0 10px 22px -6px rgba(59, 130, 246, 0.55), inset 0 1px 0 rgba(255,255,255,0.35);
+    }
+
+    .btn-ghost-3d {
+      background: linear-gradient(145deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.95));
+      color: #e2e8f0;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      box-shadow: 0 4px 0 #090e1a, inset 0 1px 0 rgba(255,255,255,0.08);
+    }
+
+    .btn-rose {
+      background: linear-gradient(145deg, #fb7185, #e11d48);
+      color: #fff1f2;
+      box-shadow: 0 4px 0 #881337, 0 8px 18px -6px rgba(244, 63, 94, 0.6), inset 0 1px 0 rgba(255,255,255,0.35);
+    }
+
+    /* Recessed 3D Display */
+    .display-well {
+      background: linear-gradient(180deg, #060a14 0%, #0d1527 100%);
+      border: 1px solid rgba(34, 211, 238, 0.28);
+      border-radius: 22px;
+      box-shadow: inset 0 6px 16px rgba(0, 0, 0, 0.8), 0 0 24px -12px rgba(34, 211, 238, 0.45);
+    }
+
+    /* Floating Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 460px;
+      background: rgba(10, 15, 29, 0.94);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid rgba(56, 189, 248, 0.18);
+      box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.65);
+      z-index: 40;
+      padding: 8px 10px calc(10px + env(safe-area-inset-bottom));
+    }
+
+    @media (min-width: 500px) {
+      .bottom-nav {
+        bottom: 16px;
+        border-radius: 0 0 32px 32px;
+      }
+      .app-shell {
+        padding-bottom: 148px;
+      }
+    }
+
+    .nav-btn {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 8px 4px;
+      border-radius: 16px;
+      color: #94a3b8;
+      font-size: 11px;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+
+    .nav-btn.active {
+      color: #22d3ee;
+      background: linear-gradient(145deg, rgba(34, 211, 238, 0.18), rgba(59, 130, 246, 0.08));
+      box-shadow: inset 0 1px 0 rgba(34, 211, 238, 0.35), 0 6px 14px -8px rgba(34, 211, 238, 0.6);
+      transform: translateY(-2px);
+    }
+
+    /* Form Controls */
+    .input-3d, .select-3d {
+      width: 100%;
+      background: #0a1120;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 14px;
+      color: #f8fafc;
+      padding: 11px 14px;
+      font-size: 14px;
+      outline: none;
+      box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.55);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .input-3d:focus, .select-3d:focus {
+      border-color: #22d3ee;
+      box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.55), 0 0 0 3px rgba(34, 211, 238, 0.18);
+    }
+
+    /* Tab transitions */
+    .tab-view {
+      display: none;
+      animation: fadeLift 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .tab-view.active {
+      display: block;
+    }
+
+    @keyframes fadeLift {
+      from { opacity: 0; transform: translateY(10px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 99px; }
+
+    /* Modal Backdrop */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(8px);
+      z-index: 60;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    @media (min-width: 500px) {
+      .modal-backdrop { align-items: center; }
+    }
+
+    /* Subtle pulse for SOS */
+    @keyframes sosPulse {
+      0%, 100% { box-shadow: 0 4px 0 #881337, 0 0 0 0 rgba(244, 63, 94, 0.55); }
+      50% { box-shadow: 0 4px 0 #881337, 0 0 0 8px rgba(244, 63, 94, 0); }
+    }
+    .sos-pulse { animation: sosPulse 2.2s infinite; }
+
+    /* Shift Badge Colors */
+    .shift-A { background: rgba(34, 211, 238, 0.16); color: #67e8f9; border: 1px solid rgba(34, 211, 238, 0.35); }
+    .shift-B { background: rgba(245, 158, 11, 0.16); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.35); }
+    .shift-C { background: rgba(168, 85, 247, 0.16); color: #d8b4fe; border: 1px solid rgba(168, 85, 247, 0.35); }
+    .shift-General { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35); }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Floating 3D Top Header -->
+    <header class="header-3d sticky top-0 z-30 px-4 pt-3 pb-3">
+      <div class="flex items-center justify-between gap-2 mb-2.5">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl flex items-center justify-center shadow-lg" style="background: linear-gradient(145deg, #22d3ee, #2563eb); box-shadow: 0 5px 14px rgba(34,211,238,0.4), inset 0 1px 0 rgba(255,255,255,0.5);">
+            <svg class="w-5 h-5 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-base font-extrabold tracking-tight text-white leading-none flex items-center gap-1.5">
+              SmartCall <span class="text-cyan-400">3D</span>
+            </h1>
+            <p id="headerSubtitle" class="text-[11px] text-slate-400 leading-tight mt-0.5">গ্রুপিং ও মাল্টি-চ্যানেল কলিং অ্যাপ</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <!-- Prominent 3D Language Toggle -->
+          <button id="headerLangBtn" onclick="toggleLanguage()" class="btn-3d btn-ghost-3d px-2.5 py-2 text-[11px] font-bold text-cyan-300" title="Switch Language">
+            <span id="headerLangLabel">EN</span>
+          </button>
+          <button onclick="openEmergencyModal()" class="btn-3d btn-rose sos-pulse px-3 py-2 text-xs">
+            <span>🚨</span>
+            <span id="sosBtnText">SOS</span>
+          </button>
+        </div>
       </div>
-      ${g.items.map(it=>`<div class="statline"><span>${esc(it.description||catName(it.category))} (${esc(it.date||'')})</span><b>${fmt(it.amount)} <span class="badge ${it.payMode==='due'?'b-due':'b-cash'}">${it.payMode==='due'?(lang==='bn'?'বাকি':'Due'):(lang==='bn'?'নগদ':'Cash')}</span></b></div>`).join('')}
-    </div>`;
-  }).join(''):`<div class="panel empty">${t('noData')}</div>`;
-}
 
-function togglePayMode(){
-  const type=$('entryType').value;
-  $('payModeWrap').style.display=type==='expense'?'block':'none';
-  $('shopWrap').style.display=(type==='expense'||type==='income')?'block':'none';
-  $('personWrap').style.display=type==='lent'?'block':'none';
-}
-function quickEntry(c){
-  openEntry();
-  if(c==='income'){$('entryType').value='income';updateCategories()}
-  else if(c==='lent'){$('entryType').value='lent';updateCategories()}
-  else{$('entryType').value='expense';updateCategories(c)}
-  togglePayMode();
-}
-function openEntry(){
-  $('entryId').value='';$('entryTitle').textContent=t('entry');
-  $('entryType').value='expense';$('pmCash').checked=true;
-  $('entryAmount').value='';$('entryDesc').value='';$('entryShop').value='';$('entryPerson').value='';$('entryNote').value='';
-  $('entryDate').value=localDateStr();
-  updateCategories();togglePayMode();$('entryModal').classList.add('show');
-}
-function closeEntry(){$('shopDD').classList.remove('show');$('entryModal').classList.remove('show')}
-function updateCategories(keep){
-  const type=$('entryType').value,arr=CATS[type]||CATS.expense;
-  $('entryCategory').innerHTML=arr.map(c=>`<option value="${c[0]}">${lang==='bn'?c[2]:c[3]}</option>`).join('');
-  if(keep&&arr.some(c=>c[0]===keep))$('entryCategory').value=keep;
-}
-function saveEntry(){
-  const amount=parseFloat($('entryAmount').value);
-  if(!(amount>0)){alert(t('needAmount'));return}
-  const id=$('entryId').value,type=$('entryType').value;
-  const payMode=type==='expense'?document.querySelector('input[name="payMode"]:checked').value:'cash';
-  const shop=$('entryShop').value.trim();
-  if(shop && !data.shops.includes(shop))data.shops.push(shop);
-  const dateVal=$('entryDate').value||localDateStr();
-  const oldIdx=data.records.findIndex(x=>x.id===id);
-  const rec={
-    id:id||('r'+Date.now()+Math.random().toString(16).slice(2,6)),
-    type,payMode,
-    status:oldIdx>=0?data.records[oldIdx].status:'active',
-    settledDate:oldIdx>=0?data.records[oldIdx].settledDate:'',
-    category:$('entryCategory').value,
-    amount,description:$('entryDesc').value.trim(),
-    shop,person:$('entryPerson').value.trim(),
-    date:dateVal,note:$('entryNote').value.trim(),
-    created:oldIdx>=0?data.records[oldIdx].created:Date.now()
-  };
-  if(oldIdx>=0)data.records[oldIdx]=rec;else data.records.push(rec);
-  persist();closeEntry();renderAll();toast(t('saved'));
-}
-function openSettle(id,mode){$('settleId').value=id;$('settleMode').value=mode;$('settleDate').value=localDateStr();$('settleModal').classList.add('show')}
-function closeSettle(){$('settleModal').classList.remove('show')}
-function confirmSettle(){
-  const id=$('settleId').value,mode=$('settleMode').value,dt=$('settleDate').value||localDateStr();
-  const x=data.records.find(r=>r.id===id);if(!x)return;
-  if(mode==='due'){x.payMode='cash';x.settledDate=dt}
-  else if(mode==='loan'){
-    x.status='returned';x.settledDate=dt;
-    data.records.push({id:'r'+Date.now()+Math.random().toString(16).slice(2,6),type:'repay',payMode:'cash',category:'repay',amount:x.amount,description:(x.description||(lang==='bn'?'ধার ফেরত':'Loan Repaid')),person:x.person||'',shop:'',date:dt,note:'',created:Date.now()});
-  }
-  persist();closeSettle();renderAll();toast(t('saved'));
-}
-function editEntry(id){
-  const x=data.records.find(r=>r.id===id);if(!x)return;
-  openEntry();$('entryId').value=id;$('entryTitle').textContent=t('edit');$('entryType').value=x.type;
-  if(x.payMode==='due')$('pmDue').checked=true;else $('pmCash').checked=true;
-  togglePayMode();updateCategories(x.category);
-  $('entryAmount').value=x.amount;$('entryDesc').value=x.description||'';$('entryShop').value=x.shop||'';$('entryPerson').value=x.person||'';$('entryDate').value=x.date||localDateStr();$('entryNote').value=x.note||'';
-}
-function deleteEntry(id){if(!confirm(t('confirmDelete')))return;data.records=data.records.filter(x=>x.id!==id);persist();renderAll()}
-
-/* Safe Calculator */
-function calcInput(v){if(calcExpr==='0'&&v!=='.')calcExpr='';calcExpr+=v;$('calcDisplay').textContent=calcExpr||'0'}
-function calcClear(){calcExpr='';$('calcDisplay').textContent='0'}
-function calcBack(){calcExpr=calcExpr.slice(0,-1);$('calcDisplay').textContent=calcExpr||'0'}
-function safeCalc(expr){
-  const tokens=expr.replace(/\s+/g,'').match(/(\d+(?:\.\d+)?|[+\-*/%])/g);
-  if(!tokens)return NaN;
-  const nums=[parseFloat(tokens[0])],ops=[];
-  for(let i=1;i<tokens.length;i+=2){
-    const op=tokens[i],val=parseFloat(tokens[i+1]);
-    if(Number.isNaN(val))return NaN;
-    if(op==='*'||op==='/'||op==='%'){const prev=nums.pop();nums.push(op==='*'?prev*val:op==='/'?prev/val:prev%val)}
-    else{ops.push(op);nums.push(val)}
-  }
-  let res=nums[0];
-  for(let i=0;i<ops.length;i++)res=ops[i]==='+'?res+nums[i+1]:res-nums[i+1];
-  return res;
-}
-function calcEval(){const res=safeCalc(calcExpr);if(Number.isFinite(res)){calcExpr=String(Math.round(res*100)/100);$('calcDisplay').textContent=calcExpr}else{$('calcDisplay').textContent='Error';calcExpr=''}}
-function useCalcResult(){const val=parseFloat($('calcDisplay').textContent);if(Number.isNaN(val)||val<=0)return;openEntry();$('entryAmount').value=val}
-
-/* Geo Dropdowns (Bilingual) */
-function populateDivisions(selectedDiv){
-  const s=$('profileDivision');
-  const divs=Object.keys(BD_GEO_EN);
-  s.innerHTML=`<option value="">${t('selectDiv')}</option>`+divs.map(d=>`<option value="${esc(d)}">${esc(geoLabel(d))}</option>`).join('');
-  s.value=(selectedDiv&&divs.includes(selectedDiv))?selectedDiv:'';
-}
-function onDivisionChange(selectedDist,selectedUpz){
-  const div=$('profileDivision').value,ds=$('profileDistrict');
-  const dists=div&&BD_GEO_EN[div]?Object.keys(BD_GEO_EN[div]):[];
-  ds.innerHTML=`<option value="">${t('selectDist')}</option>`+dists.map(d=>`<option value="${esc(d)}">${esc(geoLabel(d))}</option>`).join('');
-  ds.value=(selectedDist&&dists.includes(selectedDist))?selectedDist:'';
-  onDistrictChange(selectedUpz);
-}
-function onDistrictChange(selectedUpz){
-  const div=$('profileDivision').value,dist=$('profileDistrict').value,us=$('profileUpazila');
-  const upzs=(div&&dist&&BD_GEO_EN[div]&&BD_GEO_EN[div][dist])?BD_GEO_EN[div][dist]:[];
-  us.innerHTML=`<option value="">${t('selectUpz')}</option>`+upzs.map(u=>`<option value="${esc(u)}">${esc(geoLabel(u))}</option>`).join('');
-  us.value=(selectedUpz&&upzs.includes(selectedUpz))?selectedUpz:'';
-}
-
-function loadProfile(){
-  const p=data.profile;
-  $('profileName').value=p.name||'';
-  populateDivisions(p.division||'');
-  onDivisionChange(p.district||'',p.upazila||'');
-  $('profileAddress').value=p.address||'';
-  $('currency').value=p.currency||'৳';
-  $('language').value=lang;
-  $('profilePreview').src=p.photo||avatarSvg();
-  $('topAvatar').innerHTML=p.photo?`<img src="${p.photo}">`:'👤';
-}
-function avatarSvg(){return 'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect width="100" height="100" rx="50" fill="#e6f5f1"/><text x="50" y="63" font-size="48" text-anchor="middle" fill="#0d5c4d">👤</text></svg>')}
-function saveProfile(){
-  data.profile.name=$('profileName').value.trim();
-  data.profile.division=$('profileDivision').value;
-  data.profile.district=$('profileDistrict').value;
-  data.profile.upazila=$('profileUpazila').value;
-  data.profile.address=$('profileAddress').value.trim();
-  data.profile.currency=$('currency').value;
-  persist();renderAll();loadProfile();toast(t('save'));
-}
-function uploadPhoto(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),s=Math.min(1,400/Math.max(im.width,im.height));c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);data.profile.photo=c.toDataURL('image/jpeg',.8);persist();loadProfile()};im.src=r.result};r.readAsDataURL(f)}
-function exportData(){const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='daily-hisab-backup-'+localDateStr()+'.json';a.click()}
-function importData(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.records))throw Error();data={lang:d.lang||'bn',profile:Object.assign({name:'',division:'',district:'',upazila:'',address:'',photo:'',currency:'৳'},d.profile||{}),shops:Array.isArray(d.shops)?d.shops:[],records:d.records};lang=data.lang;persist();applyLanguage();populateMonths();loadProfile();renderAll();toast('Restore সম্পন্ন হয়েছে।')}catch(err){alert('Backup ফাইলটি সঠিক নয়।')}};r.readAsText(f);e.target.value=''}
-
-function downloadMonthlyPDF(){
-  const a=monthRecords(),p=data.profile;
-  const inc=a.filter(x=>x.type==='income').reduce((s,x)=>s+Number(x.amount||0),0);
-  const cashExp=a.filter(x=>x.type==='expense'&&x.payMode!=='due').reduce((s,x)=>s+Number(x.amount||0),0);
-  const dueExp=a.filter(x=>x.type==='expense'&&x.payMode==='due').reduce((s,x)=>s+Number(x.amount||0),0);
-  const lent=a.filter(x=>x.type==='lent').reduce((s,x)=>s+Number(x.amount||0),0);
-  const rep=a.filter(x=>x.type==='repay').reduce((s,x)=>s+Number(x.amount||0),0);
-  const rem=(inc+rep)-(cashExp+lent);
-
-  $('pdfAvatar').src=p.photo||avatarSvg();
-  $('pdfTitle').textContent=lang==='bn'?'মাসিক হিসাব রিপোর্ট':'Monthly Expense Report';
-  $('pdfPeriodLbl').textContent=t('month');
-  $('pdfSectionTitle').textContent=t('pdfSectionTitle');
-  $('pdfUserLine').textContent=p.name||(lang==='bn'?'ব্যবহারকারী':'User');
-  const addrParts=[p.address,geoLabel(p.upazila),geoLabel(p.district),geoLabel(p.division)].filter(Boolean);
-  $('pdfAddrLine').textContent=addrParts.join(', ')||(lang==='bn'?'ঠিকানা যুক্ত করা হয়নি':'No address set');
-  $('pdfMonthLine').textContent=$('monthSelect').selectedOptions[0]?.textContent||'';
-  $('pdfGeneratedAt').textContent=`${t('generatedOn')}: ${localDateStr()}`;
-
-  $('pdfSummaryGrid').innerHTML=`
-    <div class="pdf-box inc"><small>${t('income')}</small><b>${fmt(inc)}</b></div>
-    <div class="pdf-box exp"><small>${t('expense')}</small><b>${fmt(cashExp)}</b></div>
-    <div class="pdf-box due"><small>${t('due')}</small><b>${fmt(dueExp)}</b></div>
-    <div class="pdf-box rem"><small>${t('remaining')}</small><b>${fmt(rem)}</b></div>`;
-
-  $('pdfSubGrid').innerHTML=`
-    <div class="pdf-subcard"><span>${t('lentTotal')}</span><b>${fmt(lent)}</b></div>
-    <div class="pdf-subcard"><span>${t('repaid')}</span><b>${fmt(rep)}</b></div>
-    <div class="pdf-subcard"><span>${t('total')}</span><b>${a.length} ${t('count')}</b></div>`;
-
-  const groups={};
-  a.filter(x=>x.type==='expense').forEach(x=>{
-    const key=x.shop||t('generalShop');
-    if(!groups[key])groups[key]={cash:0,due:0,items:[]};
-    if(x.payMode==='due')groups[key].due+=Number(x.amount||0);
-    else groups[key].cash+=Number(x.amount||0);
-    groups[key].items.push(x);
-  });
-  const keys=Object.keys(groups).sort((a,b)=>a.localeCompare(b,lang==='bn'?'bn':'en'));
-  $('pdfShopsContainer').innerHTML=keys.length?keys.map(k=>{
-    const g=groups[k];
-    return `<div class="pdf-shop-block">
-      <div class="pdf-shop-head">
-        <span class="pdf-shop-name">🏪 ${esc(k)}</span>
-        <span class="pdf-shop-totals">${lang==='bn'?'নগদ':'Cash'}: ${fmt(g.cash)} · ${lang==='bn'?'বাকি':'Due'}: ${fmt(g.due)}</span>
+      <!-- Quick Global Search -->
+      <div class="relative">
+        <svg class="w-4 h-4 text-cyan-400/80 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z"/>
+        </svg>
+        <input id="globalSearch" type="text" oninput="handleGlobalSearch(this.value)"
+          placeholder="নাম, নম্বর, সেকশন বা পদবি খুঁজুন..."
+          class="input-3d pl-10 pr-9 py-2.5 text-sm" />
+        <button id="clearSearchBtn" onclick="clearGlobalSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-sm font-bold">✕</button>
       </div>
-      <table class="pdf-table">
-        <thead><tr>
-          <th style="width:16%">${t('date')}</th>
-          <th style="width:42%">${t('description')}</th>
-          <th style="width:16%">${t('payMode')}</th>
-          <th style="width:26%;text-align:right">${t('amount')}</th>
-        </tr></thead>
-        <tbody>${g.items.map(it=>`<tr>
-          <td>${esc(it.date||'')}</td>
-          <td>${esc(it.description||catName(it.category))}</td>
-          <td><span class="pdf-pill ${it.payMode==='due'?'due':'cash'}">${it.payMode==='due'?(lang==='bn'?'বাকি':'Due'):(lang==='bn'?'নগদ':'Cash')}</span></td>
-          <td style="text-align:right;font-weight:700;white-space:nowrap">${fmt(it.amount)}</td>
-        </tr>`).join('')}</tbody>
-      </table>
-    </div>`;
-  }).join(''):`<p style="text-align:center;color:#64748b;padding:18px;border:1px dashed #cbd5e1;border-radius:12px">${t('noData')}</p>`;
+    </header>
 
-  const wrap=$('pdfReportWrap');
-  wrap.style.display='block';
-  html2pdf().set({
-    margin:[8,8,8,8],
-    filename:`Daily-Hisab-${monthKey()||'report'}.pdf`,
-    image:{type:'png',quality:1},
-    html2canvas:{scale:2.5,useCORS:true,backgroundColor:'#ffffff',windowWidth:720,scrollX:0,scrollY:0},
-    jsPDF:{unit:'mm',format:'a4',orientation:'portrait',compress:true}
-  }).from(wrap).save().then(()=>{wrap.style.display='none'});
-}
+    <!-- Main Scrollable Content -->
+    <main class="px-4 pt-3 pb-4 space-y-4">
 
-function toggleLanguage(){setLanguage(lang==='bn'?'en':'bn')}
-function setLanguage(v){
-  lang=v;data.lang=v;persist();
-  $('language').value=v;$('topLangBtn').textContent=v==='bn'?'EN':'বাংলা';
-  populateMonths();applyLanguage();loadProfile();renderAll();
-}
-function applyLanguage(){
-  const map={monthLabel:'month',totalExpenseLabel:'expense',incomeLabel:'income',dueLabel:'due',remainingLabel:'remaining',quickTitle:'quick',quickSub:'quickSub',todayTitle:'todayTitle',chartTitle:'chartTitle',recentTitle:'recent',seeAll:'see',monthOverviewTitle:'overview',historyTitle:'history',reportTitle:'report',shopReportTitle:'shopReport',pdfBtn:'pdfBtn',profileTitle:'profile',navHome:'home',navHistory:'records',navCalc:'calc',navReport:'reports',navProfile:'profileNav',uploadPhoto:'upload',nameLabel:'name',divLabel:'div',distLabel:'dist',upzLabel:'upz',addrLabel:'addr',currencyLabel:'currency',saveProfileBtn:'save',settingsTitle:'settings',languageLabel:'language',exportBtn:'export',importBtn:'import',entryTitle:'entry',typeLabel:'type',payModeLabel:'payMode',lblCash:'cashLbl',lblDue:'dueLbl',categoryLabel:'category',amountLabel:'amount',descriptionLabel:'description',shopLabel:'shop',personLabel:'person',dateLabel:'date',noteLabel:'note',cancelBtn:'cancel',saveEntryBtn:'saveEntry',backupNote:'backupNote',calcTitle:'calcTitle',useCalcBtn:'useCalc',settleTitle:'settleTitle',settleDateLabel:'settleDateLabel',settleConfirm:'settleConfirm'};
-  Object.entries(map).forEach(([id,k])=>{if($(id))$(id).textContent=t(k)});
-  $('searchTx').placeholder=t('search');$('topLangBtn').textContent=lang==='bn'?'EN':'বাংলা';
-  $('filterType').options[0].text=t('all');$('filterType').options[1].text=t('spent');$('filterType').options[2].text=t('dueExp');$('filterType').options[3].text=t('earned');$('filterType').options[4].text=t('lentTotal');$('filterType').options[5].text=t('repaid');
-  $('entryType').options[0].text=lang==='bn'?'খরচ':'Expense';$('entryType').options[1].text=t('earned');$('entryType').options[2].text=t('lentTotal');$('entryType').options[3].text=t('repaid');
-}
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+      <!-- Search Results Overlay Panel -->
+      <section id="searchResultsBox" class="hidden space-y-2"></section>
 
-load();populateMonths();applyLanguage();loadProfile();renderAll();
-</script>
+      <!-- ================= TAB 1: DIALPAD ================= -->
+      <section id="tab-dialpad" class="tab-view active space-y-4">
+        <!-- Recessed 3D Dial Display -->
+        <div class="display-well p-4">
+          <!-- Selected Contact Meta Banner -->
+          <div id="dialMeta" class="hidden mb-2 pb-2 border-b border-slate-800/90 flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span id="dialMetaName" class="text-sm font-bold text-cyan-300 truncate"></span>
+                <span id="dialMetaShift" class="text-[10px] px-2 py-0.5 rounded-full font-semibold"></span>
+              </div>
+              <p id="dialMetaGroup" class="text-[11px] text-slate-400 truncate mt-0.5"></p>
+            </div>
+            <button onclick="clearDialMeta()" class="text-[11px] text-slate-400 hover:text-rose-400 px-2 py-1 rounded-lg bg-slate-900/70">ক্লিয়ার</button>
+          </div>
+
+          <div class="flex items-center justify-between gap-2">
+            <input id="dialNumberInput" type="tel" placeholder="01XXXXXXXXX"
+              oninput="onManualDialInput()"
+              class="w-full bg-transparent text-2xl sm:text-3xl font-bold tracking-wider text-white outline-none placeholder-slate-600" />
+            <button onclick="dialBackspace()" class="btn-3d btn-ghost-3d px-3 py-2 text-sm shrink-0" title="মুছুন">⌫</button>
+          </div>
+
+          <div class="flex items-center justify-between mt-2 text-[11px]">
+            <span id="formattedPreview" class="text-cyan-400/80 font-mono">+880 ফরম্যাট স্বয়ংক্রিয়</span>
+            <button onclick="copyCurrentDialNumber()" class="text-emerald-400 hover:text-emerald-300 font-semibold flex items-center gap-1">
+              <span>📋</span> কপি
+            </button>
+          </div>
+        </div>
+
+        <!-- Multi-Channel Call Action Buttons -->
+        <div class="grid grid-cols-3 gap-2.5">
+          <button onclick="launchCall('normal')" class="btn-3d btn-cyan py-3 px-2 text-xs sm:text-sm flex-col gap-1">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
+            </svg>
+            <span>নরমাল কল</span>
+          </button>
+
+          <button onclick="launchCall('whatsapp')" class="btn-3d btn-emerald py-3 px-2 text-xs sm:text-sm flex-col gap-1">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0012.04 2zm0 18.15c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.264 8.264 0 01-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24 2.2 0 4.27.86 5.82 2.42a8.183 8.183 0 012.41 5.83c.02 4.54-3.68 8.23-8.22 8.23z"/>
+            </svg>
+            <span>WhatsApp</span>
+          </button>
+
+          <button onclick="launchCall('imo')" class="btn-3d btn-imo py-3 px-2 text-xs sm:text-sm flex-col gap-1">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+            </svg>
+            <span>IMO</span>
+          </button>
+        </div>
+
+        <!-- 3D Tactile Numeric Keypad -->
+        <div class="grid grid-cols-3 gap-3 pt-1">
+          <button class="dial-key" onclick="dialPress('1')"><span class="text-xl font-bold leading-none">1</span><span class="text-[9px] text-slate-400 tracking-widest mt-1">∞</span></button>
+          <button class="dial-key" onclick="dialPress('2')"><span class="text-xl font-bold leading-none">2</span><span class="text-[9px] text-slate-400 tracking-widest mt-1">ABC</span></button>
+          <button class="dial-key" onclick="dialPress('3')"><span class="text-xl font-bold leading-none">3</span><span class="text-[9px] text-slate-400 tracking-widest mt-1">DEF</span></button>
+
+          <button class="dial-key" onclick="dialPress('4')"><span class="text-xl font-bold leading-none">4</span><span class="text-[9px] text-slate-400 tracking-widest mt-1">GHI</span></button>
+          <button class="dial-key" onclick="dialPress('5')"><span class="text-xl font-bold leading-none">5</span><span class="text-[9px] text-slate-400 tracking-widest mt-1">JKL</span></button>
+          <button class="dial-key" onclick="dialPress('6')"><span class="text-xl font-bold leading-none">6</span><span class="text-[9px] text-slate-400 tracking-widest mt-1">MNO</span></button>
+
+          <button class="dial-key" onclick="dialPress('7')"><span class="text-xl font-bold leading-none">7</span><span class="text-[9px] text-slate-400 tracking-widest mt-1">PQRS</span></button>
+          <button class="dial-key" onclick="dialPress('8')"><span class="text-xl font-bold leading-none">8</span><span class="text-[9px] text-slate-400 tracking-widest mt-1">TUV</span></button>
+          <button class="dial-key" onclick="dialPress('9')"><span class="text-xl font-bold leading-none">9</span><span class="text-[9px] text-slate-400 tracking-widest mt-1">WXYZ</span></button>
+
+          <button class="dial-key" onclick="dialPress('*')"><span class="text-2xl font-bold leading-none text-cyan-300">*</span></button>
+          <button class="dial-key" onclick="dialPress('0')"><span class="text-xl font-bold leading-none">0</span><span class="text-[10px] text-cyan-400 font-bold mt-0.5">+</span></button>
+          <button class="dial-key" onclick="dialPress('#')"><span class="text-xl font-bold leading-none text-cyan-300">#</span></button>
+        </div>
+
+        <!-- Quick Save from Dialpad & Recent Calls -->
+        <div class="flex items-center justify-between gap-2">
+          <button onclick="openContactModalFromDial()" class="btn-3d btn-ghost-3d w-full py-2.5 text-xs">
+            <span>➕</span> এই নম্বর সেভ করুন
+          </button>
+        </div>
+
+        <!-- Recent Tap Logs -->
+        <div class="card-3d p-3.5">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-xs font-bold text-slate-200 flex items-center gap-1.5">
+              <span>🕒</span> সাম্প্রতিক কল লগ (Recent Taps)
+            </h3>
+            <button onclick="clearHistory()" class="text-[11px] text-slate-400 hover:text-rose-400">ক্লিয়ার</button>
+          </div>
+          <div id="recentHistoryList" class="space-y-2 max-h-48 overflow-y-auto pr-1"></div>
+        </div>
+      </section>
+
+      <!-- ================= TAB 2: GROUPS (HIERARCHICAL) ================= -->
+      <section id="tab-groups" class="tab-view space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-base font-bold text-white">গ্রুপিং ডিরেক্টরি (Hierarchy)</h2>
+            <p class="text-[11px] text-slate-400">কোম্পানি → সেকশন → পদবি → সরাসরি ডায়ালপ্যাড</p>
+          </div>
+          <button onclick="openStructureModal()" class="btn-3d btn-cyan px-3 py-2 text-xs">
+            <span>➕</span> গ্রুপ যোগ
+          </button>
+        </div>
+
+        <!-- 3D Cascading Filter Card -->
+        <div class="card-3d p-4 space-y-3">
+          <div>
+            <label class="text-[11px] font-semibold text-cyan-300 mb-1 block">১. কোম্পানির নাম (Company)</label>
+            <select id="groupCompanySelect" class="select-3d" onchange="onGroupCompanyChange()"></select>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="text-[11px] font-semibold text-cyan-300 mb-1 block">২. সেকশন (Section)</label>
+              <select id="groupSectionSelect" class="select-3d" onchange="onGroupSectionChange()"></select>
+            </div>
+            <div>
+              <label class="text-[11px] font-semibold text-cyan-300 mb-1 block">৩. পদবি / রোল (Role)</label>
+              <select id="groupRoleSelect" class="select-3d" onchange="renderGroupContacts()"></select>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between pt-1">
+            <span id="groupBreadcrumb" class="text-[11px] text-slate-400 truncate"></span>
+            <button onclick="openContactModalWithGroup()" class="text-[11px] font-bold text-emerald-400 hover:text-emerald-300 shrink-0 ml-2">
+              + এই গ্রুপে নম্বর যোগ
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick Role Chips -->
+        <div id="roleChipsContainer" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
+
+        <!-- Filtered Group Contacts -->
+        <div id="groupContactsList" class="space-y-2.5"></div>
+      </section>
+
+      <!-- ================= TAB 3: CONTACTS ================= -->
+      <section id="tab-contacts" class="tab-view space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-white">সকল কন্টাক্টস (Contacts)</h2>
+            <p id="contactsCountText" class="text-[11px] text-slate-400"></p>
+          </div>
+          <button onclick="openContactModal()" class="btn-3d btn-cyan px-3.5 py-2 text-xs">
+            <span>➕</span> নতুন নম্বর
+          </button>
+        </div>
+
+        <!-- Filter Pills -->
+        <div class="flex items-center gap-2 overflow-x-auto pb-1">
+          <button onclick="setContactFilter('ALL')" data-filter="ALL" class="filter-pill btn-3d btn-cyan px-3 py-1.5 text-[11px] shrink-0">সবাই</button>
+          <button onclick="setContactFilter('EMERGENCY')" data-filter="EMERGENCY" class="filter-pill btn-3d btn-ghost-3d px-3 py-1.5 text-[11px] shrink-0">🚨 ইমারজেন্সি</button>
+          <button onclick="setContactFilter('A')" data-filter="A" class="filter-pill btn-3d btn-ghost-3d px-3 py-1.5 text-[11px] shrink-0">Shift A</button>
+          <button onclick="setContactFilter('B')" data-filter="B" class="filter-pill btn-3d btn-ghost-3d px-3 py-1.5 text-[11px] shrink-0">Shift B</button>
+          <button onclick="setContactFilter('C')" data-filter="C" class="filter-pill btn-3d btn-ghost-3d px-3 py-1.5 text-[11px] shrink-0">Shift C</button>
+          <button onclick="setContactFilter('General')" data-filter="General" class="filter-pill btn-3d btn-ghost-3d px-3 py-1.5 text-[11px] shrink-0">General</button>
+        </div>
+
+        <div id="allContactsList" class="space-y-2.5"></div>
+      </section>
+
+      <!-- ================= TAB 4: SETTINGS & BACKUP ================= -->
+      <section id="tab-settings" class="tab-view space-y-4">
+        <div>
+          <h2 id="settingsTitle" class="text-base font-bold text-white">সেটিংস ও ব্যাকআপ (Settings)</h2>
+          <p id="settingsSubtitle" class="text-[11px] text-slate-400">ভাষা, ডেটা ব্যাকআপ, রিস্টোর ও অ্যাপ তথ্য</p>
+        </div>
+
+        <!-- Language Switcher Card -->
+        <div class="card-3d p-4 flex items-center justify-between gap-3">
+          <div>
+            <h3 id="langCardTitle" class="text-sm font-bold text-white">🌐 ভাষা সেটিং (Language)</h3>
+            <p id="langCardDesc" class="text-[11px] text-slate-400 mt-0.5">বাংলা অথবা ইংরেজিতে পরিবর্তন করুন</p>
+          </div>
+          <div class="flex items-center gap-1.5 bg-slate-950/80 p-1 rounded-2xl border border-slate-700/70">
+            <button id="langBtnBn" onclick="setLanguage('bn')" class="btn-3d btn-cyan px-3 py-1.5 text-xs">বাংলা</button>
+            <button id="langBtnEn" onclick="setLanguage('en')" class="btn-3d btn-ghost-3d px-3 py-1.5 text-xs">English</button>
+          </div>
+        </div>
+
+        <!-- Stats Summary -->
+        <div class="grid grid-cols-3 gap-2.5">
+          <div class="card-3d p-3 text-center">
+            <div id="statCompanies" class="text-xl font-extrabold text-cyan-400">0</div>
+            <div id="statCompaniesLabel" class="text-[10px] text-slate-400 mt-0.5">কোম্পানি</div>
+          </div>
+          <div class="card-3d p-3 text-center">
+            <div id="statContacts" class="text-xl font-extrabold text-emerald-400">0</div>
+            <div id="statContactsLabel" class="text-[10px] text-slate-400 mt-0.5">কন্টাক্টস</div>
+          </div>
+          <div class="card-3d p-3 text-center">
+            <div id="statLogs" class="text-xl font-extrabold text-amber-400">0</div>
+            <div id="statLogsLabel" class="text-[10px] text-slate-400 mt-0.5">কল লগ</div>
+          </div>
+        </div>
+
+        <!-- Backup & Export -->
+        <div class="card-3d p-4 space-y-3">
+          <h3 id="backupTitle" class="text-sm font-bold text-white flex items-center gap-2">💾 ডেটা ব্যাকআপ ও এক্সপোর্ট</h3>
+          <p id="backupDesc" class="text-xs text-slate-400 leading-relaxed">
+            আপনার সকল কোম্পানি, সেকশন, পদবি ও কন্টাক্টস JSON বা CSV (Excel) ফাইলে ডাউনলোড করে রাখুন।
+          </p>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button id="exportJsonBtn" onclick="exportJSON()" class="btn-3d btn-cyan py-2.5 text-xs">📤 JSON এক্সপোর্ট</button>
+            <button id="exportCsvBtn" onclick="exportCSV()" class="btn-3d btn-emerald py-2.5 text-xs">📊 CSV এক্সপোর্ট</button>
+          </div>
+          <label class="btn-3d btn-ghost-3d w-full py-2.5 text-xs cursor-pointer">
+            <span id="importJsonLabel">📥 JSON ব্যাকআপ ইম্পোর্ট করুন</span>
+            <input type="file" accept=".json" class="hidden" onchange="importJSON(event)" />
+          </label>
+        </div>
+
+        <!-- App Info & Reset -->
+        <div class="card-3d p-4 space-y-3">
+          <h3 id="androidNoteTitle" class="text-sm font-bold text-white">ℹ️ Android কলিং নোট</h3>
+          <p id="androidNoteBody" class="text-xs text-slate-400 leading-relaxed">
+            • <strong class="text-cyan-300">Normal Call:</strong> সরাসরি ফোনের ডায়ালার খুলবে।<br/>
+            • <strong class="text-emerald-300">WhatsApp:</strong> স্বয়ংক্রিয়ভাবে +880 ফরম্যাটে চ্যাট/কল স্ক্রিন খুলবে।<br/>
+            • <strong class="text-blue-300">IMO:</strong> Android সিকিউরিটির কারণে সরাসরি ভয়েস কল ডিপ-লিংক সীমিত থাকে, তাই IMO খোলার পাশাপাশি নম্বরটি স্বয়ংক্রিয়ভাবে কপি হয়ে যাবে।
+          </p>
+          <button id="resetDemoBtn" onclick="resetDemoData()" class="btn-3d btn-rose w-full py-2.5 text-xs">
+            🔄 ডিফল্ট ডেমো ডেটায় রিসেট করুন
+          </button>
+        </div>
+      </section>
+
+      <!-- ================= TAB 5: USER PROFILE ================= -->
+      <section id="tab-profile" class="tab-view space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 id="profileTitle" class="text-base font-bold text-white">প্রোফাইল (Profile)</h2>
+            <p id="profileSubtitle" class="text-[11px] text-slate-400">আপনার ব্যক্তিগত ও ডিউটি তথ্য সংরক্ষণ করুন</p>
+          </div>
+          <button onclick="toggleLanguage()" class="btn-3d btn-ghost-3d px-3 py-1.5 text-xs text-cyan-300">
+            🌐 <span id="profileLangBtnText">English</span>
+          </button>
+        </div>
+
+        <!-- 3D Avatar Card -->
+        <div class="card-3d p-4 flex items-center gap-3.5">
+          <div class="w-16 h-16 rounded-2xl flex items-center justify-center text-2xl font-extrabold text-slate-950 shrink-0"
+            style="background: linear-gradient(145deg, #22d3ee, #3b82f6); box-shadow: 0 8px 20px rgba(34,211,238,0.35), inset 0 1px 0 rgba(255,255,255,0.5);">
+            <span id="profileAvatarInitials">M2</span>
+          </div>
+          <div class="min-w-0 flex-1">
+            <h3 id="profileCardName" class="text-base font-extrabold text-white truncate">M2Vai Operator</h3>
+            <p id="profileCardRole" class="text-xs text-cyan-300 truncate">Utility & Substation • Manager</p>
+            <p id="profileCardCompany" class="text-[11px] text-slate-400 truncate">P.N. Composite Ltd.</p>
+          </div>
+        </div>
+
+        <!-- Quick Profile Stats -->
+        <div class="grid grid-cols-3 gap-2.5">
+          <div class="card-3d p-3 text-center">
+            <div id="pStatContacts" class="text-lg font-extrabold text-cyan-400">0</div>
+            <div id="pStatContactsLabel" class="text-[10px] text-slate-400">কন্টাক্টস</div>
+          </div>
+          <div class="card-3d p-3 text-center">
+            <div id="pStatGroups" class="text-lg font-extrabold text-emerald-400">0</div>
+            <div id="pStatGroupsLabel" class="text-[10px] text-slate-400">গ্রুপ</div>
+          </div>
+          <div class="card-3d p-3 text-center">
+            <div id="pStatCalls" class="text-lg font-extrabold text-amber-400">0</div>
+            <div id="pStatCallsLabel" class="text-[10px] text-slate-400">কল লগ</div>
+          </div>
+        </div>
+
+        <!-- Editable Profile Form -->
+        <div class="card-3d p-4 space-y-3">
+          <div>
+            <label id="lblPName" class="text-[11px] text-slate-300 font-semibold block mb-1">নাম (Name)</label>
+            <input id="pName" type="text" class="input-3d" placeholder="আপনার নাম" />
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label id="lblPCompany" class="text-[11px] text-slate-300 font-semibold block mb-1">কোম্পানি (Company)</label>
+              <input id="pCompany" type="text" class="input-3d" placeholder="কোম্পানির নাম" />
+            </div>
+            <div>
+              <label id="lblPRole" class="text-[11px] text-slate-300 font-semibold block mb-1">পদবি / ডিপার্টমেন্ট</label>
+              <input id="pRole" type="text" class="input-3d" placeholder="Manager / Utility" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label id="lblPPhone" class="text-[11px] text-slate-300 font-semibold block mb-1">মোবাইল নম্বর</label>
+              <input id="pPhone" type="tel" class="input-3d" placeholder="017XXXXXXXX" />
+            </div>
+            <div>
+              <label id="lblPShift" class="text-[11px] text-slate-300 font-semibold block mb-1">শিফট (Shift)</label>
+              <select id="pShift" class="select-3d">
+                <option value="General">General</option>
+                <option value="A">Shift A</option>
+                <option value="B">Shift B</option>
+                <option value="C">Shift C</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label id="lblPBio" class="text-[11px] text-slate-300 font-semibold block mb-1">বায়ো / নোট</label>
+            <input id="pBio" type="text" class="input-3d" placeholder="ডিউটি বা জরুরি নোট" />
+          </div>
+          <button id="saveProfileBtn" onclick="saveProfile()" class="btn-3d btn-cyan w-full py-2.5 text-sm">
+            💾 প্রোফাইল সেভ করুন
+          </button>
+        </div>
+      </section>
+
+      <!-- Branded Footer below all content (No visible URL) -->
+      <footer class="m2vai-footer">
+        <a href="https://youtube.com/@m2vai" target="_blank" rel="noopener noreferrer" class="m2vai-link" aria-label="Created by M2Vai">
+          <span class="m2vai-logo-badge">
+            <svg class="w-3.5 h-3.5 text-white" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M8 5v14l11-7z"/>
+            </svg>
+          </span>
+          <span id="footerBrandText">Created by M2Vai</span>
+        </a>
+      </footer>
+    </main>
+
+    <!-- Bottom 3D Navigation Bar -->
+    <nav class="bottom-nav flex items-center justify-around gap-0.5">
+      <button class="nav-btn active" data-tab="dialpad" onclick="switchTab('dialpad')">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h4v4H4V6zm6 0h4v4h-4V6zm6 0h4v4h-4V6zM4 12h4v4H4v-4zm6 0h4v4h-4v-4zm6 0h4v4h-4v-4zM10 18h4v2h-4v-2z"/>
+        </svg>
+        <span data-i18n="navDialpad">ডায়ালপ্যাড</span>
+      </button>
+
+      <button class="nav-btn" data-tab="groups" onclick="switchTab('groups')">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a4 4 0 00-5.356-3.779M9 20H4v-2a4 4 0 015.356-3.779M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
+        </svg>
+        <span data-i18n="navGroups">গ্রুপ</span>
+      </button>
+
+      <button class="nav-btn" data-tab="contacts" onclick="switchTab('contacts')">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 11c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-3.866 0-7 2.239-7 5v1a1 1 0 001 1h12a1 1 0 001-1v-1c0-2.761-3.134-5-7-5z"/>
+        </svg>
+        <span data-i18n="navContacts">কন্টাক্টস</span>
+      </button>
+
+      <button class="nav-btn" data-tab="profile" onclick="switchTab('profile')">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0z"/>
+        </svg>
+        <span data-i18n="navProfile">প্রোফাইল</span>
+      </button>
+
+      <button class="nav-btn" data-tab="settings" onclick="switchTab('settings')">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+        </svg>
+        <span data-i18n="navSettings">সেটিংস</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ================= MODAL: ADD / EDIT CONTACT ================= -->
+  <div id="contactModal" class="modal-backdrop">
+    <div class="card-3d w-full max-w-md p-5 max-h-[90vh] overflow-y-auto space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 id="contactModalTitle" class="text-base font-bold text-white">নতুন কন্টাক্ট যোগ করুন</h3>
+        <button onclick="closeModal('contactModal')" class="text-slate-400 hover:text-white text-lg">✕</button>
+      </div>
+
+      <input type="hidden" id="editContactId" />
+
+      <div>
+        <label class="text-[11px] text-slate-300 font-semibold block mb-1">নাম (Name) *</label>
+        <input id="cName" type="text" class="input-3d" placeholder="যেমন: মো: রফিকুল ইসলাম" />
+      </div>
+
+      <div>
+        <label class="text-[11px] text-slate-300 font-semibold block mb-1">মোবাইল নম্বর (Phone) *</label>
+        <input id="cPhone" type="tel" class="input-3d" placeholder="017XXXXXXXX" />
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label class="text-[11px] text-slate-300 font-semibold block mb-1">কোম্পানি (Company)</label>
+          <select id="cCompany" class="select-3d" onchange="populateContactModalSections()"></select>
+        </div>
+        <div>
+          <label class="text-[11px] text-slate-300 font-semibold block mb-1">সেকশন (Section)</label>
+          <select id="cSection" class="select-3d"></select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label class="text-[11px] text-slate-300 font-semibold block mb-1">পদবি / রোল (Role)</label>
+          <select id="cRole" class="select-3d"></select>
+        </div>
+        <div>
+          <label class="text-[11px] text-slate-300 font-semibold block mb-1">শিফট (Shift)</label>
+          <select id="cShift" class="select-3d">
+            <option value="General">General</option>
+            <option value="A">Shift A</option>
+            <option value="B">Shift B</option>
+            <option value="C">Shift C</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label class="text-[11px] text-slate-300 font-semibold block mb-1">নোট (Note - ঐচ্ছিক)</label>
+        <input id="cNote" type="text" class="input-3d" placeholder="যেমন: রাতের ডিউটি / গ্যাস লাইন সাপোর্ট" />
+      </div>
+
+      <label class="flex items-center gap-2 text-xs text-amber-300 cursor-pointer pt-1">
+        <input id="cEmergency" type="checkbox" class="w-4 h-4 accent-rose-500 rounded" />
+        <span>🚨 ইমারজেন্সি / SOS লিস্টে পিন করুন</span>
+      </label>
+
+      <div class="flex gap-2.5 pt-2">
+        <button onclick="closeModal('contactModal')" class="btn-3d btn-ghost-3d flex-1 py-2.5 text-sm">বাতিল</button>
+        <button onclick="saveContact()" class="btn-3d btn-cyan flex-1 py-2.5 text-sm">সেভ করুন</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: ADD COMPANY / SECTION / ROLE ================= -->
+  <div id="structureModal" class="modal-backdrop">
+    <div class="card-3d w-full max-w-md p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">নতুন গ্রুপ কাঠামো যোগ করুন</h3>
+        <button onclick="closeModal('structureModal')" class="text-slate-400 hover:text-white text-lg">✕</button>
+      </div>
+
+      <!-- Add Company -->
+      <div class="space-y-1.5">
+        <label class="text-[11px] font-semibold text-cyan-300">নতুন কোম্পানি যোগ করুন</label>
+        <div class="flex gap-2">
+          <input id="newCompanyName" type="text" class="input-3d" placeholder="যেমন: ABC Textile Ltd." />
+          <button onclick="addCompany()" class="btn-3d btn-cyan px-4 text-xs shrink-0">যোগ</button>
+        </div>
+      </div>
+
+      <!-- Add Section -->
+      <div class="space-y-1.5">
+        <label class="text-[11px] font-semibold text-emerald-300">কোনো কোম্পানিতে নতুন সেকশন যোগ</label>
+        <select id="sectionTargetCompany" class="select-3d mb-1.5"></select>
+        <div class="flex gap-2">
+          <input id="newSectionName" type="text" class="input-3d" placeholder="যেমন: Dyeing / Generator" />
+          <button onclick="addSection()" class="btn-3d btn-emerald px-4 text-xs shrink-0">যোগ</button>
+        </div>
+      </div>
+
+      <!-- Add Role -->
+      <div class="space-y-1.5">
+        <label class="text-[11px] font-semibold text-amber-300">নতুন পদবি / রোল যোগ করুন</label>
+        <div class="flex gap-2">
+          <input id="newRoleName" type="text" class="input-3d" placeholder="যেমন: Foreman / Technician" />
+          <button onclick="addRole()" class="btn-3d btn-imo px-4 text-xs shrink-0">যোগ</button>
+        </div>
+      </div>
+
+      <button onclick="closeModal('structureModal')" class="btn-3d btn-ghost-3d w-full py-2.5 text-sm">সম্পন্ন</button>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: EMERGENCY SOS ================= -->
+  <div id="emergencyModal" class="modal-backdrop">
+    <div class="card-3d w-full max-w-md p-5 space-y-3 max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-rose-400 flex items-center gap-2">🚨 ইমারজেন্সি ও SOS নম্বর</h3>
+        <button onclick="closeModal('emergencyModal')" class="text-slate-400 hover:text-white text-lg">✕</button>
+      </div>
+      <div id="emergencyList" class="space-y-2.5"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-[100] pointer-events-none opacity-0 transition-all duration-300">
+    <div id="toastText" class="px-4 py-2.5 rounded-2xl text-xs font-bold text-white shadow-2xl border border-cyan-400/40"
+      style="background: linear-gradient(145deg, rgba(15,23,42,0.96), rgba(30,41,59,0.96)); backdrop-filter: blur(12px);">
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'smartcall_3d_data_v1';
+    const LANG_KEY = 'smartcall_3d_lang_v1';
+
+    const I18N = {
+      bn: {
+        htmlLang: 'bn',
+        headerSubtitle: 'গ্রুপিং ও মাল্টি-চ্যানেল কলিং অ্যাপ',
+        headerLangLabel: 'EN',
+        sosBtnText: 'SOS',
+        searchPlaceholder: 'নাম, নম্বর, সেকশন বা পদবি খুঁজুন...',
+        navDialpad: 'ডায়ালপ্যাড',
+        navGroups: 'গ্রুপ',
+        navContacts: 'কন্টাক্টস',
+        navProfile: 'প্রোফাইল',
+        navSettings: 'সেটিংস',
+        settingsTitle: 'সেটিংস ও ব্যাকআপ',
+        settingsSubtitle: 'ভাষা, ডেটা ব্যাকআপ, রিস্টোর ও অ্যাপ তথ্য',
+        langCardTitle: '🌐 ভাষা সেটিং (Language)',
+        langCardDesc: 'বাংলা অথবা ইংরেজিতে পরিবর্তন করুন',
+        statCompanies: 'কোম্পানি',
+        statContacts: 'কন্টাক্টস',
+        statLogs: 'কল লগ',
+        statGroups: 'গ্রুপ',
+        backupTitle: '💾 ডেটা ব্যাকআপ ও এক্সপোর্ট',
+        backupDesc: 'আপনার সকল কোম্পানি, সেকশন, পদবি ও কন্টাক্টস JSON বা CSV ফাইলে ডাউনলোড করে রাখুন।',
+        exportJsonBtn: '📤 JSON এক্সপোর্ট',
+        exportCsvBtn: '📊 CSV এক্সপোর্ট',
+        importJsonLabel: '📥 JSON ব্যাকআপ ইম্পোর্ট করুন',
+        androidNoteTitle: 'ℹ️ Android কলিং নোট',
+        androidNoteBody: '• <strong class="text-cyan-300">Normal Call:</strong> সরাসরি ফোনের ডায়ালার খুলবে।<br/>• <strong class="text-emerald-300">WhatsApp:</strong> স্বয়ংক্রিয়ভাবে +880 ফরম্যাটে চ্যাট/কল স্ক্রিন খুলবে।<br/>• <strong class="text-blue-300">IMO:</strong> IMO খোলার পাশাপাশি নম্বরটি স্বয়ংক্রিয়ভাবে কপি হয়ে যাবে।',
+        resetDemoBtn: '🔄 ডিফল্ট ডেমো ডেটায় রিসেট করুন',
+        profileTitle: 'প্রোফাইল',
+        profileSubtitle: 'আপনার ব্যক্তিগত ও ডিউটি তথ্য সংরক্ষণ করুন',
+        profileLangBtnText: 'English',
+        lblPName: 'নাম (Name)',
+        lblPCompany: 'কোম্পানি (Company)',
+        lblPRole: 'পদবি / ডিপার্টমেন্ট',
+        lblPPhone: 'মোবাইল নম্বর',
+        lblPShift: 'শিফট (Shift)',
+        lblPBio: 'বায়ো / নোট',
+        saveProfileBtn: '💾 প্রোফাইল সেভ করুন',
+        profileSavedToast: 'প্রোফাইল সেভ হয়েছে',
+        footerBrandText: 'Created by M2Vai'
+      },
+      en: {
+        htmlLang: 'en',
+        headerSubtitle: 'Grouping & Multi-Channel Calling App',
+        headerLangLabel: 'বাং',
+        sosBtnText: 'SOS',
+        searchPlaceholder: 'Search name, number, section or role...',
+        navDialpad: 'Dialpad',
+        navGroups: 'Groups',
+        navContacts: 'Contacts',
+        navProfile: 'Profile',
+        navSettings: 'Settings',
+        settingsTitle: 'Settings & Backup',
+        settingsSubtitle: 'Language, data backup, restore & app info',
+        langCardTitle: '🌐 Language Setting',
+        langCardDesc: 'Switch immediately between Bengali and English',
+        statCompanies: 'Companies',
+        statContacts: 'Contacts',
+        statLogs: 'Call Logs',
+        statGroups: 'Groups',
+        backupTitle: '💾 Data Backup & Export',
+        backupDesc: 'Download your companies, sections, roles, and contacts as JSON or CSV.',
+        exportJsonBtn: '📤 Export JSON',
+        exportCsvBtn: '📊 Export CSV',
+        importJsonLabel: '📥 Import JSON Backup',
+        androidNoteTitle: 'ℹ️ Android Calling Notes',
+        androidNoteBody: '• <strong class="text-cyan-300">Normal Call:</strong> Opens your phone dialer directly.<br/>• <strong class="text-emerald-300">WhatsApp:</strong> Opens chat/call screen with auto +880 format.<br/>• <strong class="text-blue-300">IMO:</strong> Copies the number automatically before opening IMO.',
+        resetDemoBtn: '🔄 Reset to Default Demo Data',
+        profileTitle: 'Profile',
+        profileSubtitle: 'Manage your personal & duty details',
+        profileLangBtnText: 'বাংলা',
+        lblPName: 'Name',
+        lblPCompany: 'Company',
+        lblPRole: 'Role / Department',
+        lblPPhone: 'Phone Number',
+        lblPShift: 'Shift',
+        lblPBio: 'Bio / Note',
+        saveProfileBtn: '💾 Save Profile',
+        profileSavedToast: 'Profile saved',
+        footerBrandText: 'Created by M2Vai'
+      }
+    };
+
+    const DEFAULT_DATA = {
+      companies: {
+        'P.N. Composite Ltd.': ['Utility & Substation', 'Boiler Section', 'Finishing', 'Maintenance'],
+        'Vendor & Support': ['Gas Line Support', 'Electrical Vendor', 'Emergency & Gate']
+      },
+      roles: ['Head', 'Manager', 'In-charge', 'Supervisor', 'Operator', 'Helper'],
+      profile: {
+        name: 'M2Vai Operator',
+        company: 'P.N. Composite Ltd.',
+        role: 'Utility & Substation • Manager',
+        phone: '01711000000',
+        shift: 'General',
+        bio: 'Operations & Emergency Coordinator'
+      },
+      contacts: [
+        {
+          id: 'c1',
+          name: 'ইঞ্জিনিয়ার কামরুল হাসান',
+          phone: '01711001122',
+          company: 'P.N. Composite Ltd.',
+          section: 'Utility & Substation',
+          role: 'Head',
+          shift: 'General',
+          note: 'সাবস্টেশন ও পাওয়ার প্ল্যান্ট প্রধান',
+          emergency: true
+        },
+        {
+          id: 'c2',
+          name: 'মো: সাইফুল ইসলাম',
+          phone: '01812334455',
+          company: 'P.N. Composite Ltd.',
+          section: 'Utility & Substation',
+          role: 'Manager',
+          shift: 'General',
+          note: 'ইউটিলিটি অপারেশন ম্যানেজার',
+          emergency: true
+        },
+        {
+          id: 'c3',
+          name: 'মো: আরিফুর রহমান',
+          phone: '01915667788',
+          company: 'P.N. Composite Ltd.',
+          section: 'Utility & Substation',
+          role: 'In-charge',
+          shift: 'A',
+          note: 'সকাল শিফট ইনচার্জ',
+          emergency: false
+        },
+        {
+          id: 'c4',
+          name: 'মো: জাহিদুল ইসলাম',
+          phone: '01755889900',
+          company: 'P.N. Composite Ltd.',
+          section: 'Utility & Substation',
+          role: 'Supervisor',
+          shift: 'B',
+          note: 'বিকেল শিফট সুপারভাইজার',
+          emergency: false
+        },
+        {
+          id: 'c5',
+          name: 'মো: রুবেল মিয়া',
+          phone: '01677112233',
+          company: 'P.N. Composite Ltd.',
+          section: 'Boiler Section',
+          role: 'Operator',
+          shift: 'C',
+          note: 'নাইট শিফট বয়লার অপারেটর',
+          emergency: false
+        },
+        {
+          id: 'c6',
+          name: 'মো: সোহেল রানা',
+          phone: '01799223344',
+          company: 'P.N. Composite Ltd.',
+          section: 'Maintenance',
+          role: 'Helper',
+          shift: 'A',
+          note: 'মেকানিক্যাল হেলপার',
+          emergency: false
+        },
+        {
+          id: 'c7',
+          name: 'মেইন গেট কন্ট্রোল রুম',
+          phone: '01710000999',
+          company: 'Vendor & Support',
+          section: 'Emergency & Gate',
+          role: 'In-charge',
+          shift: 'General',
+          note: '২৪ ঘণ্টা জরুরি কন্ট্রোল',
+          emergency: true
+        },
+        {
+          id: 'c8',
+          name: 'তিতাস গ্যাস সাপোর্ট ডেস্ক',
+          phone: '01819000111',
+          company: 'Vendor & Support',
+          section: 'Gas Line Support',
+          role: 'Supervisor',
+          shift: 'General',
+          note: 'লো গ্যাস প্রেশার অভিযোগ',
+          emergency: true
+        }
+      ],
+      history: []
+    };
+
+    let appData = loadData();
+    let activeContactFilter = 'ALL';
+    let selectedDialContact = null;
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_DATA);
+        const parsed = JSON.parse(raw);
+        if (!parsed.companies || !parsed.roles || !parsed.contacts) {
+          return structuredClone(DEFAULT_DATA);
+        }
+        parsed.history = Array.isArray(parsed.history) ? parsed.history : [];
+        parsed.profile = Object.assign({}, DEFAULT_DATA.profile, parsed.profile || {});
+        return parsed;
+      } catch (e) {
+        return structuredClone(DEFAULT_DATA);
+      }
+    }
+
+    let currentLang = localStorage.getItem(LANG_KEY) === 'en' ? 'en' : 'bn';
+
+    function setLanguage(lang) {
+      currentLang = lang === 'en' ? 'en' : 'bn';
+      localStorage.setItem(LANG_KEY, currentLang);
+      applyTranslations();
+      renderGroupSelectors();
+      renderAllContacts();
+      renderRecentHistory();
+      updateStats();
+    }
+
+    function toggleLanguage() {
+      setLanguage(currentLang === 'bn' ? 'en' : 'bn');
+      showToast(currentLang === 'bn' ? 'ভাষা বাংলায় পরিবর্তন হয়েছে' : 'Language switched to English');
+    }
+
+    function applyTranslations() {
+      const t = I18N[currentLang];
+      document.documentElement.lang = t.htmlLang;
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.dataset.i18n;
+        if (t[key]) el.textContent = t[key];
+      });
+
+      document.getElementById('headerSubtitle').textContent = t.headerSubtitle;
+      document.getElementById('headerLangLabel').textContent = t.headerLangLabel;
+      document.getElementById('sosBtnText').textContent = t.sosBtnText;
+      document.getElementById('globalSearch').placeholder = t.searchPlaceholder;
+
+      document.getElementById('settingsTitle').textContent = t.settingsTitle;
+      document.getElementById('settingsSubtitle').textContent = t.settingsSubtitle;
+      document.getElementById('langCardTitle').textContent = t.langCardTitle;
+      document.getElementById('langCardDesc').textContent = t.langCardDesc;
+      document.getElementById('statCompaniesLabel').textContent = t.statCompanies;
+      document.getElementById('statContactsLabel').textContent = t.statContacts;
+      document.getElementById('statLogsLabel').textContent = t.statLogs;
+      document.getElementById('backupTitle').textContent = t.backupTitle;
+      document.getElementById('backupDesc').textContent = t.backupDesc;
+      document.getElementById('exportJsonBtn').textContent = t.exportJsonBtn;
+      document.getElementById('exportCsvBtn').textContent = t.exportCsvBtn;
+      document.getElementById('importJsonLabel').textContent = t.importJsonLabel;
+      document.getElementById('androidNoteTitle').textContent = t.androidNoteTitle;
+      document.getElementById('androidNoteBody').innerHTML = t.androidNoteBody;
+      document.getElementById('resetDemoBtn').textContent = t.resetDemoBtn;
+
+      document.getElementById('profileTitle').textContent = t.profileTitle;
+      document.getElementById('profileSubtitle').textContent = t.profileSubtitle;
+      document.getElementById('profileLangBtnText').textContent = t.profileLangBtnText;
+      document.getElementById('lblPName').textContent = t.lblPName;
+      document.getElementById('lblPCompany').textContent = t.lblPCompany;
+      document.getElementById('lblPRole').textContent = t.lblPRole;
+      document.getElementById('lblPPhone').textContent = t.lblPPhone;
+      document.getElementById('lblPShift').textContent = t.lblPShift;
+      document.getElementById('lblPBio').textContent = t.lblPBio;
+      document.getElementById('saveProfileBtn').textContent = t.saveProfileBtn;
+      document.getElementById('pStatContactsLabel').textContent = t.statContacts;
+      document.getElementById('pStatGroupsLabel').textContent = t.statGroups;
+      document.getElementById('pStatCallsLabel').textContent = t.statLogs;
+      document.getElementById('footerBrandText').textContent = t.footerBrandText;
+
+      const btnBn = document.getElementById('langBtnBn');
+      const btnEn = document.getElementById('langBtnEn');
+      btnBn.className = `btn-3d ${currentLang === 'bn' ? 'btn-cyan' : 'btn-ghost-3d'} px-3 py-1.5 text-xs`;
+      btnEn.className = `btn-3d ${currentLang === 'en' ? 'btn-cyan' : 'btn-ghost-3d'} px-3 py-1.5 text-xs`;
+    }
+
+    function loadProfileForm() {
+      const p = appData.profile || DEFAULT_DATA.profile;
+      document.getElementById('pName').value = p.name || '';
+      document.getElementById('pCompany').value = p.company || '';
+      document.getElementById('pRole').value = p.role || '';
+      document.getElementById('pPhone').value = p.phone || '';
+      document.getElementById('pShift').value = p.shift || 'General';
+      document.getElementById('pBio').value = p.bio || '';
+      renderProfileCard();
+    }
+
+    function renderProfileCard() {
+      const p = appData.profile || DEFAULT_DATA.profile;
+      const initials = (p.name || 'M2').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase() || 'M2';
+      document.getElementById('profileAvatarInitials').textContent = initials;
+      document.getElementById('profileCardName').textContent = p.name || 'User';
+      document.getElementById('profileCardRole').textContent = `${p.role || ''} • ${p.shift || 'General'}`;
+      document.getElementById('profileCardCompany').textContent = p.company || '';
+    }
+
+    function saveProfile() {
+      appData.profile = {
+        name: document.getElementById('pName').value.trim() || 'User',
+        company: document.getElementById('pCompany').value.trim(),
+        role: document.getElementById('pRole').value.trim(),
+        phone: document.getElementById('pPhone').value.trim(),
+        shift: document.getElementById('pShift').value || 'General',
+        bio: document.getElementById('pBio').value.trim()
+      };
+      saveData();
+      renderProfileCard();
+      showToast(I18N[currentLang].profileSavedToast);
+    }
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      updateStats();
+    }
+
+    function normalizePhoneForBD(phone) {
+      const digits = (phone || '').replace(/[^\d+]/g, '');
+      const clean = digits.replace(/\+/g, '');
+      if (clean.startsWith('880') && clean.length >= 13) return clean;
+      if (clean.startsWith('01') && clean.length === 11) return '88' + clean;
+      if (clean.startsWith('1') && clean.length === 10) return '880' + clean;
+      return clean;
+    }
+
+    function formatDisplayNumber(phone) {
+      return (phone || '').trim();
+    }
+
+    function escapeHTML(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const text = document.getElementById('toastText');
+      text.textContent = msg;
+      toast.style.opacity = '1';
+      toast.style.transform = 'translate(-50%, 6px)';
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translate(-50%, 0)';
+      }, 2400);
+    }
+
+    function copyText(text, successMsg = 'নম্বর কপি হয়েছে') {
+      if (!text) return showToast('কপি করার মতো নম্বর নেই');
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      temp.style.position = 'fixed';
+      temp.style.opacity = '0';
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg);
+      } catch (e) {
+        showToast('কপি করা যায়নি');
+      }
+      document.body.removeChild(temp);
+    }
+
+    /* ================= TABS ================= */
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
+      document.getElementById('tab-' + tabName).classList.add('active');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabName);
+      });
+
+      if (tabName === 'groups') renderGroupSelectors();
+      if (tabName === 'contacts') renderAllContacts();
+      if (tabName === 'profile') loadProfileForm();
+      if (tabName === 'settings') updateStats();
+    }
+
+    /* ================= DIALPAD ================= */
+    function dialPress(key) {
+      const input = document.getElementById('dialNumberInput');
+      input.value += key;
+      onManualDialInput();
+    }
+
+    function dialBackspace() {
+      const input = document.getElementById('dialNumberInput');
+      input.value = input.value.slice(0, -1);
+      if (!input.value) clearDialMeta();
+      onManualDialInput();
+    }
+
+    function onManualDialInput() {
+      const val = document.getElementById('dialNumberInput').value.trim();
+      const preview = document.getElementById('formattedPreview');
+      if (!val) {
+        preview.textContent = '+880 ফরম্যাট স্বয়ংক্রিয়';
+        return;
+      }
+      const norm = normalizePhoneForBD(val);
+      preview.textContent = 'আন্তর্জাতিক: +' + norm;
+    }
+
+    function loadContactToDialpad(contactId) {
+      const contact = appData.contacts.find(c => c.id === contactId);
+      if (!contact) return;
+
+      selectedDialContact = contact;
+      document.getElementById('dialNumberInput').value = contact.phone;
+      document.getElementById('dialMeta').classList.remove('hidden');
+      document.getElementById('dialMetaName').textContent = contact.name;
+      document.getElementById('dialMetaGroup').textContent =
+        `${contact.company} • ${contact.section} • ${contact.role}`;
+      const shiftEl = document.getElementById('dialMetaShift');
+      shiftEl.textContent = contact.shift === 'General' ? 'General' : 'Shift ' + contact.shift;
+      shiftEl.className = `text-[10px] px-2 py-0.5 rounded-full font-semibold shift-${contact.shift}`;
+
+      onManualDialInput();
+      clearGlobalSearch();
+      switchTab('dialpad');
+      showToast(`${contact.name} ডায়ালপ্যাডে লোড হয়েছে`);
+    }
+
+    function clearDialMeta() {
+      selectedDialContact = null;
+      document.getElementById('dialMeta').classList.add('hidden');
+    }
+
+    function copyCurrentDialNumber() {
+      const num = document.getElementById('dialNumberInput').value.trim();
+      copyText(num, `কপি হয়েছে: ${num}`);
+    }
+
+    function launchCall(channel, directContact = null) {
+      const contact = directContact || selectedDialContact;
+      const rawPhone = directContact ? directContact.phone : document.getElementById('dialNumberInput').value.trim();
+
+      if (!rawPhone) {
+        showToast('প্রথমে একটি নম্বর লিখুন বা সিলেক্ট করুন');
+        return;
+      }
+
+      const norm = normalizePhoneForBD(rawPhone);
+      const displayName = contact && (contact.phone === rawPhone) ? contact.name : rawPhone;
+
+      // Save to app history
+      appData.history.unshift({
+        id: 'h_' + Date.now(),
+        name: displayName,
+        phone: rawPhone,
+        channel,
+        time: new Date().toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' })
+      });
+      appData.history = appData.history.slice(0, 30);
+      saveData();
+      renderRecentHistory();
+
+      if (channel === 'normal') {
+        showToast(`নরমাল কল চালু হচ্ছে: ${rawPhone}`);
+        window.location.href = `tel:${rawPhone.replace(/[^\d+]/g, '')}`;
+      } else if (channel === 'whatsapp') {
+        showToast(`WhatsApp খুলছে: +${norm}`);
+        window.open(`https://wa.me/${norm}`, '_blank');
+      } else if (channel === 'imo') {
+        copyText(rawPhone, `নম্বর কপি হয়েছে! IMO খুলছে...`);
+        setTimeout(() => {
+          window.location.href = 'imo://';
+        }, 350);
+      }
+    }
+
+    function renderRecentHistory() {
+      const box = document.getElementById('recentHistoryList');
+      if (!appData.history.length) {
+        box.innerHTML = `<p class="text-xs text-slate-500 text-center py-3">এখনও কোনো কল হিস্ট্রি নেই</p>`;
+        return;
+      }
+      const badgeMap = {
+        normal: '<span class="text-[10px] px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300">Normal</span>',
+        whatsapp: '<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">WhatsApp</span>',
+        imo: '<span class="text-[10px] px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300">IMO</span>'
+      };
+      box.innerHTML = appData.history.slice(0, 8).map(h => `
+        <div class="flex items-center justify-between bg-slate-900/60 border border-slate-800/80 rounded-xl px-3 py-2">
+          <div class="min-w-0 cursor-pointer" onclick="document.getElementById('dialNumberInput').value='${escapeHTML(h.phone)}'; onManualDialInput();">
+            <div class="text-xs font-semibold text-white truncate">${escapeHTML(h.name)}</div>
+            <div class="text-[10px] text-slate-400 font-mono">${escapeHTML(h.phone)} • ${escapeHTML(h.time)}</div>
+          </div>
+          <div>${badgeMap[h.channel] || ''}</div>
+        </div>
+      `).join('');
+    }
+
+    function clearHistory() {
+      appData.history = [];
+      saveData();
+      renderRecentHistory();
+      showToast('কল লগ ক্লিয়ার করা হয়েছে');
+    }
+
+    /* ================= GROUPS (HIERARCHY) ================= */
+    function renderGroupSelectors() {
+      const companySel = document.getElementById('groupCompanySelect');
+      const prevCompany = companySel.value;
+      const companies = Object.keys(appData.companies);
+
+      companySel.innerHTML = companies.map(c =>
+        `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`
+      ).join('');
+
+      if (companies.includes(prevCompany)) companySel.value = prevCompany;
+      onGroupCompanyChange();
+    }
+
+    function onGroupCompanyChange() {
+      const company = document.getElementById('groupCompanySelect').value;
+      const sectionSel = document.getElementById('groupSectionSelect');
+      const sections = appData.companies[company] || [];
+
+      sectionSel.innerHTML = `<option value="ALL">সকল সেকশন (All)</option>` +
+        sections.map(s => `<option value="${escapeHTML(s)}">${escapeHTML(s)}</option>`).join('');
+
+      onGroupSectionChange();
+    }
+
+    function onGroupSectionChange() {
+      const roleSel = document.getElementById('groupRoleSelect');
+      const prevRole = roleSel.value;
+      roleSel.innerHTML = `<option value="ALL">সকল পদবি (All)</option>` +
+        appData.roles.map(r => `<option value="${escapeHTML(r)}">${escapeHTML(r)}</option>`).join('');
+      if (prevRole && (prevRole === 'ALL' || appData.roles.includes(prevRole))) {
+        roleSel.value = prevRole;
+      }
+      renderRoleChips();
+      renderGroupContacts();
+    }
+
+    function renderRoleChips() {
+      const activeRole = document.getElementById('groupRoleSelect').value;
+      const container = document.getElementById('roleChipsContainer');
+      const allRoles = ['ALL', ...appData.roles];
+      container.innerHTML = allRoles.map(role => {
+        const isActive = role === activeRole;
+        const label = role === 'ALL' ? 'সব পদবি' : role;
+        return `<button onclick="selectRoleChip('${escapeHTML(role)}')"
+          class="btn-3d ${isActive ? 'btn-cyan' : 'btn-ghost-3d'} px-3 py-1.5 text-[11px] shrink-0">
+          ${escapeHTML(label)}
+        </button>`;
+      }).join('');
+    }
+
+    function selectRoleChip(role) {
+      document.getElementById('groupRoleSelect').value = role;
+      renderRoleChips();
+      renderGroupContacts();
+    }
+
+    function renderGroupContacts() {
+      const company = document.getElementById('groupCompanySelect').value;
+      const section = document.getElementById('groupSectionSelect').value;
+      const role = document.getElementById('groupRoleSelect').value;
+
+      document.getElementById('groupBreadcrumb').textContent =
+        `${company} › ${section === 'ALL' ? 'সব সেকশন' : section} › ${role === 'ALL' ? 'সব পদবি' : role}`;
+
+      const filtered = appData.contacts.filter(c =>
+        c.company === company &&
+        (section === 'ALL' || c.section === section) &&
+        (role === 'ALL' || c.role === role)
+      );
+
+      const listEl = document.getElementById('groupContactsList');
+      if (!filtered.length) {
+        listEl.innerHTML = `
+          <div class="card-3d p-6 text-center space-y-2">
+            <div class="text-2xl">📭</div>
+            <p class="text-xs text-slate-400">এই গ্রুপে এখনও কোনো নম্বর সেভ করা নেই</p>
+            <button onclick="openContactModalWithGroup()" class="btn-3d btn-cyan px-4 py-2 text-xs">নতুন নম্বর যোগ করুন</button>
+          </div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(contactCardHTML).join('');
+    }
+
+    /* ================= CONTACTS ================= */
+    function setContactFilter(filter) {
+      activeContactFilter = filter;
+      document.querySelectorAll('.filter-pill').forEach(btn => {
+        const isActive = btn.dataset.filter === filter;
+        btn.classList.toggle('btn-cyan', isActive);
+        btn.classList.toggle('btn-ghost-3d', !isActive);
+      });
+      renderAllContacts();
+    }
+
+    function renderAllContacts() {
+      let list = [...appData.contacts];
+      if (activeContactFilter === 'EMERGENCY') {
+        list = list.filter(c => c.emergency);
+      } else if (activeContactFilter !== 'ALL') {
+        list = list.filter(c => c.shift === activeContactFilter);
+      }
+
+      document.getElementById('contactsCountText').textContent = `মোট ${list.length} টি কন্টাক্ট দেখানো হচ্ছে`;
+      const container = document.getElementById('allContactsList');
+
+      if (!list.length) {
+        container.innerHTML = `<div class="card-3d p-6 text-center text-xs text-slate-400">কোনো কন্টাক্ট পাওয়া যায়নি</div>`;
+        return;
+      }
+      container.innerHTML = list.map(contactCardHTML).join('');
+    }
+
+    function contactCardHTML(c) {
+      const shiftLabel = c.shift === 'General' ? 'General' : 'Shift ' + c.shift;
+      const safeId = escapeHTML(c.id);
+      return `
+        <div class="card-3d p-3.5 space-y-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0 cursor-pointer flex-1" onclick="loadContactToDialpad('${safeId}')">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                ${c.emergency ? '<span class="text-xs" title="Emergency">🚨</span>' : ''}
+                <h4 class="text-sm font-bold text-white truncate">${escapeHTML(c.name)}</h4>
+                <span class="text-[10px] px-2 py-0.5 rounded-full font-semibold shift-${escapeHTML(c.shift)}">${escapeHTML(shiftLabel)}</span>
+              </div>
+              <p class="text-[11px] text-cyan-300/90 mt-0.5 truncate">${escapeHTML(c.role)} • ${escapeHTML(c.section)}</p>
+              <p class="text-[10px] text-slate-400 truncate">${escapeHTML(c.company)}</p>
+              <p class="text-xs font-mono text-slate-200 mt-1">${escapeHTML(formatDisplayNumber(c.phone))}</p>
+              ${c.note ? `<p class="text-[10px] text-amber-300/80 mt-0.5">📝 ${escapeHTML(c.note)}</p>` : ''}
+            </div>
+
+            <div class="flex flex-col gap-1.5 shrink-0">
+              <button onclick="openContactModal('${safeId}')" class="w-8 h-8 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 text-xs flex items-center justify-center border border-slate-700" title="এডিট">✏️</button>
+              <button onclick="deleteContact('${safeId}')" class="w-8 h-8 rounded-xl bg-rose-950/70 hover:bg-rose-900/80 text-rose-300 text-xs flex items-center justify-center border border-rose-800/60" title="ডিলিট">🗑️</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-4 gap-1.5 pt-1 border-t border-slate-800/80">
+            <button onclick="loadContactToDialpad('${safeId}')" class="btn-3d btn-ghost-3d py-1.5 text-[11px]">🔢 ডায়াল</button>
+            <button onclick="quickCallContact('${safeId}','normal')" class="btn-3d btn-cyan py-1.5 text-[11px]">📞 কল</button>
+            <button onclick="quickCallContact('${safeId}','whatsapp')" class="btn-3d btn-emerald py-1.5 text-[11px]">WA</button>
+            <button onclick="quickCallContact('${safeId}','imo')" class="btn-3d btn-imo py-1.5 text-[11px]">IMO</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function quickCallContact(id, channel) {
+      const contact = appData.contacts.find(c => c.id === id);
+      if (contact) launchCall(channel, contact);
+    }
+
+    /* ================= GLOBAL SEARCH ================= */
+    function handleGlobalSearch(query) {
+      const q = (query || '').trim().toLowerCase();
+      const box = document.getElementById('searchResultsBox');
+      const clearBtn = document.getElementById('clearSearchBtn');
+      clearBtn.classList.toggle('hidden', !q);
+
+      if (!q) {
+        box.classList.add('hidden');
+        box.innerHTML = '';
+        return;
+      }
+
+      const matches = appData.contacts.filter(c =>
+        c.name.toLowerCase().includes(q) ||
+        c.phone.toLowerCase().includes(q) ||
+        c.company.toLowerCase().includes(q) ||
+        c.section.toLowerCase().includes(q) ||
+        c.role.toLowerCase().includes(q) ||
+        (c.note || '').toLowerCase().includes(q)
+      );
+
+      box.classList.remove('hidden');
+      if (!matches.length) {
+        box.innerHTML = `<div class="card-3d p-4 text-center text-xs text-slate-400">"${escapeHTML(query)}" এর জন্য কোনো ফলাফল নেই</div>`;
+        return;
+      }
+      box.innerHTML = `<div class="text-[11px] font-semibold text-cyan-300 px-1">সার্চ ফলাফল (${matches.length})</div>` +
+        matches.map(contactCardHTML).join('');
+    }
+
+    function clearGlobalSearch() {
+      document.getElementById('globalSearch').value = '';
+      handleGlobalSearch('');
+    }
+
+    /* ================= MODALS ================= */
+    function openModal(id) {
+      document.getElementById(id).classList.add('open');
+    }
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function populateContactModalDropdowns(selectedCompany, selectedSection, selectedRole) {
+      const cSel = document.getElementById('cCompany');
+      const companies = Object.keys(appData.companies);
+      cSel.innerHTML = companies.map(c => `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join('');
+      if (selectedCompany && companies.includes(selectedCompany)) cSel.value = selectedCompany;
+
+      populateContactModalSections(selectedSection);
+
+      const rSel = document.getElementById('cRole');
+      rSel.innerHTML = appData.roles.map(r => `<option value="${escapeHTML(r)}">${escapeHTML(r)}</option>`).join('');
+      if (selectedRole && appData.roles.includes(selectedRole)) rSel.value = selectedRole;
+    }
+
+    function populateContactModalSections(selectedSection) {
+      const comp = document.getElementById('cCompany').value;
+      const sSel = document.getElementById('cSection');
+      const sections = appData.companies[comp] || [];
+      sSel.innerHTML = sections.map(s => `<option value="${escapeHTML(s)}">${escapeHTML(s)}</option>`).join('');
+      if (selectedSection && sections.includes(selectedSection)) sSel.value = selectedSection;
+    }
+
+    function openContactModal(editId = null) {
+      document.getElementById('editContactId').value = editId || '';
+      if (editId) {
+        const c = appData.contacts.find(item => item.id === editId);
+        if (!c) return;
+        document.getElementById('contactModalTitle').textContent = 'কন্টাক্ট এডিট করুন';
+        document.getElementById('cName').value = c.name;
+        document.getElementById('cPhone').value = c.phone;
+        document.getElementById('cShift').value = c.shift;
+        document.getElementById('cNote').value = c.note || '';
+        document.getElementById('cEmergency').checked = !!c.emergency;
+        populateContactModalDropdowns(c.company, c.section, c.role);
+      } else {
+        document.getElementById('contactModalTitle').textContent = 'নতুন কন্টাক্ট যোগ করুন';
+        document.getElementById('cName').value = '';
+        document.getElementById('cPhone').value = '';
+        document.getElementById('cShift').value = 'General';
+        document.getElementById('cNote').value = '';
+        document.getElementById('cEmergency').checked = false;
+        populateContactModalDropdowns();
+      }
+      openModal('contactModal');
+    }
+
+    function openContactModalFromDial() {
+      const num = document.getElementById('dialNumberInput').value.trim();
+      openContactModal();
+      if (num) document.getElementById('cPhone').value = num;
+    }
+
+    function openContactModalWithGroup() {
+      const comp = document.getElementById('groupCompanySelect').value;
+      const sec = document.getElementById('groupSectionSelect').value;
+      const role = document.getElementById('groupRoleSelect').value;
+      openContactModal();
+      populateContactModalDropdowns(
+        comp,
+        sec === 'ALL' ? undefined : sec,
+        role === 'ALL' ? undefined : role
+      );
+    }
+
+    function saveContact() {
+      const id = document.getElementById('editContactId').value;
+      const name = document.getElementById('cName').value.trim();
+      const phone = document.getElementById('cPhone').value.trim();
+      const company = document.getElementById('cCompany').value;
+      const section = document.getElementById('cSection').value || 'General';
+      const role = document.getElementById('cRole').value || 'Staff';
+      const shift = document.getElementById('cShift').value;
+      const note = document.getElementById('cNote').value.trim();
+      const emergency = document.getElementById('cEmergency').checked;
+
+      if (!name || !phone) {
+        showToast('নাম এবং মোবাইল নম্বর দেওয়া আবশ্যক');
+        return;
+      }
+
+      if (id) {
+        const idx = appData.contacts.findIndex(c => c.id === id);
+        if (idx > -1) {
+          appData.contacts[idx] = { id, name, phone, company, section, role, shift, note, emergency };
+        }
+        showToast('কন্টাক্ট আপডেট হয়েছে');
+      } else {
+        appData.contacts.unshift({
+          id: 'c_' + Date.now(),
+          name, phone, company, section, role, shift, note, emergency
+        });
+        showToast('নতুন কন্টাক্ট সেভ হয়েছে');
+      }
+
+      saveData();
+      closeModal('contactModal');
+      renderGroupContacts();
+      renderAllContacts();
+    }
+
+    function deleteContact(id) {
+      appData.contacts = appData.contacts.filter(c => c.id !== id);
+      if (selectedDialContact && selectedDialContact.id === id) clearDialMeta();
+      saveData();
+      renderGroupContacts();
+      renderAllContacts();
+      showToast('কন্টাক্ট মুছে ফেলা হয়েছে');
+    }
+
+    /* Structure Modal */
+    function openStructureModal() {
+      const sel = document.getElementById('sectionTargetCompany');
+      sel.innerHTML = Object.keys(appData.companies)
+        .map(c => `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join('');
+      openModal('structureModal');
+    }
+
+    function addCompany() {
+      const name = document.getElementById('newCompanyName').value.trim();
+      if (!name) return showToast('কোম্পানির নাম লিখুন');
+      if (appData.companies[name]) return showToast('এই কোম্পানি আগেই আছে');
+      appData.companies[name] = ['General Section'];
+      document.getElementById('newCompanyName').value = '';
+      saveData();
+      openStructureModal();
+      renderGroupSelectors();
+      showToast(`কোম্পানি "${name}" যোগ হয়েছে`);
+    }
+
+    function addSection() {
+      const comp = document.getElementById('sectionTargetCompany').value;
+      const sec = document.getElementById('newSectionName').value.trim();
+      if (!comp || !sec) return showToast('কোম্পানি ও সেকশনের নাম দিন');
+      if (!appData.companies[comp].includes(sec)) {
+        appData.companies[comp].push(sec);
+      }
+      document.getElementById('newSectionName').value = '';
+      saveData();
+      renderGroupSelectors();
+      showToast(`সেকশন "${sec}" যোগ হয়েছে`);
+    }
+
+    function addRole() {
+      const role = document.getElementById('newRoleName').value.trim();
+      if (!role) return showToast('পদবির নাম লিখুন');
+      if (!appData.roles.includes(role)) appData.roles.push(role);
+      document.getElementById('newRoleName').value = '';
+      saveData();
+      renderGroupSelectors();
+      showToast(`পদবি "${role}" যোগ হয়েছে`);
+    }
+
+    /* Emergency Modal */
+    function openEmergencyModal() {
+      const list = appData.contacts.filter(c => c.emergency);
+      const box = document.getElementById('emergencyList');
+      if (!list.length) {
+        box.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">কোনো ইমারজেন্সি নম্বর পিন করা নেই</p>`;
+      } else {
+        box.innerHTML = list.map(contactCardHTML).join('');
+      }
+      openModal('emergencyModal');
+    }
+
+    /* ================= SETTINGS & BACKUP ================= */
+    function updateStats() {
+      const companyCount = Object.keys(appData.companies).length;
+      const sectionCount = Object.values(appData.companies).reduce((acc, arr) => acc + (arr ? arr.length : 0), 0);
+      document.getElementById('statCompanies').textContent = companyCount;
+      document.getElementById('statContacts').textContent = appData.contacts.length;
+      document.getElementById('statLogs').textContent = appData.history.length;
+
+      const pContacts = document.getElementById('pStatContacts');
+      if (pContacts) {
+        pContacts.textContent = appData.contacts.length;
+        document.getElementById('pStatGroups').textContent = companyCount + sectionCount;
+        document.getElementById('pStatCalls').textContent = appData.history.length;
+      }
+    }
+
+    function downloadFile(content, filename, type) {
+      const blob = new Blob([content], { type });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function exportJSON() {
+      downloadFile(JSON.stringify(appData, null, 2), 'smartcall_3d_backup.json', 'application/json');
+      showToast('JSON ব্যাকআপ ডাউনলোড হয়েছে');
+    }
+
+    function exportCSV() {
+      const headers = ['Name', 'Phone', 'Company', 'Section', 'Role', 'Shift', 'Emergency', 'Note'];
+      const rows = appData.contacts.map(c =>
+        [c.name, c.phone, c.company, c.section, c.role, c.shift, c.emergency ? 'Yes' : 'No', c.note || '']
+          .map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')
+      );
+      downloadFile('\uFEFF' + [headers.join(','), ...rows].join('\n'), 'smartcall_3d_contacts.csv', 'text/csv;charset=utf-8;');
+      showToast('CSV ফাইল ডাউনলোড হয়েছে');
+    }
+
+    function importJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed.companies && parsed.roles && Array.isArray(parsed.contacts)) {
+            appData = parsed;
+            appData.history = Array.isArray(parsed.history) ? parsed.history : [];
+            saveData();
+            renderGroupSelectors();
+            renderAllContacts();
+            renderRecentHistory();
+            showToast('ব্যাকআপ সফলভাবে ইম্পোর্ট হয়েছে');
+          } else {
+            showToast('সঠিক JSON ব্যাকআপ ফাইল নয়');
+          }
+        } catch (err) {
+          showToast('ফাইল পড়তে সমস্যা হয়েছে');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function resetDemoData() {
+      appData = structuredClone(DEFAULT_DATA);
+      saveData();
+      renderGroupSelectors();
+      renderAllContacts();
+      renderRecentHistory();
+      showToast('ডিফল্ট ডেমো ডেটা রিস্টোর হয়েছে');
+    }
+
+    /* ================= INIT ================= */
+    window.addEventListener('DOMContentLoaded', () => {
+      applyTranslations();
+      loadProfileForm();
+      renderRecentHistory();
+      renderGroupSelectors();
+      renderAllContacts();
+      updateStats();
+    });
+  </script>
 </body>
 </html>
+```
