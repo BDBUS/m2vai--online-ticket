@@ -345,6 +345,21 @@
     }
     .sos-pulse { animation: sosPulse 2.2s infinite; }
 
+    /* In-App 3D Ringing Pulse */
+    @keyframes ringPulse {
+      0% { transform: scale(0.92); opacity: 0.85; }
+      70% { transform: scale(1.32); opacity: 0; }
+      100% { transform: scale(1.32); opacity: 0; }
+    }
+    .ring-wave {
+      position: absolute;
+      inset: -8px;
+      border-radius: 9999px;
+      border: 2px solid rgba(34, 211, 238, 0.55);
+      animation: ringPulse 1.8s infinite;
+      pointer-events: none;
+    }
+
     /* Shift Badge Colors */
     .shift-A { background: rgba(34, 211, 238, 0.16); color: #67e8f9; border: 1px solid rgba(34, 211, 238, 0.35); }
     .shift-B { background: rgba(245, 158, 11, 0.16); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.35); }
@@ -580,6 +595,57 @@
             <button id="langBtnBn" onclick="setLanguage('bn')" class="btn-3d btn-cyan px-3 py-1.5 text-xs">বাংলা</button>
             <button id="langBtnEn" onclick="setLanguage('en')" class="btn-3d btn-ghost-3d px-3 py-1.5 text-xs">English</button>
           </div>
+        </div>
+
+        <!-- Call Launch Mode Toggle Card -->
+        <div class="card-3d p-4 space-y-2.5">
+          <div class="flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <h3 id="launchModeTitle" class="text-sm font-bold text-white">📲 কল লঞ্চ মোড (Call Launch Mode)</h3>
+              <p id="launchModeDesc" class="text-[11px] text-slate-400 mt-0.5">দুর্ঘটনাবশত বাইরে অ্যাপ খোলা বন্ধ রাখতে ইন-অ্যাপ স্ক্রিন আগে দেখান</p>
+            </div>
+            <button id="autoOpenToggleBtn" onclick="toggleAutoOpenExternal()" class="btn-3d btn-ghost-3d px-3 py-2 text-[11px] shrink-0 text-cyan-300">
+              <span id="autoOpenStatusText">Stay In-App</span>
+            </button>
+          </div>
+          <div id="launchModeHint" class="text-[11px] text-cyan-300/90 bg-slate-950/70 border border-slate-800 rounded-xl px-3 py-2">
+            ডিফল্ট: আগে 3D In-App Call Overlay খুলবে, তারপর আপনি চাইলে WhatsApp / IMO / SIM কল নিশ্চিত করবেন।
+          </div>
+        </div>
+
+        <!-- Sync & Link Status Card -->
+        <div class="card-3d p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 id="syncCardTitle" class="text-sm font-bold text-white">🔗 Sync & Link Status</h3>
+              <p id="syncLastTime" class="text-[11px] text-slate-400 mt-0.5">Last sync: Not synced yet</p>
+            </div>
+            <button id="manualSyncBtn" onclick="runManualSync()" class="btn-3d btn-cyan px-3 py-1.5 text-xs shrink-0">
+              🔄 Manual Sync
+            </button>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="rounded-xl bg-slate-950/75 border border-slate-800 p-2.5">
+              <div class="text-[11px] font-bold text-cyan-300">SIM Dialer</div>
+              <div id="syncSimCount" class="text-xs font-mono text-white mt-0.5">0/0</div>
+              <div id="syncSimBadge" class="text-[10px] text-emerald-400 mt-0.5">Ready</div>
+            </div>
+            <div class="rounded-xl bg-slate-950/75 border border-slate-800 p-2.5">
+              <div class="text-[11px] font-bold text-emerald-300">WhatsApp</div>
+              <div id="syncWaCount" class="text-xs font-mono text-white mt-0.5">0/0</div>
+              <div id="syncWaBadge" class="text-[10px] text-emerald-400 mt-0.5">+880 Linked</div>
+            </div>
+            <div class="rounded-xl bg-slate-950/75 border border-slate-800 p-2.5">
+              <div class="text-[11px] font-bold text-blue-300">IMO</div>
+              <div id="syncImoCount" class="text-xs font-mono text-white mt-0.5">0/0</div>
+              <div id="syncImoBadge" class="text-[10px] text-amber-300 mt-0.5">Copy + Link</div>
+            </div>
+          </div>
+
+          <p id="syncTechNote" class="text-[11px] text-slate-400 leading-relaxed bg-slate-950/60 border border-slate-800/80 rounded-xl p-2.5">
+            ⚠️ Android & API Note: WhatsApp and IMO do not allow third-party apps to place silent in-app VoIP calls directly. Sync verifies +880 numbers, timestamps, and deep-link readiness.
+          </p>
         </div>
 
         <!-- Stats Summary -->
@@ -878,6 +944,58 @@
     </div>
   </div>
 
+  <!-- ================= OVERLAY: 3D IN-APP CALL / RINGING MODAL ================= -->
+  <div id="inAppCallModal" class="modal-backdrop" style="z-index: 80;">
+    <div class="card-3d w-full max-w-md p-6 space-y-5 text-center border border-cyan-400/35">
+      <div class="flex items-center justify-between">
+        <span id="callChannelBadge" class="text-[11px] px-3 py-1 rounded-full font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-400/35">
+          Normal SIM
+        </span>
+        <span id="callTimerText" class="text-xs font-mono text-emerald-300 bg-slate-950/80 px-2.5 py-1 rounded-full border border-slate-800">
+          00:00
+        </span>
+      </div>
+
+      <div class="flex flex-col items-center gap-2">
+        <div class="relative w-20 h-20 rounded-full flex items-center justify-center text-2xl font-extrabold text-slate-950"
+          style="background: linear-gradient(145deg, #22d3ee, #2563eb); box-shadow: 0 12px 28px rgba(34,211,238,0.45);">
+          <span class="ring-wave"></span>
+          <span id="callAvatarInitials">SC</span>
+        </div>
+        <h3 id="callTargetName" class="text-lg font-extrabold text-white mt-1">Unknown</h3>
+        <p id="callTargetPhone" class="text-sm font-mono text-cyan-300">01XXXXXXXXX</p>
+        <p id="callTargetMeta" class="text-[11px] text-slate-400"></p>
+        <p id="callStatusLabel" class="text-xs font-semibold text-amber-300">Ringing in-app...</p>
+      </div>
+
+      <!-- Mute / Speaker / Copy Controls -->
+      <div class="grid grid-cols-3 gap-2.5">
+        <button id="muteToggleBtn" onclick="toggleCallMute()" class="btn-3d btn-ghost-3d py-2.5 text-xs flex-col gap-1">
+          <span>🎙️</span>
+          <span id="muteBtnText">Mute</span>
+        </button>
+        <button id="speakerToggleBtn" onclick="toggleCallSpeaker()" class="btn-3d btn-ghost-3d py-2.5 text-xs flex-col gap-1">
+          <span>🔊</span>
+          <span id="speakerBtnText">Speaker</span>
+        </button>
+        <button onclick="copyActiveCallNumber()" class="btn-3d btn-ghost-3d py-2.5 text-xs flex-col gap-1">
+          <span>📋</span>
+          <span id="callCopyBtnText">Copy</span>
+        </button>
+      </div>
+
+      <!-- Confirm External Launch vs End Call -->
+      <div class="space-y-2 pt-1">
+        <button id="confirmExternalLaunchBtn" onclick="executeActiveCallExternal()" class="btn-3d btn-emerald w-full py-3 text-sm">
+          🚀 Launch External Channel
+        </button>
+        <button id="endInAppCallBtn" onclick="endInAppCall()" class="btn-3d btn-rose w-full py-2.5 text-sm">
+          📵 End / Cancel
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-[100] pointer-events-none opacity-0 transition-all duration-300">
     <div id="toastText" class="px-4 py-2.5 rounded-2xl text-xs font-bold text-white shadow-2xl border border-cyan-400/40"
@@ -902,9 +1020,20 @@
         navProfile: 'প্রোফাইল',
         navSettings: 'সেটিংস',
         settingsTitle: 'সেটিংস ও ব্যাকআপ',
-        settingsSubtitle: 'ভাষা, ডেটা ব্যাকআপ, রিস্টোর ও অ্যাপ তথ্য',
+        settingsSubtitle: 'ভাষা, কল মোড, সিঙ্ক, ব্যাকআপ ও অ্যাপ তথ্য',
         langCardTitle: '🌐 ভাষা সেটিং (Language)',
         langCardDesc: 'বাংলা অথবা ইংরেজিতে পরিবর্তন করুন',
+        launchModeTitle: '📲 কল লঞ্চ মোড',
+        launchModeDesc: 'দুর্ঘটনাবশত বাইরে অ্যাপ খোলা বন্ধ রাখতে ইন-অ্যাপ স্ক্রিন আগে দেখান',
+        launchModeStay: 'Stay In-App',
+        launchModeAuto: 'Auto-Open App',
+        launchModeHintStay: 'ডিফল্ট: আগে 3D In-App Call Overlay খুলবে, তারপর আপনি চাইলে WhatsApp / IMO / SIM কল নিশ্চিত করবেন।',
+        launchModeHintAuto: 'Auto-Open চালু: কল বাটনে চাপলেই ইন-অ্যাপ ওভারলে দেখিয়ে সাথে সাথে নির্ধারিত অ্যাপ খুলবে।',
+        syncCardTitle: '🔗 Sync & Link Status',
+        syncLastPrefix: 'সর্বশেষ সিঙ্ক: ',
+        syncNever: 'এখনও সিঙ্ক হয়নি',
+        manualSyncBtn: '🔄 Manual Sync',
+        syncTechNote: '⚠️ Android নোট: WhatsApp ও IMO থার্ড-পার্টি অ্যাপ থেকে সাইলেন্ট ইন-অ্যাপ VoIP কল করার অনুমতি দেয় না। Sync নম্বরগুলোর +880 ফরম্যাট ও লিংক রেডিনেস যাচাই করে।',
         statCompanies: 'কোম্পানি',
         statContacts: 'কন্টাক্টস',
         statLogs: 'কল লগ',
@@ -928,7 +1057,12 @@
         lblPBio: 'বায়ো / নোট',
         saveProfileBtn: '💾 প্রোফাইল সেভ করুন',
         profileSavedToast: 'প্রোফাইল সেভ হয়েছে',
-        footerBrandText: 'Created by M2Vai'
+        footerBrandText: 'Created by M2Vai',
+        ringingText: 'ইন-অ্যাপ রিং হচ্ছে...',
+        launchNormal: '📞 SIM Dialer খুলুন',
+        launchWhatsapp: '💬 WhatsApp খুলুন',
+        launchImo: '📹 নম্বর কপি করে IMO খুলুন',
+        endCallBtn: '📵 কল শেষ / বাতিল'
       },
       en: {
         htmlLang: 'en',
@@ -942,9 +1076,20 @@
         navProfile: 'Profile',
         navSettings: 'Settings',
         settingsTitle: 'Settings & Backup',
-        settingsSubtitle: 'Language, data backup, restore & app info',
+        settingsSubtitle: 'Language, call mode, sync, backup & app info',
         langCardTitle: '🌐 Language Setting',
         langCardDesc: 'Switch immediately between Bengali and English',
+        launchModeTitle: '📲 Call Launch Mode',
+        launchModeDesc: 'Show the in-app call screen first to avoid accidental external app popups',
+        launchModeStay: 'Stay In-App',
+        launchModeAuto: 'Auto-Open App',
+        launchModeHintStay: 'Default: Opens the 3D In-App Call Overlay first so you can confirm WhatsApp / IMO / SIM launch.',
+        launchModeHintAuto: 'Auto-Open ON: Shows the overlay briefly and launches the selected external channel immediately.',
+        syncCardTitle: '🔗 Sync & Link Status',
+        syncLastPrefix: 'Last sync: ',
+        syncNever: 'Not synced yet',
+        manualSyncBtn: '🔄 Manual Sync',
+        syncTechNote: '⚠️ Android & API Note: WhatsApp and IMO do not allow third-party apps to place silent in-app VoIP calls directly. Sync verifies +880 formatting, timestamps, and deep-link readiness.',
         statCompanies: 'Companies',
         statContacts: 'Contacts',
         statLogs: 'Call Logs',
@@ -968,7 +1113,12 @@
         lblPBio: 'Bio / Note',
         saveProfileBtn: '💾 Save Profile',
         profileSavedToast: 'Profile saved',
-        footerBrandText: 'Created by M2Vai'
+        footerBrandText: 'Created by M2Vai',
+        ringingText: 'Ringing in-app...',
+        launchNormal: '📞 Open SIM Dialer',
+        launchWhatsapp: '💬 Open WhatsApp',
+        launchImo: '📹 Copy & Open IMO',
+        endCallBtn: '📵 End / Cancel'
       }
     };
 
@@ -985,6 +1135,10 @@
         phone: '01711000000',
         shift: 'General',
         bio: 'Operations & Emergency Coordinator'
+      },
+      preferences: {
+        autoOpenExternal: false,
+        lastSync: null
       },
       contacts: [
         {
@@ -1092,14 +1246,17 @@
           return structuredClone(DEFAULT_DATA);
         }
         parsed.history = Array.isArray(parsed.history) ? parsed.history : [];
-        parsed.profile = Object.assign({}, DEFAULT_DATA.profile, parsed.profile || {});
-        return parsed;
-      } catch (e) {
-        return structuredClone(DEFAULT_DATA);
-      }
+      parsed.profile = Object.assign({}, DEFAULT_DATA.profile, parsed.profile || {});
+      parsed.preferences = Object.assign({}, DEFAULT_DATA.preferences, parsed.preferences || {});
+      return parsed;
     }
 
     let currentLang = localStorage.getItem(LANG_KEY) === 'en' ? 'en' : 'bn';
+    let activeCallSession = null;
+    let callTimerInterval = null;
+    let callSeconds = 0;
+    let callMuted = false;
+    let callSpeaker = false;
 
     function setLanguage(lang) {
       currentLang = lang === 'en' ? 'en' : 'bn';
@@ -1160,6 +1317,12 @@
       document.getElementById('pStatGroupsLabel').textContent = t.statGroups;
       document.getElementById('pStatCallsLabel').textContent = t.statLogs;
       document.getElementById('footerBrandText').textContent = t.footerBrandText;
+
+      document.getElementById('launchModeTitle').textContent = t.launchModeTitle;
+      document.getElementById('launchModeDesc').textContent = t.launchModeDesc;
+      document.getElementById('syncCardTitle').textContent = t.syncCardTitle;
+      document.getElementById('manualSyncBtn').textContent = t.manualSyncBtn;
+      document.getElementById('syncTechNote').textContent = t.syncTechNote;
 
       const btnBn = document.getElementById('langBtnBn');
       const btnEn = document.getElementById('langBtnEn');
@@ -1339,6 +1502,7 @@
 
       const norm = normalizePhoneForBD(rawPhone);
       const displayName = contact && (contact.phone === rawPhone) ? contact.name : rawPhone;
+      const metaText = contact ? `${contact.company} • ${contact.section} • ${contact.role}` : `+${norm}`;
 
       // Save to app history
       appData.history.unshift({
@@ -1352,18 +1516,167 @@
       saveData();
       renderRecentHistory();
 
+      openInAppCallOverlay({
+        name: displayName,
+        phone: rawPhone,
+        normPhone: norm,
+        meta: metaText,
+        channel
+      });
+
+      if (appData.preferences && appData.preferences.autoOpenExternal) {
+        setTimeout(() => {
+          if (activeCallSession) executeActiveCallExternal();
+        }, 750);
+      }
+    }
+
+    function openInAppCallOverlay(session) {
+      activeCallSession = session;
+      callSeconds = 0;
+      callMuted = false;
+      callSpeaker = false;
+
+      const t = I18N[currentLang];
+      const initials = (session.name || 'SC').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase() || 'SC';
+      document.getElementById('callAvatarInitials').textContent = initials;
+      document.getElementById('callTargetName').textContent = session.name;
+      document.getElementById('callTargetPhone').textContent = session.phone;
+      document.getElementById('callTargetMeta').textContent = session.meta || '';
+      document.getElementById('callStatusLabel').textContent = t.ringingText;
+      document.getElementById('callTimerText').textContent = '00:00';
+      document.getElementById('endInAppCallBtn').textContent = t.endCallBtn;
+
+      const badge = document.getElementById('callChannelBadge');
+      const launchBtn = document.getElementById('confirmExternalLaunchBtn');
+      if (session.channel === 'normal') {
+        badge.textContent = 'Normal SIM';
+        badge.className = 'text-[11px] px-3 py-1 rounded-full font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-400/35';
+        launchBtn.className = 'btn-3d btn-cyan w-full py-3 text-sm';
+        launchBtn.textContent = t.launchNormal;
+      } else if (session.channel === 'whatsapp') {
+        badge.textContent = 'WhatsApp';
+        badge.className = 'text-[11px] px-3 py-1 rounded-full font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/35';
+        launchBtn.className = 'btn-3d btn-emerald w-full py-3 text-sm';
+        launchBtn.textContent = t.launchWhatsapp;
+      } else {
+        badge.textContent = 'IMO';
+        badge.className = 'text-[11px] px-3 py-1 rounded-full font-bold bg-blue-500/20 text-blue-300 border border-blue-400/35';
+        launchBtn.className = 'btn-3d btn-imo w-full py-3 text-sm';
+        launchBtn.textContent = t.launchImo;
+      }
+
+      updateCallToggleUI();
+      openModal('inAppCallModal');
+
+      clearInterval(callTimerInterval);
+      callTimerInterval = setInterval(() => {
+        callSeconds += 1;
+        const mm = String(Math.floor(callSeconds / 60)).padStart(2, '0');
+        const ss = String(callSeconds % 60).padStart(2, '0');
+        document.getElementById('callTimerText').textContent = `${mm}:${ss}`;
+      }, 1000);
+    }
+
+    function executeActiveCallExternal() {
+      if (!activeCallSession) return;
+      const { channel, phone, normPhone } = activeCallSession;
       if (channel === 'normal') {
-        showToast(`নরমাল কল চালু হচ্ছে: ${rawPhone}`);
-        window.location.href = `tel:${rawPhone.replace(/[^\d+]/g, '')}`;
+        showToast(`SIM Dialer: ${phone}`);
+        window.location.href = `tel:${phone.replace(/[^\d+]/g, '')}`;
       } else if (channel === 'whatsapp') {
-        showToast(`WhatsApp খুলছে: +${norm}`);
-        window.open(`https://wa.me/${norm}`, '_blank');
+        showToast(`WhatsApp: +${normPhone}`);
+        window.open(`https://wa.me/${normPhone}`, '_blank');
       } else if (channel === 'imo') {
-        copyText(rawPhone, `নম্বর কপি হয়েছে! IMO খুলছে...`);
+        copyText(phone, `Copied! Opening IMO...`);
         setTimeout(() => {
           window.location.href = 'imo://';
         }, 350);
       }
+    }
+
+    function endInAppCall() {
+      clearInterval(callTimerInterval);
+      callTimerInterval = null;
+      activeCallSession = null;
+      closeModal('inAppCallModal');
+    }
+
+    function toggleCallMute() {
+      callMuted = !callMuted;
+      updateCallToggleUI();
+      showToast(callMuted ? 'Mic muted (In-App)' : 'Mic unmuted (In-App)');
+    }
+
+    function toggleCallSpeaker() {
+      callSpeaker = !callSpeaker;
+      updateCallToggleUI();
+      showToast(callSpeaker ? 'Speaker ON (In-App)' : 'Earpiece (In-App)');
+    }
+
+    function copyActiveCallNumber() {
+      if (!activeCallSession) return;
+      copyText(activeCallSession.phone, `Copied: ${activeCallSession.phone}`);
+    }
+
+    function updateCallToggleUI() {
+      const muteBtn = document.getElementById('muteToggleBtn');
+      const speakerBtn = document.getElementById('speakerToggleBtn');
+      muteBtn.className = `btn-3d ${callMuted ? 'btn-rose' : 'btn-ghost-3d'} py-2.5 text-xs flex-col gap-1`;
+      speakerBtn.className = `btn-3d ${callSpeaker ? 'btn-cyan' : 'btn-ghost-3d'} py-2.5 text-xs flex-col gap-1`;
+      document.getElementById('muteBtnText').textContent = callMuted ? 'Muted' : 'Mute';
+      document.getElementById('speakerBtnText').textContent = callSpeaker ? 'Speaker ON' : 'Speaker';
+    }
+
+    function toggleAutoOpenExternal() {
+      appData.preferences = appData.preferences || { autoOpenExternal: false, lastSync: null };
+      appData.preferences.autoOpenExternal = !appData.preferences.autoOpenExternal;
+      saveData();
+      renderSyncAndModeUI();
+      showToast(appData.preferences.autoOpenExternal ? 'Auto-Open App ON' : 'Stay In-App ON');
+    }
+
+    function runManualSync() {
+      const total = appData.contacts.length;
+      const validBd = appData.contacts.filter(c => {
+        const n = normalizePhoneForBD(c.phone);
+        return n.startsWith('880') && n.length >= 13;
+      }).length;
+      appData.preferences = appData.preferences || { autoOpenExternal: false, lastSync: null };
+      appData.preferences.lastSync = new Date().toLocaleString(currentLang === 'bn' ? 'bn-BD' : 'en-US');
+      saveData();
+      renderSyncAndModeUI();
+      showToast(`Synced ${validBd}/${total} verified +880 contacts`);
+    }
+
+    function renderSyncAndModeUI() {
+      const t = I18N[currentLang];
+      const prefs = appData.preferences || { autoOpenExternal: false, lastSync: null };
+      const toggleBtn = document.getElementById('autoOpenToggleBtn');
+      const statusText = document.getElementById('autoOpenStatusText');
+      const hint = document.getElementById('launchModeHint');
+
+      if (prefs.autoOpenExternal) {
+        toggleBtn.className = 'btn-3d btn-cyan px-3 py-2 text-[11px] shrink-0';
+        statusText.textContent = t.launchModeAuto;
+        hint.textContent = t.launchModeHintAuto;
+      } else {
+        toggleBtn.className = 'btn-3d btn-ghost-3d px-3 py-2 text-[11px] shrink-0 text-cyan-300';
+        statusText.textContent = t.launchModeStay;
+        hint.textContent = t.launchModeHintStay;
+      }
+
+      const total = appData.contacts.length;
+      const validBd = appData.contacts.filter(c => {
+        const n = normalizePhoneForBD(c.phone);
+        return n.startsWith('880') && n.length >= 13;
+      }).length;
+
+      document.getElementById('syncSimCount').textContent = `${total}/${total}`;
+      document.getElementById('syncWaCount').textContent = `${validBd}/${total}`;
+      document.getElementById('syncImoCount').textContent = `${validBd}/${total}`;
+      document.getElementById('syncLastTime').textContent =
+        t.syncLastPrefix + (prefs.lastSync || t.syncNever);
     }
 
     function renderRecentHistory() {
@@ -1769,6 +2082,7 @@
         document.getElementById('pStatGroups').textContent = companyCount + sectionCount;
         document.getElementById('pStatCalls').textContent = appData.history.length;
       }
+      renderSyncAndModeUI();
     }
 
     function downloadFile(content, filename, type) {
